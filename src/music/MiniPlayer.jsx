@@ -2,12 +2,36 @@
 // on the root while visible, which Lumi's summon button reads to sit above it.
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Loader2, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
+import { Loader2, Moon, Pause, Play, SkipBack, SkipForward, X } from 'lucide-react';
 
 import { close, currentTrack, next, previous, restoreQueue, toggle, useMusicPlayer } from './player';
 import { Cover } from './Cover';
+import { formatSleepCompact, formatSleepStatus, useSleepRemaining } from './sleepTimer';
 
 const BAR_HEIGHT = '4.5rem';
+
+function SleepIndicator({ sleepTimer }) {
+  const remaining = useSleepRemaining(sleepTimer);
+  const status = formatSleepStatus(sleepTimer, remaining);
+  const compact = formatSleepCompact(sleepTimer, remaining);
+  const label = `Sleep timer: ${status}`;
+
+  return (
+    <Link
+      to="/music/now"
+      aria-label={label}
+      title={label}
+      className="flex items-center gap-1 px-2 py-1 rounded-full bg-crimson-900/50 border border-crimson-700/40 text-crimson-400 hover:text-crimson-200 text-[11px] font-bold tabular-nums flex-shrink-0 transition-colors"
+    >
+      <Moon className="w-3.5 h-3.5 text-crimson-500" />
+      {compact ? (
+        <span>{compact}</span>
+      ) : (
+        <span className="hidden sm:inline text-[10px] font-black uppercase tracking-widest">after this track</span>
+      )}
+    </Link>
+  );
+}
 
 export default function MiniPlayer() {
   const state = useMusicPlayer();
@@ -48,6 +72,7 @@ export default function MiniPlayer() {
               </p>
             </div>
           </Link>
+          {state.sleepTimer && <SleepIndicator sleepTimer={state.sleepTimer} />}
           <button onClick={previous} aria-label="Previous" className="p-2 text-crimson-300 hover:text-white transition-colors flex-shrink-0">
             <SkipBack className="w-5 h-5" fill="currentColor" />
           </button>
