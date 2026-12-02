@@ -51,6 +51,7 @@ const EMPTY = {
   repeat: REPEAT_OFF,
   source: null,
   error: null,
+  sleepTimer: null,
 };
 
 let state = EMPTY;
@@ -68,6 +69,8 @@ let lastSavedAt = 0;
 // Counts loads, so a slow read from the device cannot start a song the member
 // has already skipped past.
 let loadCount = 0;
+let activeLoad = null;
+let sleepTimeout = null;
 let ducked = false;
 const listeners = new Set();
 
@@ -167,6 +170,11 @@ function createDeck() {
     if (Date.now() - lastSavedAt > 10_000) {
       lastSavedAt = Date.now();
       save();
+    }
+    // Background tabs on mobile can throttle setTimeout while audio keeps playing.
+    if (state.sleepTimer?.endsAt && Date.now() >= state.sleepTimer.endsAt) {
+      expireSleepTimer();
+      return;
     }
     if (fade?.step) {
       fade.step();
@@ -268,18 +276,20 @@ async function load(position, autoplay, startAt = 0) {
   stopFade();
   disarm();
   const deck = element();
-  const thisLoad = ++loadCount;
+  const thisLoad = { id: ++loadCount, autoplay };
+  activeLoad = thisLoad;
   announce(position, track, startAt, autoplay);
   const source = await sourceFor(track);
-  if (thisLoad !== loadCount) {
+  if (thisLoad.id !== loadCount) {
     if (source.local) URL.revokeObjectURL(source.url);
     return;
   }
+  if (activeLoad === thisLoad) activeLoad = null;
   setSource(deck, source);
   if (startAt > 0) {
     deck.addEventListener('loadedmetadata', () => { deck.currentTime = startAt; }, { once: true });
   }
-  if (autoplay) play();
+  if (thisLoad.autoplay) play();
 }
 
 // The position that plays when this song ends by itself, or -1 when nothing new does.
@@ -290,7 +300,7 @@ function followingPosition() {
 }
 
 async function maybeArm() {
-  if (armed || fade || audio.paused) return;
+  if (armed || fade || audio.paused || state.sleepTimer?.endOfTrack) return;
   const remaining = audio.duration - audio.currentTime;
   if (!Number.isFinite(remaining) || remaining > crossfadeSeconds() + ARM_AHEAD_SECONDS) return;
   const position = followingPosition();
@@ -331,7 +341,7 @@ function takeArmed(position, volume) {
 
 function maybeCrossfade() {
   const seconds = crossfadeSeconds();
-  if (!seconds || fade || audio.paused) return;
+  if (!seconds || fade || audio.paused || state.sleepTimer?.endOfTrack) return;
   const remaining = audio.duration - audio.currentTime;
   // A song shorter than two fades would spend most of itself fading.
   if (!Number.isFinite(remaining) || remaining > seconds || audio.duration < seconds * 2) return;
@@ -408,6 +418,12 @@ function restart() {
 }
 
 function advance(manual) {
+  if (!manual && state.sleepTimer?.endOfTrack) {
+    clearSleepTimer();
+    pause();
+    endListen();
+    return;
+  }
   const position = nextPosition(state.position, state.order.length, state.repeat, manual);
   if (position === -1) {
     pause();
@@ -510,8 +526,53 @@ export function playAt(position) {
   if (position >= 0 && position < state.order.length) load(position, true);
 }
 
+export const SLEEP_TIMER_PRESETS = [15, 30, 45, 60];
+
+function clearSleepTimeout() {
+  if (sleepTimeout !== null) {
+    clearTimeout(sleepTimeout);
+    sleepTimeout = null;
+  }
+}
+
+function expireSleepTimer() {
+  clearSleepTimeout();
+  if (!state.sleepTimer) return;
+  // Prevent an in-flight async load from starting playback after expiry.
+  if (activeLoad) activeLoad.autoplay = false;
+  emit({ sleepTimer: null, ...(state.loading ? { loading: false } : {}) });
+  disarm();
+  pause();
+}
+
+export function setSleepTimer(minutes) {
+  clearSleepTimeout();
+  if (!Number.isFinite(minutes) || minutes <= 0) {
+    if (state.sleepTimer) emit({ sleepTimer: null });
+    return;
+  }
+  const durationMs = minutes * 60_000;
+  const endsAt = Date.now() + durationMs;
+  sleepTimeout = setTimeout(expireSleepTimer, durationMs);
+  emit({ sleepTimer: { endsAt, endOfTrack: false, minutes } });
+}
+
+export function setSleepTimerEndOfTrack() {
+  clearSleepTimeout();
+  // Drop any preloaded next track so crossfade cannot pre-start before this track ends.
+  disarm();
+  emit({ sleepTimer: { endsAt: null, endOfTrack: true, minutes: null } });
+}
+
+export function clearSleepTimer() {
+  clearSleepTimeout();
+  if (state.sleepTimer) emit({ sleepTimer: null });
+}
+
 export function close() {
   loadCount += 1;
+  activeLoad = null;
+  clearSleepTimeout();
   stopFade();
   armed = null;
   decks.forEach(silence);

@@ -1,6 +1,7 @@
 // A route of its own so Android's back gesture closes it like any other page.
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ChevronDown, Loader2, Pause, Play, Radio, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
+import { ChevronDown, Loader2, Moon, Pause, Play, Radio, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from 'lucide-react';
 
 import { Cover } from './Cover';
 import { currentSet, useDj } from './dj';
@@ -9,6 +10,8 @@ import {
   currentTrack, next, previous, seek, toggle, toggleRepeat, toggleShuffle, useMusicPlayer,
 } from './player';
 import ShareButton from './ShareButton';
+import SleepTimerSheet from './SleepTimerSheet';
+import { formatSleepStatus, useSleepRemaining } from './sleepTimer';
 import { SendSongButton } from '../messages/SendButtons';
 import UpNext from './UpNext';
 
@@ -29,6 +32,8 @@ export default function MusicNowPlaying() {
   const track = currentTrack(state);
   const dj = useDj();
   const navigate = useNavigate();
+  const [sleepOpen, setSleepOpen] = useState(false);
+  const sleepRemaining = useSleepRemaining(state.sleepTimer);
 
   if (!track) {
     return (
@@ -43,6 +48,10 @@ export default function MusicNowPlaying() {
 
   const set = currentSet(dj, state);
   const RepeatIcon = state.repeat === REPEAT_ONE ? Repeat1 : Repeat;
+  const sleepStatus = formatSleepStatus(state.sleepTimer, sleepRemaining);
+  const sleepLabel = state.sleepTimer
+    ? `Sleep timer: ${sleepStatus}`
+    : 'Sleep timer';
 
   return (
     <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-14 grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start gap-10 lg:gap-14">
@@ -92,31 +101,56 @@ export default function MusicNowPlaying() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between px-2">
-          <button onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={state.shuffle}
-            className={`p-2 transition-colors ${state.shuffle ? 'text-crimson-500' : 'text-crimson-100/50 hover:text-crimson-200'}`}>
-            <Shuffle className="w-5 h-5" />
-          </button>
-          <button onClick={previous} aria-label="Previous" className="p-2 text-crimson-200 hover:text-white">
-            <SkipBack className="w-7 h-7" fill="currentColor" />
-          </button>
-          <button onClick={toggle} aria-label={state.playing ? 'Pause' : 'Play'}
-            className="w-16 h-16 rounded-full bg-crimson-600 hover:bg-crimson-500 text-white flex items-center justify-center shadow-[0_10px_30px_rgba(255,0,60,0.35)] transition-all">
-            {state.loading ? <Loader2 className="w-7 h-7 animate-spin" />
-              : state.playing ? <Pause className="w-7 h-7" fill="currentColor" />
-                : <Play className="w-7 h-7 translate-x-0.5" fill="currentColor" />}
-          </button>
-          <button onClick={next} aria-label="Next" className="p-2 text-crimson-200 hover:text-white">
-            <SkipForward className="w-7 h-7" fill="currentColor" />
-          </button>
-          <button onClick={toggleRepeat} aria-label={`Repeat: ${state.repeat}`}
-            className={`p-2 transition-colors ${state.repeat !== REPEAT_OFF ? 'text-crimson-500' : 'text-crimson-100/50 hover:text-crimson-200'}`}>
-            <RepeatIcon className="w-5 h-5" />
-          </button>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-2">
+            <button onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={state.shuffle}
+              className={`p-2 transition-colors ${state.shuffle ? 'text-crimson-500' : 'text-crimson-100/50 hover:text-crimson-200'}`}>
+              <Shuffle className="w-5 h-5" />
+            </button>
+            <button onClick={previous} aria-label="Previous" className="p-2 text-crimson-200 hover:text-white">
+              <SkipBack className="w-7 h-7" fill="currentColor" />
+            </button>
+            <button onClick={toggle} aria-label={state.playing ? 'Pause' : 'Play'}
+              className="w-16 h-16 rounded-full bg-crimson-600 hover:bg-crimson-500 text-white flex items-center justify-center shadow-[0_10px_30px_rgba(255,0,60,0.35)] transition-all">
+              {state.loading ? <Loader2 className="w-7 h-7 animate-spin" />
+                : state.playing ? <Pause className="w-7 h-7" fill="currentColor" />
+                  : <Play className="w-7 h-7 translate-x-0.5" fill="currentColor" />}
+            </button>
+            <button onClick={next} aria-label="Next" className="p-2 text-crimson-200 hover:text-white">
+              <SkipForward className="w-7 h-7" fill="currentColor" />
+            </button>
+            <button onClick={toggleRepeat} aria-label={`Repeat: ${state.repeat}`}
+              className={`p-2 transition-colors ${state.repeat !== REPEAT_OFF ? 'text-crimson-500' : 'text-crimson-100/50 hover:text-crimson-200'}`}>
+              <RepeatIcon className="w-5 h-5" />
+            </button>
+          </div>
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={() => setSleepOpen(true)}
+              aria-label={sleepLabel}
+              aria-pressed={Boolean(state.sleepTimer)}
+              className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-black uppercase tracking-widest transition-colors ${
+                state.sleepTimer
+                  ? 'bg-crimson-500/15 border-crimson-500/40 text-crimson-300 hover:bg-crimson-500/25'
+                  : 'bg-crimson-950/40 border-crimson-900/60 text-crimson-400 hover:text-crimson-200 hover:border-crimson-700/60'
+              }`}
+            >
+              <Moon className={`w-3.5 h-3.5 ${state.sleepTimer ? 'text-crimson-500' : ''}`} />
+              <span className="tabular-nums">{sleepStatus || 'Sleep timer'}</span>
+            </button>
+          </div>
         </div>
       </div>
 
       <UpNext state={state} />
+      {sleepOpen && (
+        <SleepTimerSheet
+          sleepTimer={state.sleepTimer}
+          remaining={sleepRemaining}
+          onClose={() => setSleepOpen(false)}
+        />
+      )}
     </div>
   );
 }
