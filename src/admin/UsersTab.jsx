@@ -199,7 +199,7 @@ export default function UsersTab({ notify }) {
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search email, name, label, or id…"
+            placeholder="Search email, name, @handle, label, or id…"
             className="w-full pl-11 pr-4 py-3 bg-crimson-950/40 border border-crimson-900/60 rounded-2xl text-crimson-50 placeholder-crimson-400 text-sm font-bold focus:outline-none focus:border-crimson-500 transition-all"
           />
         </div>
@@ -221,6 +221,7 @@ export default function UsersTab({ notify }) {
                 <div className="flex-grow min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-bold text-crimson-50 truncate">{u.email || u.label || `User #${u.user_id}`}</span>
+                    {u.handle && <span className="text-xs font-black text-crimson-300 truncate max-w-[12rem]">@{u.handle}</span>}
                     {(u.username || u.display_name) && (
                       <span className="text-xs font-bold text-crimson-400 italic truncate max-w-[12rem]">“{u.username || u.display_name}”</span>
                     )}
@@ -231,7 +232,7 @@ export default function UsersTab({ notify }) {
                     {u.has_mnemonic && <span className="text-[11px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md bg-crimson-900/30 border border-crimson-800/50 text-crimson-400">Mnemonic</span>}
                   </div>
                   <p className="text-[11px] font-bold text-crimson-400 mt-1.5 tracking-wide">
-                    #{u.user_id} · {u.favorites_count} favs · {u.progress_count} watched · {u.sessions_count} session{u.sessions_count === 1 ? '' : 's'} · joined {fmtDate(u.created_at)}
+                    #{u.user_id} · {u.favorites_count} favs · {u.progress_count} watched · {u.messages_sent} message{u.messages_sent === 1 ? '' : 's'} sent · {u.sessions_count} session{u.sessions_count === 1 ? '' : 's'} · joined {fmtDate(u.created_at)}
                   </p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0 flex-wrap">

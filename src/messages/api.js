@@ -20,6 +20,7 @@ export const messagesApi = {
     apiJson(`/messages/rooms/${roomId}/messages`, { json: { body, attachment } }),
   markRead: (roomId, lastId) => apiJson(`/messages/rooms/${roomId}/read`, { json: { last_id: lastId } }),
   unread: () => apiJson('/messages/unread').then((d) => d.count),
+  directory: (params = {}) => apiJson(`/messages/members?${query(params)}`),
   findMember: (handle) => apiJson(`/messages/members/${enc(handle)}`),
   block: (handle) => apiJson(`/messages/blocks/${enc(handle)}`, { method: 'PUT' }),
   unblock: (handle) => apiJson(`/messages/blocks/${enc(handle)}`, { method: 'DELETE' }),

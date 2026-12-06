@@ -10,7 +10,7 @@ import { messagesApi } from './api';
 import { roomTitle } from './format';
 import HandleSetup from './HandleSetup';
 
-const INPUT = 'w-full px-4 py-3 rounded-2xl bg-crimson-950/50 border border-crimson-900/60 text-crimson-50 placeholder-crimson-400 text-sm font-bold focus:outline-none focus:border-crimson-500/60';
+const INPUT = 'w-full px-4 py-3 rounded-2xl bg-crimson-950/50 border border-crimson-900/60 text-crimson-50 placeholder-crimson-400 text-base sm:text-sm font-bold focus:outline-none focus:border-crimson-500/60';
 
 export default function SendToDialog({ subject, makeCard, onClose }) {
   const navigate = useNavigate();

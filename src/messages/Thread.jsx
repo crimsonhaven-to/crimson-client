@@ -123,7 +123,7 @@ export default function Thread({ room, me, onRead, onSent, onOpenSettings }) {
           className="lg:hidden p-2 rounded-xl text-crimson-400 hover:text-crimson-100 hover:bg-crimson-900/40">
           <ArrowLeft className="w-5 h-5" />
         </Link>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h2 className="font-black text-crimson-50 truncate">{roomTitle(room, me)}</h2>
           <p className="text-xs text-crimson-400 truncate">{roomSubtitle(room, me)}</p>
         </div>
@@ -133,7 +133,7 @@ export default function Thread({ room, me, onRead, onSent, onOpenSettings }) {
         </button>
       </div>
 
-      <div ref={scrollRef} onScroll={onScroll} className="flex-grow overflow-y-auto px-3 sm:px-5 py-4">
+      <div ref={scrollRef} onScroll={onScroll} className="flex-grow overflow-y-auto overscroll-contain px-3 sm:px-5 py-4">
         {loading ? (
           <div className="h-full flex items-center justify-center"><Loader2 className="w-6 h-6 text-crimson-500 animate-spin" /></div>
         ) : messages.length === 0 ? (
@@ -164,7 +164,7 @@ export default function Thread({ room, me, onRead, onSent, onOpenSettings }) {
                         : 'bg-crimson-950/60 border border-crimson-900/60 text-crimson-100 rounded-bl-sm'
                     }`}>
                       {m.attachment && <MessageCard card={m.attachment} />}
-                      {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
+                      {m.body && <p className="whitespace-pre-wrap wrap-anywhere">{m.body}</p>}
                     </div>
                   </div>
                 </li>
@@ -182,7 +182,8 @@ export default function Thread({ room, me, onRead, onSent, onOpenSettings }) {
           placeholder="Message"
           maxLength={2000}
           aria-label="Message"
-          className="flex-grow min-w-0 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 rounded-2xl text-crimson-50 placeholder-crimson-400 text-sm font-medium focus:outline-none focus:border-crimson-500 transition-all"
+          enterKeyHint="send"
+          className="flex-grow min-w-0 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 rounded-2xl text-crimson-50 placeholder-crimson-400 text-base sm:text-sm font-medium focus:outline-none focus:border-crimson-500 transition-all"
         />
         <button type="submit" disabled={sending || !draft.trim()} aria-label="Send"
           className="p-3 bg-crimson-600 hover:bg-crimson-500 text-white rounded-2xl transition-all disabled:opacity-40 disabled:hover:bg-crimson-600">

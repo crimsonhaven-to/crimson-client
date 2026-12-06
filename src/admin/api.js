@@ -57,6 +57,7 @@ export const adminApi = {
       body: JSON.stringify(body),
     }).then(_json),
   chatUsage: (days = 30) => apiFetch(`/admin/chat/usage?days=${days}`).then(_json),
+  messagingStats: () => apiFetch('/admin/messages/stats').then(_json),
   musicLibrary: (params) => apiFetch(`/admin/music/library?${_qs(params)}`).then(_json),
   listInvites: (params) => apiFetch(`/admin/invites?${_qs(params)}`).then(_json),
   createInvites: (body) =>

@@ -3,25 +3,36 @@ import { MessageCirclePlus, Users } from 'lucide-react';
 
 import { formatWhen, preview, roomTitle } from './format';
 
-export default function Inbox({ rooms, me, activeId, onNewChat }) {
+export default function Inbox({ rooms, me, activeId, onNewChat, onDirectory }) {
   return (
     <div className="h-full flex flex-col bg-crimson-950/30 border border-crimson-900/40 rounded-3xl overflow-hidden">
       <div className="flex items-center justify-between px-5 py-4 border-b border-crimson-900/40 flex-shrink-0">
         <h1 className="text-[11px] font-black uppercase tracking-widest text-crimson-400">Messages</h1>
-        <button onClick={onNewChat} title="New chat" aria-label="New chat"
-          className="p-2 rounded-xl text-crimson-400 hover:text-crimson-100 hover:bg-crimson-900/40 transition-colors">
-          <MessageCirclePlus className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-1">
+          <button onClick={onDirectory} title="Members" aria-label="Members"
+            className="p-2 rounded-xl text-crimson-400 hover:text-crimson-100 hover:bg-crimson-900/40 transition-colors">
+            <Users className="w-5 h-5" />
+          </button>
+          <button onClick={onNewChat} title="New chat" aria-label="New chat"
+            className="p-2 rounded-xl text-crimson-400 hover:text-crimson-100 hover:bg-crimson-900/40 transition-colors">
+            <MessageCirclePlus className="w-5 h-5" />
+          </button>
+        </div>
       </div>
       {rooms.length === 0 ? (
         <div className="p-6 text-center text-sm text-crimson-400 space-y-3">
           <p>No chats yet.</p>
-          <button onClick={onNewChat} className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
-            Start one
-          </button>
+          <div className="flex justify-center gap-5">
+            <button onClick={onDirectory} className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
+              Browse members
+            </button>
+            <button onClick={onNewChat} className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
+              Start one
+            </button>
+          </div>
         </div>
       ) : (
-        <ul className="flex-grow overflow-y-auto p-2 space-y-1">
+        <ul className="flex-grow overflow-y-auto overscroll-contain p-2 space-y-1">
           {rooms.map((room) => (
             <li key={room.id}>
               <Link to={`/messages/${room.id}`}
