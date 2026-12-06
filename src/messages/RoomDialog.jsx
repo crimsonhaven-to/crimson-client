@@ -7,7 +7,7 @@ import Dialog from '../library/Dialog';
 import { messagesApi } from './api';
 import { memberName, otherMembers } from './format';
 
-const INPUT = 'flex-grow min-w-0 px-4 py-3 rounded-2xl bg-crimson-950/50 border border-crimson-900/60 text-crimson-50 placeholder-crimson-400 text-sm font-bold focus:outline-none focus:border-crimson-500/60';
+const INPUT = 'flex-grow min-w-0 px-4 py-3 rounded-2xl bg-crimson-950/50 border border-crimson-900/60 text-crimson-50 placeholder-crimson-400 text-base sm:text-sm font-bold focus:outline-none focus:border-crimson-500/60';
 const BUTTON = 'px-4 py-3 rounded-2xl bg-crimson-900/40 hover:bg-crimson-900/70 text-crimson-100 text-[11px] font-black uppercase tracking-widest disabled:opacity-40';
 
 function GroupSettings({ room, me, onChanged, onClose }) {
