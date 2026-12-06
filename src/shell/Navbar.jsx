@@ -10,6 +10,7 @@ import { forgetListens } from '../music/listens';
 import { forgetVideoDownloads } from '../offline/queue';
 import { close as closeMusic } from '../music/player';
 import { useUnreadCount } from '../messages/unread';
+import { backgroundChecks } from '../messages/systemNotifications';
 
 function UnreadBadge({ count, className }) {
   return (
@@ -48,6 +49,7 @@ export default function Navbar({ musicEnabled }) {
     forgetDownloads();
     forgetVideoDownloads();
     forgetListens();
+    backgroundChecks.stop().catch(() => {});
     logout();
     navigate('/');
   };

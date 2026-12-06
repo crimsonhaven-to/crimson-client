@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MessageCirclePlus, Users } from 'lucide-react';
 
 import { formatWhen, preview, roomTitle } from './format';
+import { PopupsHint } from './MessagePopupsCard';
 
 export default function Inbox({ rooms, me, activeId, onNewChat, onDirectory }) {
   return (
@@ -19,6 +20,7 @@ export default function Inbox({ rooms, me, activeId, onNewChat, onDirectory }) {
           </button>
         </div>
       </div>
+      <PopupsHint />
       {rooms.length === 0 ? (
         <div className="p-6 text-center text-sm text-crimson-400 space-y-3">
           <p>No chats yet.</p>

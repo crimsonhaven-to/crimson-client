@@ -19,6 +19,7 @@ import AboutPage from './info/About';
 import Lumi from './lumi/Lumi';
 // Eager because it must outlive every route change for playback to continue.
 import MiniPlayer from './music/MiniPlayer';
+import MessageNotifier from './messages/MessageNotifier';
 // Authenticated pages are lazy so the login wall doesn't ship them or hls.js.
 const AnimeHub = lazy(() => import('./anime/AnimeHub'));
 const ShowsHub = lazy(() => import('./shows/ShowsHub'));
@@ -106,6 +107,7 @@ function App() {
       </div>
 
       <Navbar musicEnabled={musicEnabled} />
+      <MessageNotifier />
 
       <div className="flex-grow z-10 flex flex-col justify-center px-4 sm:px-6 md:px-0">
         <Suspense fallback={<PageLoader />}>
