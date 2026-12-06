@@ -13,6 +13,7 @@ import DesktopAppCard from './DesktopAppCard';
 import NativeBackendCard from './NativeBackendCard';
 import PageHeading from '../shell/PageHeading';
 import HandleSetup from '../messages/HandleSetup';
+import MessagePopupsCard from '../messages/MessagePopupsCard';
 
 // Served same-origin from /helper because the repo is private, so GitHub Releases
 // wouldn't be reachable.
@@ -175,6 +176,7 @@ const UserSettings = () => {
 
       <DisplayNameCard />
       <HandleCard />
+      <MessagePopupsCard />
 
       <NativeBackendCard />
       <DesktopAppCard />

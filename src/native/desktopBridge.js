@@ -1,18 +1,21 @@
 // What only the desktop app needs from the stores: whether closing the window
 // would stop something (it then goes to the tray instead), the tray's music
-// buttons, and a notification when a download finishes.
+// buttons, and a notification when a download finishes. Message popups count as
+// something running, since they need the app alive.
 import { getState as getMusicDownloads, subscribe as subscribeMusicDownloads } from '../music/downloads';
 import { getState as getPlayer, next, previous, subscribe as subscribePlayer, toggle } from '../music/player';
+import { getNotifyPrefs, subscribeNotifyPrefs } from '../messages/notifyPrefs';
 import { itemLabel } from '../offline/items';
 import { getState as getVideoDownloads, subscribe as subscribeVideoDownloads } from '../offline/store';
 
 const TRAY_ACTIONS = { toggle, next, previous };
 const RUNNING = new Set(['queued', 'downloading']);
 
-export function activityOf(player, videos, music) {
+export function activityOf(player, videos, music, popups) {
   return {
     playing: Boolean(player.playing),
     downloading: Boolean(music.progress) || Object.values(videos.entries).some((e) => RUNNING.has(e.status)),
+    messages: Boolean(popups.enabled),
   };
 }
 
@@ -27,7 +30,7 @@ export function startDesktopBridge() {
 
   let reported = '';
   const report = () => {
-    const activity = activityOf(getPlayer(), getVideoDownloads(), getMusicDownloads());
+    const activity = activityOf(getPlayer(), getVideoDownloads(), getMusicDownloads(), getNotifyPrefs());
     const key = JSON.stringify(activity);
     if (key === reported) return;
     reported = key;
@@ -56,6 +59,7 @@ export function startDesktopBridge() {
   });
 
   subscribePlayer(report);
+  subscribeNotifyPrefs(report);
   desktop.onTrayAction((action) => TRAY_ACTIONS[action]?.());
   report();
 }

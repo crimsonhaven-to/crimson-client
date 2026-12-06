@@ -105,3 +105,20 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+// A message popup opens its chat: in a crimsonhaven tab that is already open,
+// which routes it without a reload (keeping the music playing), or else in a
+// new window. Only a path on this origin is ever opened.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const wanted = event.notification.data?.route;
+  const route = typeof wanted === 'string' && wanted.startsWith('/') && !wanted.startsWith('//') ? wanted : '/messages';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin);
+      if (!open) return self.clients.openWindow(route);
+      open.postMessage({ type: 'crimson-open-route', route });
+      return open.focus();
+    })
+  );
+});
