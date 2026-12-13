@@ -8,6 +8,8 @@ import { useLumiStatus } from '../lumi/hooks';
 
 const POLL_MS = 8000;
 
+const youtubeBody = (url, limit) => (limit == null ? { url } : { url, limit });
+
 export const musicApi = {
   status: () => call('/music/status'),
   connectSpotify: (body) => call('/music/spotify/connect', { json: body }),
@@ -16,9 +18,12 @@ export const musicApi = {
   playlists: () => call('/music/playlists'),
   allTitles: () => call('/music/all-titles'),
   importPlaylist: (source, playlist) => call('/music/playlists', { json: { source, playlist } }),
+  importYoutubePlaylist: (url, limit) => call('/music/playlists/youtube', { json: youtubeBody(url, limit) }),
   importCsv: (name, csv) => call('/music/playlists/csv', { json: { name, csv } }),
   createPlaylist: (name) => call('/music/playlists/local', { json: { name } }),
   addSong: (playlistId, result) => call(`/music/playlists/${playlistId}/tracks`, { json: result }),
+  addYoutubePlaylist: (playlistId, url, limit) =>
+    call(`/music/playlists/${playlistId}/youtube`, { json: youtubeBody(url, limit) }),
   removeSong: (playlistId, trackId) =>
     call(`/music/playlists/${playlistId}/tracks/${trackId}`, { method: 'DELETE' }),
   playlist: (id) => call(`/music/playlists/${id}`),

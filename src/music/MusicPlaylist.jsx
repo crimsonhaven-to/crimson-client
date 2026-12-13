@@ -21,8 +21,8 @@ import { filterTracks, useTrackFilter } from './trackFilter';
 import { formatTime } from './queue';
 import { currentTrack, playTracks, toggle, useMusicPlayer } from './player';
 
-const SOURCE_LABEL = { spotify: 'Spotify', public: 'Public link', csv: 'CSV import', local: 'Your playlist' };
-const SYNCED_SOURCES = ['spotify', 'public'];
+const SOURCE_LABEL = { spotify: 'Spotify', public: 'Public link', youtube: 'YouTube', csv: 'CSV import', local: 'Your playlist' };
+const SYNCED_SOURCES = ['spotify', 'public', 'youtube'];
 
 export default function MusicPlaylist() {
   const { id } = useParams();
@@ -153,7 +153,7 @@ export default function MusicPlaylist() {
                 <CopyPlus className="w-4 h-4" /> {own ? 'Duplicate' : 'Copy to edit'}
               </button>
             )}
-            {SYNCED_SOURCES.includes(playlist.source) && !offline && (
+            {SYNCED_SOURCES.includes(playlist.source) && !playlist.generated && !offline && (
               <>
                 <button disabled={busy} onClick={() => run(() => musicApi.sync(playlist.id), 'Synced.')}
                   className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40">
@@ -173,6 +173,11 @@ export default function MusicPlaylist() {
               </button>
             )}
           </div>
+          {playlist.generated && (
+            <p className="text-xs text-crimson-400">
+              YouTube generates this playlist, so it is not kept in sync.
+            </p>
+          )}
           {notice && <p className="text-xs font-bold text-crimson-300">{notice}</p>}
         </div>
       </div>
@@ -214,7 +219,11 @@ export default function MusicPlaylist() {
                   </span>
                   <span className="block text-xs text-crimson-400 truncate">
                     {track.artists.join(', ')}{track.album ? ` · ${track.album}` : ''}
-                    {track.removed_upstream && <span className="ml-2 text-[11px] font-black uppercase tracking-widest text-amber-400/80">Gone from Spotify</span>}
+                    {track.removed_upstream && (
+                      <span className="ml-2 text-[11px] font-black uppercase tracking-widest text-amber-400/80">
+                        {playlist.source === 'youtube' ? 'Gone from YouTube' : 'Gone from Spotify'}
+                      </span>
+                    )}
                   </span>
                 </span>
                 {downloads.stored.has(track.id) && (
