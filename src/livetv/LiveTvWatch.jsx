@@ -14,6 +14,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Tv, Radio, Globe2, AlertTriangle, SatelliteDish } from 'lucide-react';
 import { API_BASE_URL } from '../api/config';
 import { useLiveTvChannel } from './hooks';
+import PlayerFrame from '../watch/PlayerFrame';
 import { useTitle } from '../useTitle';
 import {
   hasExtension, extensionEnabled, installLiveRules, clearLiveRules,
@@ -148,7 +149,7 @@ export default function LiveTvWatch() {
         Back to the Airwaves
       </Link>
 
-      <div className="relative aspect-video w-full rounded-3xl overflow-hidden bg-black border border-crimson-900/60 shadow-[0_30px_100px_rgba(0,0,0,0.8)]">
+      <PlayerFrame>
         {loading || preparing ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-crimson-950/95 p-6 text-center backdrop-blur-md">
             <div className="relative w-16 h-16 mb-6">
@@ -183,7 +184,7 @@ export default function LiveTvWatch() {
             />
           </Suspense>
         )}
-      </div>
+      </PlayerFrame>
 
       {channel && (
         <div className="space-y-6">

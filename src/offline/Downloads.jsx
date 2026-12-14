@@ -155,7 +155,7 @@ function UndoBar({ pending, onUndo }) {
   if (!pending) return null;
   return (
     <div role="status"
-      className="fixed bottom-[calc(1.5rem+var(--music-bar,0px))] left-1/2 -translate-x-1/2 z-[75] w-[calc(100%-2rem)] max-w-md flex items-center gap-4 px-5 py-3 rounded-2xl bg-crimson-900 border border-crimson-700 shadow-2xl">
+      className="fixed bottom-[calc(1.5rem+var(--music-bar,0px)+var(--tab-bar,0px))] left-1/2 -translate-x-1/2 z-[75] w-[calc(100%-2rem)] max-w-md flex items-center gap-4 px-5 py-3 rounded-2xl bg-crimson-900 border border-crimson-700 shadow-2xl">
       <span className="min-w-0 flex-grow text-sm font-bold text-crimson-50 truncate">Removed {pending.label}</span>
       <button onClick={onUndo} className="px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-widest text-crimson-50 bg-crimson-600 hover:bg-crimson-500">
         Undo

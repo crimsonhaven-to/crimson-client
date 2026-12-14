@@ -74,7 +74,7 @@ export default function Messages() {
     // column sized minmax(0,1fr) lets long names and words wrap instead of widening
     // the chat past the screen.
     <div className="max-w-6xl w-full mx-auto md:px-6 py-3 lg:py-8">
-      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)] gap-4 lg:gap-6 h-[calc(100dvh-7rem-var(--music-bar,0px))] min-h-[16rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)] gap-4 lg:gap-6 h-[calc(100dvh-7rem-env(safe-area-inset-top)-var(--music-bar,0px)-var(--tab-bar,0px))] min-h-[16rem]">
         <aside className={`min-h-0 ${roomId ? 'max-lg:hidden' : ''}`}>
           <Inbox rooms={rooms} me={me} activeId={roomId} onNewChat={() => setDialog('new')}
             onDirectory={() => setDialog('directory')} />

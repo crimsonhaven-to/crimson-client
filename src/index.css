@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* A phone turned sideways: the players take the whole screen there. Tablets and
+   desktop windows are never this short. */
+@custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 32rem));
+
 @theme {
   /* Ultra-dark vampire backgrounds */
   --color-crimson-950: #1a0005;
@@ -57,6 +61,13 @@
 html,
 body {
   background-color: var(--color-crimson-950);
+}
+
+/* Height of the phone tab bar (TabBar.jsx), safe area included, for everything
+   pinned above it. 48rem is Tailwind's md, where the tab bar hides. */
+:root { --tab-bar: 0px; }
+@media (width < 48rem) {
+  :root:has(.tab-bar) { --tab-bar: calc(3.75rem + env(safe-area-inset-bottom)); }
 }
 
 /* Keyboard and TV remote users need to see where they are. Unlayered, so it wins
@@ -206,8 +217,11 @@ body {
 }
 .cp-pop { animation: cp-pop 0.14s ease-out both; }
 
+@keyframes cp-fade { from { opacity: 0; } }
+.cp-fade { animation: cp-fade 0.2s ease-out both; }
+
 @media (prefers-reduced-motion: reduce) {
-  .cp-ring, .cp-ring-rev, .cp-breathe, .cp-rise, .cp-pop {
+  .cp-ring, .cp-ring-rev, .cp-breathe, .cp-rise, .cp-pop, .cp-fade {
     animation: none !important;
   }
 }

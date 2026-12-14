@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
 import {
   Play, Pause, Maximize, Minimize, Settings, RotateCcw, RotateCw, PictureInPicture2,
-  SkipForward, ListVideo,
+  SkipForward, ListVideo, X,
 } from 'lucide-react';
 import { attachBackendAuth } from './player/backendAuth';
 import { useFullscreen } from './player/useFullscreen';
@@ -12,6 +12,7 @@ import { useStreamDownload } from './player/useStreamDownload';
 import { usePlayerShortcuts, SKIP_SECONDS } from './player/usePlayerShortcuts';
 import BufferingSpinner from './player/BufferingSpinner';
 import BigPlayButton from './player/BigPlayButton';
+import CenterControls from './player/CenterControls';
 import PlayerTitle from './player/PlayerTitle';
 import PlaybackError from './player/PlaybackError';
 import SkipSegmentButton from './player/SkipSegmentButton';
@@ -46,6 +47,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   useEffect(() => { onFatalErrorRef.current = onFatalError; }, [onFatalError]);
   const netRetriesRef = useRef(0);
   const lastPointerType = useRef('mouse');
+  const lastTap = useRef({ time: 0, side: 0 });
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -279,15 +281,24 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     revealControls();
   }, [duration, revealControls, cancelAutoNext, live]);
 
-  // On touch a tap toggles the controls instead of pausing, which is jarring on a phone.
-  const onVideoTap = useCallback(() => {
-    if (lastPointerType.current === 'touch') {
-      if (controlsVisible) setControlsVisible(false);
-      else revealControls();
+  // On touch a tap toggles the controls instead of pausing, which is jarring on a
+  // phone, and a second quick tap on the same half seeks, as phone video apps do.
+  const onVideoTap = useCallback((e) => {
+    if (lastPointerType.current !== 'touch') {
+      togglePlay();
       return;
     }
-    togglePlay();
-  }, [controlsVisible, setControlsVisible, revealControls, togglePlay]);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const side = e.clientX < rect.left + rect.width / 2 ? -1 : 1;
+    if (!live && e.timeStamp - lastTap.current.time < 300 && side === lastTap.current.side) {
+      lastTap.current = { time: 0, side: 0 };
+      skip(side * SKIP_SECONDS);
+      return;
+    }
+    lastTap.current = { time: e.timeStamp, side };
+    if (controlsVisible) setControlsVisible(false);
+    else revealControls();
+  }, [controlsVisible, setControlsVisible, revealControls, togglePlay, skip, live]);
 
   const seekTo = useCallback((clientX, el) => {
     const v = videoRef.current;
@@ -334,12 +345,18 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
 
   usePlayerShortcuts(videoRef, { togglePlay, skip, changeVolume, toggleFullscreen, toggleMute, togglePip, revealControls });
 
+  // An open menu keeps the controls up, or a touch viewer's menu fades away under their thumb.
+  const chromeVisible = controlsVisible || !playing || showSettings;
+  const hasSettings = sources.length > 1 || levels.length > 1 || tracks.length > 0;
+
   return (
     <div
       ref={wrapRef}
       onMouseMove={revealControls}
       onMouseLeave={() => playing && setControlsVisible(false)}
-      className="absolute inset-0 bg-black overflow-hidden select-none"
+      // A size container, so the controls fit the player's own width (a phone's
+      // upright player is far narrower than its screen).
+      className="absolute inset-0 [container-type:size] bg-black overflow-hidden select-none"
       style={{ cursor: controlsVisible ? 'default' : 'none' }}
     >
       <video
@@ -351,7 +368,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
         crossOrigin={tracks.length ? 'anonymous' : undefined}
         onPointerDown={(e) => { lastPointerType.current = e.pointerType || 'mouse'; }}
         onClick={onVideoTap}
-        className="w-full h-full bg-black object-contain"
+        className="w-full h-full bg-black object-contain touch-manipulation"
       >
         {tracks.map((s, i) => (
           <track
@@ -366,9 +383,17 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
 
       {loading && !error && <BufferingSpinner />}
 
-      {!playing && !loading && !error && countdown === null && <BigPlayButton onPlay={togglePlay} />}
+      {!playing && !loading && !error && countdown === null && (
+        <div className="@max-lg:hidden pointer-coarse:hidden">
+          <BigPlayButton onPlay={togglePlay} />
+        </div>
+      )}
 
-      <PlayerTitle title={title} visible={controlsVisible || !playing} />
+      {!loading && !error && countdown === null && (
+        <CenterControls playing={playing} live={live} visible={chromeVisible} onTogglePlay={togglePlay} onSkip={skip} />
+      )}
+
+      <PlayerTitle title={title} visible={chromeVisible} />
 
       {error && <PlaybackError message={error} onRetry={retry} />}
 
@@ -386,12 +411,14 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
       {!error && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className={`absolute bottom-0 inset-x-0 px-4 sm:px-6 pb-4 pt-20 bg-gradient-to-t from-crimson-950 via-crimson-950/70 to-transparent transition-opacity duration-500 ${controlsVisible || !playing ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          // Only the controls take taps; the gradient above them leaves the picture
+          // tappable. The safe-area paddings matter once the player fills a phone.
+          className={`absolute bottom-0 inset-x-0 px-3 @lg:px-6 pb-1 @lg:pb-4 pt-12 @lg:pt-20 phone-landscape:pl-[max(1.5rem,env(safe-area-inset-left))] phone-landscape:pr-[max(1.5rem,env(safe-area-inset-right))] phone-landscape:pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-crimson-950 via-crimson-950/70 to-transparent pointer-events-none transition-opacity duration-500 ${chromeVisible ? 'opacity-100 [&>*]:pointer-events-auto' : 'opacity-0'}`}
         >
           {!live && <SeekBar current={current} duration={duration} buffered={buffered} seekTo={seekTo} />}
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 text-crimson-100">
-            <div className="flex items-center gap-0.5 sm:gap-1 rounded-2xl bg-crimson-950/40 border border-white/5 p-1 backdrop-blur-sm">
+            <div className="@max-lg:hidden pointer-coarse:hidden flex items-center gap-0.5 sm:gap-1 rounded-2xl bg-crimson-950/40 border border-white/5 p-1 backdrop-blur-sm">
               <button onClick={togglePlay} className="grid place-items-center w-10 h-10 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white shadow-[0_0_18px_rgba(255,0,60,0.45)] transition-all active:scale-90" aria-label={playing ? 'Pause' : 'Play'}>
                 {playing ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current translate-x-px" />}
               </button>
@@ -436,7 +463,8 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
             {episodePicker && (
               <button
                 onClick={() => { setShowSettings(false); revealControls(); setShowEpisodes((s) => !s); }}
-                className={`flex items-center gap-2 px-3 py-2 rounded-xl bg-crimson-950/40 border transition-all active:scale-95 hover:text-white ${
+                // An upright phone lists the episodes on the page right below the player.
+                className={`@max-lg:hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-crimson-950/40 border transition-all active:scale-95 hover:text-white ${
                   showEpisodes ? 'border-crimson-500/60 text-crimson-50' : 'border-white/5 hover:border-crimson-500/50'
                 }`}
                 aria-label="Episodes"
@@ -448,40 +476,28 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
               </button>
             )}
 
-            {(sources.length > 1 || levels.length > 1 || tracks.length > 0) && (
-              <div className="relative">
-                <button
-                  onClick={() => { setShowEpisodes(false); setShowSettings((s) => !s); }}
-                  className={`flex items-center gap-2 px-3 py-2 rounded-xl bg-crimson-950/40 border transition-all active:scale-95 hover:text-white ${
-                    showSettings ? 'border-crimson-500/60 text-crimson-50' : 'border-white/5 hover:border-crimson-500/50'
-                  }`}
-                  aria-label="Settings"
-                  aria-pressed={showSettings}
-                  title="Sources · Quality · Subtitles"
-                >
-                  <Settings className={`w-4 h-4 transition-transform duration-500 ${showSettings ? 'rotate-90 text-crimson-400' : 'text-crimson-500'}`} />
-                </button>
-                {showSettings && (
-                  <div className="cp-rise absolute bottom-full right-0 mb-4 w-72 max-h-[60vh] overflow-y-auto no-scrollbar rounded-2xl bg-crimson-950/95 border border-crimson-500/20 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.7)] z-50 divide-y divide-white/5">
-                    {sources.length > 1 && (
-                      <SourceMenu
-                        sources={sources}
-                        activeSourceIdx={activeSourceIdx}
-                        onPick={pickSource}
-                        onReportBroken={onReportBroken}
-                        onClose={() => setShowSettings(false)}
-                      />
-                    )}
-                    {levels.length > 1 && <QualityMenu levels={levels} currentLevel={currentLevel} onPick={pickLevel} />}
-                    {tracks.length > 0 && <SubtitleMenu tracks={tracks} selectedIdx={subtitleIdx} onSelect={setSubtitleIdx} />}
-                  </div>
-                )}
-              </div>
+            {hasSettings && (
+              <button
+                onClick={() => { setShowEpisodes(false); setShowSettings((s) => !s); revealControls(); }}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl bg-crimson-950/40 border transition-all active:scale-95 hover:text-white ${
+                  showSettings ? 'border-crimson-500/60 text-crimson-50' : 'border-white/5 hover:border-crimson-500/50'
+                }`}
+                aria-label="Settings"
+                aria-pressed={showSettings}
+                title="Sources · Quality · Subtitles"
+              >
+                <Settings className={`w-4 h-4 transition-transform duration-500 ${showSettings ? 'rotate-90 text-crimson-400' : 'text-crimson-500'}`} />
+              </button>
             )}
 
             <div className="flex items-center gap-0.5 rounded-2xl bg-crimson-950/40 border border-white/5 p-1 backdrop-blur-sm">
               {/* An endless live stream never finishes saving. */}
-              {!live && canDownload && <DownloadButton downloading={downloading} progress={dlProgress} onClick={toggleDownload} />}
+              {/* A small player leaves saving to the page's own button, unless a save is under way. */}
+              {!live && canDownload && (
+                <div className={`flex ${downloading ? '' : '@max-lg:hidden'}`}>
+                  <DownloadButton downloading={downloading} progress={dlProgress} onClick={toggleDownload} />
+                </div>
+              )}
 
               {document.pictureInPictureEnabled && (
                 <button onClick={togglePip} className={`p-2 rounded-xl hover:bg-crimson-500/20 hover:text-white transition-all active:scale-90 ${pipActive ? 'text-crimson-400' : ''}`} aria-label="Picture in picture">
@@ -494,6 +510,30 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {hasSettings && showSettings && !error && (
+        // Above the control bar; a small player has no room for a popup, so there
+        // the menu covers the player, as the episode list does.
+        <div className="cp-rise absolute bottom-24 right-4 sm:right-6 phone-landscape:right-[max(1.5rem,env(safe-area-inset-right))] w-72 max-h-[calc(100%-7.5rem)] @max-lg:inset-0 @max-lg:w-auto @max-lg:max-h-none @max-lg:rounded-none @max-lg:border-0 overflow-y-auto no-scrollbar rounded-2xl bg-crimson-950/95 border border-crimson-500/20 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.7)] z-50 divide-y divide-white/5">
+          <div className="hidden @max-lg:flex sticky top-0 z-10 items-center justify-between px-4 py-3 bg-crimson-950">
+            <span className="text-[11px] font-black uppercase tracking-[0.2em] text-crimson-400">Settings</span>
+            <button onClick={() => setShowSettings(false)} className="p-1.5 rounded-lg text-crimson-300 hover:text-white" aria-label="Close settings">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          {sources.length > 1 && (
+            <SourceMenu
+              sources={sources}
+              activeSourceIdx={activeSourceIdx}
+              onPick={pickSource}
+              onReportBroken={onReportBroken}
+              onClose={() => setShowSettings(false)}
+            />
+          )}
+          {levels.length > 1 && <QualityMenu levels={levels} currentLevel={currentLevel} onPick={pickLevel} />}
+          {tracks.length > 0 && <SubtitleMenu tracks={tracks} selectedIdx={subtitleIdx} onSelect={setSubtitleIdx} />}
         </div>
       )}
 

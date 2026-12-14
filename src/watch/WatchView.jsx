@@ -13,6 +13,7 @@ import WatchlistButton from '../library/WatchlistButton';
 import { useEpisodePicker } from './useEpisodePicker';
 import EpisodePicker from './EpisodePicker';
 import SourcePicker from './SourcePicker';
+import PlayerFrame from './PlayerFrame';
 import { useCompanionNudge } from '../sources/companion';
 
 const CrimsonPlayer = lazy(() => import('./CrimsonPlayer'));
@@ -240,19 +241,16 @@ const WatchView = ({
       ].filter(Boolean).join(' - ');
 
   return (
-    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-4 gap-8 sm:gap-10">
-      <div className="lg:col-span-3 space-y-8">
+    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-2 pb-8 sm:py-12 grid grid-cols-1 lg:grid-cols-4 gap-8 sm:gap-10">
+      <div className="lg:col-span-3 space-y-4 sm:space-y-8">
         <Link
           to={backUrl}
-          className="group inline-flex items-center gap-2.5 px-5 py-2.5 rounded-2xl bg-crimson-950/40 border border-crimson-900/60 text-crimson-400 hover:text-white hover:border-crimson-600 hover:bg-crimson-900/30 transition-all duration-300 text-[11px] font-black uppercase tracking-widest active:scale-95 backdrop-blur-sm shadow-xl"
+          className="group inline-flex items-center gap-2.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl bg-crimson-950/40 border border-crimson-900/60 text-crimson-400 hover:text-white hover:border-crimson-600 hover:bg-crimson-900/30 transition-all duration-300 text-[11px] font-black uppercase tracking-widest active:scale-95 backdrop-blur-sm shadow-xl"
         >
           <ArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1" />
           Back to Overview
         </Link>
-        <div
-          ref={frameRef}
-          className="relative aspect-video w-full rounded-3xl overflow-hidden bg-black border border-crimson-900/60 shadow-[0_30px_100px_rgba(0,0,0,0.8)] [&:fullscreen]:rounded-none [&:fullscreen]:border-0"
-        >
+        <PlayerFrame ref={frameRef}>
           {streamLoading && !unaired && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-crimson-950/95 z-20 p-6 text-center backdrop-blur-md">
               <div className="relative w-16 h-16 mb-6">
@@ -330,7 +328,7 @@ const WatchView = ({
               </div>
             )
           )}
-        </div>
+        </PlayerFrame>
 
         <div className="p-6 sm:p-10 bg-crimson-950/40 border border-crimson-900/40 rounded-[2.5rem] backdrop-blur-xl relative overflow-hidden shadow-2xl">
           <div className="flex flex-col sm:flex-row items-start justify-between gap-8 relative z-10">

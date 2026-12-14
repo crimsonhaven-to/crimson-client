@@ -10,6 +10,7 @@ import { removeIfWatched, savePosition } from './queue';
 import { getState, nextKept, useVideoDownloads } from './store';
 import { servesFiles } from '../deviceCache';
 import { fileKey, playlistKey, read, subtitleKey } from './videoStore';
+import PlayerFrame from '../watch/PlayerFrame';
 
 const CrimsonPlayer = lazy(() => import('../watch/CrimsonPlayer'));
 
@@ -120,7 +121,7 @@ function OfflineCopy({ id }) {
         <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" /> Downloads
       </Link>
 
-      <div className="relative aspect-video w-full rounded-3xl overflow-hidden bg-black border border-crimson-900/60 shadow-[0_30px_100px_rgba(0,0,0,0.8)]">
+      <PlayerFrame>
         {media ? (
           <Suspense fallback={<div className="absolute inset-0 bg-black" />}>
             <CrimsonPlayer
@@ -146,7 +147,7 @@ function OfflineCopy({ id }) {
             </p>
           </div>
         )}
-      </div>
+      </PlayerFrame>
 
       {entry && (
         <div className="space-y-2">

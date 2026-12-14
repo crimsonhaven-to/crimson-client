@@ -20,6 +20,7 @@ import Lumi from './lumi/Lumi';
 // Eager because it must outlive every route change for playback to continue.
 import MiniPlayer from './music/MiniPlayer';
 import MessageNotifier from './messages/MessageNotifier';
+import TabBar from './shell/TabBar';
 // Authenticated pages are lazy so the login wall doesn't ship them or hls.js.
 const AnimeHub = lazy(() => import('./anime/AnimeHub'));
 const ShowsHub = lazy(() => import('./shows/ShowsHub'));
@@ -95,7 +96,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-hidden">
+    <div className="min-h-screen pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-hidden">
       {showTour && (
         <Suspense fallback={null}>
           <WelcomeTour musicEnabled={musicEnabled} onClose={() => setShowTour(false)} />
@@ -109,7 +110,9 @@ function App() {
       <Navbar musicEnabled={musicEnabled} />
       <MessageNotifier />
 
-      <div className="flex-grow z-10 flex flex-col justify-center px-4 sm:px-6 md:px-0">
+      {/* Positioned without a z-index: above the mesh, yet no stacking context, so a
+          page's dialogs and its sideways-phone player can rise above the top bar. */}
+      <div className="flex-grow relative flex flex-col justify-center px-4 sm:px-6 md:px-0">
         <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
@@ -171,6 +174,8 @@ function App() {
       <Footer />
 
       <MiniPlayer />
+
+      <TabBar musicEnabled={musicEnabled} />
     </div>
   );
 }

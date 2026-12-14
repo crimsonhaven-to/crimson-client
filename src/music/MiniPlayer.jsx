@@ -9,6 +9,10 @@ import { Cover } from './Cover';
 import { formatSleepCompact, formatSleepStatus, useSleepRemaining } from './sleepTimer';
 
 const BAR_HEIGHT = '4.5rem';
+// Above the phone tab bar, which already covers the home indicator; otherwise the
+// bar grows by the safe area instead of squeezing its own content.
+const SAFE_BOTTOM = 'max(0px, env(safe-area-inset-bottom) - var(--tab-bar, 0px))';
+const TOTAL_HEIGHT = `calc(${BAR_HEIGHT} + ${SAFE_BOTTOM})`;
 
 function SleepIndicator({ sleepTimer }) {
   const remaining = useSleepRemaining(sleepTimer);
@@ -44,7 +48,7 @@ export default function MiniPlayer() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.style.setProperty('--music-bar', hidden ? '0px' : BAR_HEIGHT);
+    root.style.setProperty('--music-bar', hidden ? '0px' : TOTAL_HEIGHT);
     return () => root.style.setProperty('--music-bar', '0px');
   }, [hidden]);
 
@@ -54,10 +58,10 @@ export default function MiniPlayer() {
   return (
     <>
       {/* Keeps the footer's last line from ending up under the bar. */}
-      <div style={{ height: BAR_HEIGHT }} aria-hidden="true" />
+      <div style={{ height: TOTAL_HEIGHT }} aria-hidden="true" />
       <div
-        className="fixed inset-x-0 bottom-0 z-[70] bg-crimson-950/95 backdrop-blur-xl border-t border-crimson-900/60 shadow-[0_-10px_30px_rgba(0,0,0,0.4)]"
-        style={{ height: BAR_HEIGHT, paddingBottom: 'env(safe-area-inset-bottom)' }}
+        className="fixed inset-x-0 z-[70] bg-crimson-950/95 backdrop-blur-xl border-t border-crimson-900/60 shadow-[0_-10px_30px_rgba(0,0,0,0.4)]"
+        style={{ bottom: 'var(--tab-bar, 0px)', height: TOTAL_HEIGHT, paddingBottom: SAFE_BOTTOM }}
       >
         {/* No transition: one that outlasts the gap between timeupdates (about
             250 ms) keeps the page repainting every frame for as long as music plays. */}

@@ -109,7 +109,7 @@ export default function MessageNotifier() {
 
   if (!toasts.length) return null;
   return (
-    <div className="fixed top-20 right-4 z-[70] w-[min(22rem,calc(100%-2rem))] space-y-2" aria-live="polite">
+    <div className="fixed top-[calc(5rem+env(safe-area-inset-top))] right-4 z-[70] w-[min(22rem,calc(100%-2rem))] space-y-2" aria-live="polite">
       {toasts.map((t) => (
         <div key={t.tag} className="flex items-start gap-3 p-3.5 rounded-2xl bg-crimson-950/95 backdrop-blur-xl border border-crimson-800/70 shadow-2xl">
           <button onClick={() => { dismiss(t.tag); navigate(t.route); }} className="min-w-0 flex-grow flex items-start gap-3 text-left">
