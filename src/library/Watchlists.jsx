@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   Heart, X, Check, AlertTriangle, Search, LayoutGrid, List, ArrowDownUp, ListChecks,
 } from 'lucide-react';
-import { useWatchlists, listLabel, DEFAULT_LIST, ALL_LIST } from './watchlists';
+import { useWatchlists, listLabel, DEFAULT_LIST, ALL_LIST } from './useWatchlists';
 import { kindOf, itemKey, overviewHref, TYPE_META, TYPE_ORDER } from './watchlistItem';
 import { useManualOrder } from './useManualOrder';
 import WatchlistCard from './WatchlistCard';

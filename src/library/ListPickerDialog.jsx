@@ -1,5 +1,5 @@
 import { Heart, ListPlus, Plus, Circle, CircleCheck, FolderPlus } from 'lucide-react';
-import { listLabel, DEFAULT_LIST } from './watchlists';
+import { listLabel, DEFAULT_LIST } from './useWatchlists';
 import Dialog from './Dialog';
 
 // mode 'item' toggles one item's membership per list; mode 'bulk' adds the selection to one list.

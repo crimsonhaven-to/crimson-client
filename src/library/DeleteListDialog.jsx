@@ -1,4 +1,4 @@
-import { listLabel } from './watchlists';
+import { listLabel } from './useWatchlists';
 import ConfirmDialog from './ConfirmDialog';
 
 const DeleteListDialog = ({ name, onCancel, onConfirm }) => (

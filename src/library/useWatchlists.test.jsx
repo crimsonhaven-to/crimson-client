@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { useWatchlists } from './watchlists';
+import { useWatchlists } from './useWatchlists';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 

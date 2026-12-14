@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Heart, Check, Plus, ListPlus } from 'lucide-react';
-import { useWatchlists, listLabel, DEFAULT_LIST } from './watchlists';
+import { useWatchlists, listLabel, DEFAULT_LIST } from './useWatchlists';
 import { useSessionToken } from '../api/client';
 
 // `item`: { tmdb_id?, anilist_id?, title, poster }. `variant` ('overview' | 'watch')

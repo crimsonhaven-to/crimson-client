@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Heart, ListPlus, Plus, X, Layers } from 'lucide-react';
-import { listLabel, DEFAULT_LIST, ALL_LIST } from './watchlists';
+import { listLabel, DEFAULT_LIST, ALL_LIST } from './useWatchlists';
 
 const WatchlistTabs = ({ lists, collageByList, activeList, onSwitch, onCreate, onDelete }) => {
   const [creating, setCreating] = useState(false);
