@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
 import {
   Play, Pause, Maximize, Minimize, Settings, RotateCcw, RotateCw, PictureInPicture2,
-  SkipForward, ListVideo, X,
+  SkipForward, ListVideo, X, Airplay,
 } from 'lucide-react';
 import { attachBackendAuth } from './player/backendAuth';
 import { useFullscreen } from './player/useFullscreen';
@@ -25,6 +25,7 @@ import QualityMenu from './player/QualityMenu';
 import SubtitleMenu from './player/SubtitleMenu';
 import DownloadButton from './player/DownloadButton';
 import PlayerEpisodeList from './player/PlayerEpisodeList';
+import { preferNativeHls } from './player/playbackMode';
 
 // `mediaKey` identifies the episode `src` belongs to. Capture endpoints can serve
 // every episode from the SAME url, so reloading on `src` alone would keep the old
@@ -60,6 +61,8 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   const [pipActive, setPipActive] = useState(false);
   const [levels, setLevels] = useState([]);
   const [currentLevel, setCurrentLevel] = useState(-1);
+  const [nativeHlsActive, setNativeHlsActive] = useState(false);
+  const [airPlayAvailable, setAirPlayAvailable] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   // Sources, Quality and Subtitles live inside the player so none of them need leaving fullscreen.
   const [showSettings, setShowSettings] = useState(false);
@@ -79,11 +82,17 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     setError(null);
     setLevels([]);
     setCurrentLevel(-1);
+    setNativeHlsActive(false);
+    setAirPlayAvailable(typeof video.webkitShowPlaybackTargetPicker === 'function');
     seekedRef.current = false;
     netRetriesRef.current = 0;
 
     let hls;
-    if (isHls && Hls.isSupported()) {
+    let stopped = false;
+    let nativeCleanup = null;
+
+    const startHls = () => {
+      setNativeHlsActive(false);
       // The site's CSP (`worker-src 'self'`) blocks hls.js's blob: worker, and with it
       // enabled every fragment fails silently, hence enableWorker: false.
       // hlsLoader routes fetches elsewhere: through the extension for Live TV
@@ -119,15 +128,68 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
         if (onFatalErrorRef.current?.()) return;
         setError('This stream could not be played. Try another source.');
       });
-    } else if (isHls && video.canPlayType('application/vnd.apple.mpegurl')) {
-      video.src = src;
-      if (autoPlay) video.addEventListener('loadedmetadata', () => video.play().catch(() => {}), { once: true });
+    };
+
+    // `direct` hands the https URL to AVPlayer instead of letting media-proxy.js
+    // rewrite it to crimson-proxy:, which only WebKit can load and AirPlay cannot
+    // send to a TV. A source a media rule protects fails there (403 or similar),
+    // then falls back to hls.js through the proxy, or to proxied native playback
+    // on iOS without MSE.
+    const startNative = (direct) => {
+      setNativeHlsActive(direct);
+      let settled = false;
+      const onError = () => {
+        if (stopped || settled) return;
+        settled = true;
+        nativeCleanup?.();
+        nativeCleanup = null;
+        setError(null);
+        video.removeAttribute('src');
+        video.load();
+        if (direct && Hls.isSupported()) {
+          startHls();
+        } else if (direct) {
+          startNative(false);
+        } else {
+          setError('Could not load this stream. Try another source.');
+        }
+      };
+      const onLoaded = () => { if (autoPlay) video.play().catch(() => {}); };
+      video.addEventListener('error', onError);
+      video.addEventListener('loadedmetadata', onLoaded, { once: true });
+      nativeCleanup = () => {
+        video.removeEventListener('error', onError);
+        video.removeEventListener('loadedmetadata', onLoaded);
+      };
+      if (direct && typeof window.CrimsonNative?.media?.playDirect === 'function') {
+        window.CrimsonNative.media.playDirect(video, src);
+      } else {
+        video.src = src;
+      }
+    };
+
+    const nativeHlsSupported = video.canPlayType('application/vnd.apple.mpegurl') !== '';
+    const canPlayDirect = typeof window.CrimsonNative?.media?.playDirect === 'function';
+    if (preferNativeHls({
+      isHls,
+      iosApp: window.CrimsonNative?.platform === 'ios',
+      nativeHlsSupported,
+      hasLoader: Boolean(hlsLoader),
+      canPlayDirect,
+    })) {
+      startNative(true);
+    } else if (isHls && Hls.isSupported()) {
+      startHls();
+    } else if (isHls && nativeHlsSupported) {
+      startNative(false);
     } else {
       video.src = src;
       if (autoPlay) video.addEventListener('loadeddata', () => video.play().catch(() => {}), { once: true });
     }
 
     return () => {
+      stopped = true;
+      nativeCleanup?.();
       if (hls) { hls.destroy(); hlsRef.current = null; }
       video.removeAttribute('src');
       video.load();
@@ -332,6 +394,11 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     if (hls) { hls.currentLevel = lvl; setCurrentLevel(lvl); }
   }, []);
 
+  const showAirPlayPicker = useCallback(() => {
+    const v = videoRef.current;
+    if (typeof v?.webkitShowPlaybackTargetPicker === 'function') v.webkitShowPlaybackTargetPicker();
+  }, []);
+
   const pickSource = useCallback((idx) => {
     setShowSettings(false);
     if (idx !== activeSourceIdx) onSelectSource?.(idx);
@@ -363,6 +430,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
         ref={videoRef}
         poster={poster || undefined}
         playsInline
+        x-webkit-airplay="allow"
         // Cross-origin <track>s need CORS, but forcing it always would make plain
         // playback depend on CORS headers.
         crossOrigin={tracks.length ? 'anonymous' : undefined}
@@ -497,6 +565,12 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
                 <div className={`flex ${downloading ? '' : '@max-lg:hidden'}`}>
                   <DownloadButton downloading={downloading} progress={dlProgress} onClick={toggleDownload} />
                 </div>
+              )}
+
+              {nativeHlsActive && airPlayAvailable && (
+                <button onClick={showAirPlayPicker} className="p-2 rounded-xl hover:bg-crimson-500/20 hover:text-white transition-all active:scale-90" aria-label="AirPlay" title="AirPlay">
+                  <Airplay className="w-5 h-5" />
+                </button>
               )}
 
               {document.pictureInPictureEnabled && (
