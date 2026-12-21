@@ -8,7 +8,7 @@ import { permissionState, platformKind, systemNotificationsSupported } from './s
 
 const WHEN = {
   desktop: 'The app keeps running in the tray when you close its window, so popups still arrive.',
-  mobile: 'While the app is closed it also checks every 15 minutes, straight with this server and no one else. Android may stretch that when the phone is idle or the app is rarely opened.',
+  mobile: 'While the app is closed it also checks now and then, straight with this server and no one else: every 15 minutes on Android, which may stretch that when the phone is idle, and whenever iOS allows on an iPhone, which is more often the more you open the app.',
   browser: 'Popups arrive while a crimsonhaven tab is open, even in the background.',
 };
 

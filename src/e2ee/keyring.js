@@ -9,7 +9,7 @@ import { useSyncExternalStore } from 'react';
 
 import { SESSION_KEY, apiJson, getSessionToken } from '../api/client';
 import {
-  DecryptError, b64u, generateAccountKey, newRecoveryCode, nonExtractable, recoveryCodeBytes,
+  DecryptError, b64u, generateAccountKey, newRecoveryCode, recoveryCodeBytes,
   supported, unwrapAccountKey, wrapAccountKey,
 } from './crypto';
 import { clearDeviceKey, loadDeviceKey, saveDeviceKey } from './deviceKey';
@@ -100,10 +100,6 @@ async function openAny(keyId, wraps, secrets) {
   return { privateKey: null, failed };
 }
 
-async function keep(keyId, privateKey) {
-  await saveDeviceKey(keyId, await nonExtractable(privateKey));
-}
-
 // The status stays as it is meanwhile: a 'checking' spinner would unmount the
 // form that started the work, losing its error or the recovery code it shows.
 async function exclusively(work) {
@@ -124,7 +120,7 @@ export const createKey = (secrets) => exclusively(async () => {
   const methods = ['mnemonic', 'password'].filter((m) => secretFor(m, secrets));
   const wraps = await Promise.all(methods.map((m) => wrapAccountKey(key.privateKey, key.keyId, m, secretFor(m, secrets))));
   await api.create({ public_key: b64u(key.publicKeyRaw), wraps, proof: await proofFrom(secrets) });
-  await keep(key.keyId, key.privateKey);
+  await saveDeviceKey(key.keyId, key.privateKey);
 });
 
 // Unlocks this device. A password or mnemonic whose wrap is missing (after a
@@ -147,7 +143,7 @@ export async function unlock(secrets) {
       const fresh = await Promise.all(missing.map((m) => wrapAccountKey(privateKey, key.key_id, m, secretFor(m, secrets))));
       await api.setWraps({ key_id: key.key_id, wraps: fresh, proof: await proofFrom(secrets) });
     }
-    await keep(key.key_id, privateKey);
+    await saveDeviceKey(key.key_id, privateKey);
   });
 }
 

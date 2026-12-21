@@ -103,11 +103,13 @@ export async function unwrapAccountKey(wrap, id, secret, { extractable = false }
   }
 }
 
-// The copy a device keeps: usable, but never readable back out.
-export async function nonExtractable(privateKey) {
-  const pkcs8 = await subtle().exportKey('pkcs8', privateKey);
-  return subtle().importKey('pkcs8', pkcs8, { name: 'X25519' }, false, ['deriveBits']);
-}
+// PKCS#8, for a store that keeps bytes rather than CryptoKeys (the iOS Keychain).
+export const exportPrivateKey = async (privateKey) => new Uint8Array(await subtle().exportKey('pkcs8', privateKey));
+
+// A key that is usable, but never readable back out.
+export const importPrivateKey = (pkcs8) => subtle().importKey('pkcs8', pkcs8, { name: 'X25519' }, false, ['deriveBits']);
+
+export const nonExtractable = async (privateKey) => importPrivateKey(await exportPrivateKey(privateKey));
 
 // --- recovery code -----------------------------------------------------------
 // Crockford base32: no I, L, O or U, so it reads back without guessing.
