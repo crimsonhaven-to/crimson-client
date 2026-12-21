@@ -30,9 +30,14 @@ async function run(mode, action) {
   }
 }
 
+// WebKit stores a CryptoKey only after sealing it with a master key from the
+// app's keychain, which an iOS web view cannot always reach: the write throws,
+// or the read comes back empty. The key then lasts as long as the page does.
+let inMemory = null;
+
 // { keyId, privateKey } or null.
 export async function loadDeviceKey() {
-  if (!('indexedDB' in globalThis)) return null;
+  if (inMemory || !('indexedDB' in globalThis)) return inMemory;
   try {
     return (await run('readonly', (s) => s.get(RECORD))) ?? null;
   } catch {
@@ -40,10 +45,16 @@ export async function loadDeviceKey() {
   }
 }
 
-export const saveDeviceKey = (keyId, privateKey) =>
-  run('readwrite', (s) => s.put({ keyId, privateKey }, RECORD));
+export async function saveDeviceKey(keyId, privateKey) {
+  inMemory = { keyId, privateKey };
+  if (!('indexedDB' in globalThis)) return;
+  await run('readwrite', (s) => s.put(inMemory, RECORD)).catch((err) => {
+    console.warn('Messages stay unlocked only until the app closes:', err.message);
+  });
+}
 
 export async function clearDeviceKey() {
+  inMemory = null;
   if (!('indexedDB' in globalThis)) return;
   await run('readwrite', (s) => s.delete(RECORD)).catch(() => {});
 }

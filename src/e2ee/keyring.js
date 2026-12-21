@@ -104,9 +104,10 @@ async function keep(keyId, privateKey) {
   await saveDeviceKey(keyId, await nonExtractable(privateKey));
 }
 
+// The status stays as it is meanwhile: a 'checking' spinner would unmount the
+// form that started the work, losing its error or the recovery code it shows.
 async function exclusively(work) {
   busy = true;
-  set({ status: 'checking' });
   try {
     return await work();
   } finally {
