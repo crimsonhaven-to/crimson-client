@@ -263,8 +263,8 @@ const UserSettings = () => {
               <h3 className="display-heading text-lg text-crimson-50">Discord Presence</h3>
             </div>
             <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
-              Let Luminas whisper to Discord what you're watching or listening to (a little rich-presence
-              card on your profile). Nothing leaves your machine, and you can banish it anytime.
+              Let Luminas show your current page and what you watch, read, or listen to on your Discord
+              profile. Message contents and search terms stay private. You can turn this off anytime.
               {window.CrimsonNative
                 ? ' The desktop app speaks to Discord itself, so nothing else is needed.'
                 : " Because Discord only trusts its own site, this needs a tiny local bridge of Luminas' own making, summoned just below. No bridge, no presence. Nothing breaks."}
@@ -324,7 +324,7 @@ const UserSettings = () => {
             </p>
             <p className="text-xs text-crimson-400 leading-relaxed font-medium">
               {prefs.discordPresence
-                ? 'Your Discord now flaunts "Watching …" while you stream, "Listening to …" while music plays, and "Browsing the archives…" while you wander.'
+                ? 'Your card follows you through the Haven, from browsing Live TV to reading a chapter. Music takes the spotlight while it plays.'
                 : 'Your viewing stays unseen. No presence is broadcast to Discord.'}
             </p>
           </div>

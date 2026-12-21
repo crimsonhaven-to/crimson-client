@@ -7,6 +7,7 @@ import {
 import { useMangaReader, useMangaResume } from './hooks';
 import { useAccount } from '../account/useAccount';
 import { useAuth } from '../account/useAuth';
+import { useMediaActivity } from '../presence/discordPresence';
 import { useTitle } from '../useTitle';
 
 // Reading progress reuses /account/progress (media_type 'manga'): the chapter ordinal
@@ -41,7 +42,10 @@ const MangaReader = () => {
   const total = pages.length;
   const chapterOrdinal = currentIndex >= 0 ? currentIndex + 1 : null;
   const title = overview?.title || 'Manga';
-  useTitle(currentChapter ? `${title} (Ch. ${currentChapter.chapter ?? chapterOrdinal})` : title);
+  const chapter = currentChapter?.chapter ?? chapterOrdinal;
+  useTitle(currentChapter ? `${title} (Ch. ${chapter})` : title);
+  useMediaActivity('read', !pagesLoading && total && !error ? overview?.title : null,
+    chapter != null ? `Chapter ${chapter}` : 'Manga');
 
   // Falls back to the first chapter and, if the title never maps, to the overview.
   useEffect(() => {

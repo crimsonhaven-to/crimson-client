@@ -1,14 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { pageScene } from './pages';
 import { getPlaybackPrefs } from '../account/playbackPrefs';
 import { currentTrack, getState as getPlayerState, subscribe as subscribeToPlayer } from '../music/player';
 
-// Loopback is "potentially trustworthy", so an https page may open ws://127.0.0.1
-// (not mixed content) once connect-src permits it.
-//
-// The real Discord client rejects RPC WebSockets from origins off its hardcoded
-// allowlist, so presence only appears for viewers running a local bridge such as
-// arRPC (https://github.com/OpenAsar/arrpc), which skips the origin check. Without
-// one the ports are probed once and never again, to avoid recurring console noise.
+// Discord rejects WebSockets from the site, so browser users need the local
+// presence helper. The desktop app forwards the same activity over IPC.
 
 // Public by design: it only selects whose name and uploaded art the card shows.
 const DISCORD_CLIENT_ID = '1519351546297712792';
@@ -21,7 +17,7 @@ const SMALL_TEXT = 'Luminas Crimsonveil ( ^ . ^ )';
 
 // Discord allows at most two buttons.
 const BUTTONS = [
-  { label: 'Discord', url: 'https://discord.gg/6an7E8aKGj' },
+  { label: 'Website', url: 'https://crimsonhaven.org' },
   { label: 'GitLab', url: 'https://gitlab.ramon.moe/crimsonhaven-to' },
 ];
 
@@ -37,46 +33,35 @@ const PID = Math.floor(Math.random() * 1_000_000);
 const nonce = () =>
   (globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`);
 
-// The scene is set by the mounted page and cleared on unmount; null is idle
-// browsing. Shapes: { kind: 'watchlist' }, { kind: 'overview', title, mediaKind },
-// { kind: 'watch', title, isMovie, season, episode, totalSeasons, startedAt },
-// and { kind: 'music' } from musicScene. The debounced push collapses a
-// navigation's clear+set into one update so the card never flickers.
-//
-// Music is not a page scene: it plays across routes, so while a song plays it
-// outranks the page. A video starting pauses the music, so watching still wins.
-let _activity = null;
-const _listeners = new Set();
+// A suspended route can stay mounted while a different page is visible.
+// Layout effects release its title as soon as React hides it.
+let media = null;
+const listeners = new Set();
+const emit = () => listeners.forEach((fn) => fn());
 
-const emit = () => _listeners.forEach((fn) => fn(_activity));
-
-export function setWatchActivity(watch) {
-  _activity = { kind: 'watch', ...watch };
-  emit();
+export function useMediaActivity(kind, title, state) {
+  useLayoutEffect(() => {
+    if (!title) return;
+    const startedAt = kind === 'overview' ? undefined : Date.now();
+    media = { kind, title, state, startedAt };
+    emit();
+    return () => {
+      media = null;
+      emit();
+    };
+  }, [kind, title, state]);
 }
 
-export function setWatchlistActivity() {
-  _activity = { kind: 'watchlist' };
-  emit();
-}
+const overviewStates = {
+  movie: 'Weighing a crimson feature',
+  anime: 'Tracing an inked saga',
+  show: 'Surveying a serial saga',
+  manga: 'Leafing through the chapters',
+  local: 'Exploring the Local Vault',
+};
 
-// `mediaKind` ('anime' | 'show' | 'movie') only tints the flavour line.
-export function setOverviewActivity({ title, mediaKind }) {
-  if (!title) return; // overview not loaded yet, keep the prior scene
-  _activity = { kind: 'overview', title, mediaKind };
-  emit();
-}
-
-export function clearActivity() {
-  _activity = null;
-  emit();
-}
-// Lets the watch page read symmetrically with setWatchActivity.
-export const clearWatchActivity = clearActivity;
-
-function subscribe(fn) {
-  _listeners.add(fn);
-  return () => _listeners.delete(fn);
+export function useOverviewActivity(title, mediaKind) {
+  useMediaActivity('overview', title, overviewStates[mediaKind]);
 }
 
 // `startedAt` is when the song would have started had it played straight
@@ -144,35 +129,16 @@ export function buildActivity(scene) {
   };
   const base = { type: 3, assets, buttons: BUTTONS };
 
-  if (!scene || (scene.kind === 'watch' && !scene.title)) {
-    return { ...base, details: 'Browsing the archives…', state: "Beneath Luminas' crimson gaze" };
+  if (!scene || (scene.kind !== 'page' && !scene.title)) scene = pageScene('/');
+  if (scene.kind === 'page') {
+    return { ...base, details: scene.details, state: scene.state };
   }
 
-  if (scene.kind === 'watchlist') {
-    return { ...base, details: 'Combing the watchlists', state: 'Tending her crimson reliquary' };
-  }
-
-  if (scene.kind === 'overview') {
-    const state =
-      scene.mediaKind === 'movie' ? 'Weighing a crimson feature'
-      : scene.mediaKind === 'anime' ? 'Tracing an inked saga'
-      : 'Surveying a serial saga';
-    return { ...base, details: clamp(`Beholding ${scene.title}`), state: clamp(state) };
-  }
-
-  let state;
-  if (scene.isMovie) {
-    state = 'A crimson feature in the moonlight';
-  } else if (scene.totalSeasons > 1) {
-    state = `Season ${scene.season} · Episode ${scene.episode}`;
-  } else {
-    state = `Episode ${scene.episode}`;
-  }
-
+  const verb = scene.kind === 'overview' ? 'Beholding' : scene.kind === 'read' ? 'Reading' : 'Watching';
   return {
     ...base,
-    details: clamp(`Watching ${scene.title}`),
-    state: clamp(state),
+    details: clamp(`${verb} ${scene.title}`),
+    state: clamp(scene.state),
     timestamps: scene.startedAt ? { start: scene.startedAt } : undefined,
   };
 }
@@ -181,7 +147,8 @@ export function buildActivity(scene) {
 // on connect with no handshake. `onClose` fires once, terminally: no port
 // answered or an established socket dropped.
 function createRpcConnection({ onReady, onClose }) {
-  let live = null;
+  let socket = null;
+  let ready = false;
   let portIdx = 0;
   let closed = false;
 
@@ -192,7 +159,6 @@ function createRpcConnection({ onReady, onClose }) {
       return;
     }
     const port = RPC_PORTS[portIdx++];
-    let socket;
     try {
       socket = new WebSocket(
         `ws://127.0.0.1:${port}/?v=1&client_id=${DISCORD_CLIENT_ID}&encoding=json`
@@ -203,23 +169,20 @@ function createRpcConnection({ onReady, onClose }) {
     }
 
     socket.onmessage = (ev) => {
+      if (closed) return;
       let msg;
       try { msg = JSON.parse(ev.data); } catch { return; }
       if (msg.cmd === 'DISPATCH' && msg.evt === 'READY') {
-        live = socket;
-        onReady?.(socket);
+        ready = true;
+        onReady?.();
       }
     };
     // Errors also fire close, which drives the state machine.
     socket.onerror = () => {};
     socket.onclose = () => {
       if (closed) return;
-      if (live === socket) {
-        live = null;
-        onClose?.();
-      } else {
-        tryNextPort();
-      }
+      if (ready) onClose?.();
+      else tryNextPort();
     };
   };
 
@@ -227,15 +190,15 @@ function createRpcConnection({ onReady, onClose }) {
 
   return {
     send(payload) {
-      if (live && live.readyState === WebSocket.OPEN) {
-        live.send(JSON.stringify(payload));
+      if (ready && socket.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify(payload));
         return true;
       }
       return false;
     },
     close() {
       closed = true;
-      try { live?.close(); } catch { /* already gone */ }
+      try { socket?.close(); } catch { /* already gone */ }
     },
   };
 }
@@ -262,8 +225,15 @@ const setActivityFrame = (activity) => ({
 });
 
 // Mount once at the app root.
-export function useDiscordPresence() {
+export function useDiscordPresence(pathname) {
   const [enabled, setEnabled] = useState(() => getPlaybackPrefs().discordPresence);
+  const active = enabled && Boolean(pathname);
+  const page = useRef(null);
+  useEffect(() => {
+    if (!active) return;
+    page.current = pageScene(pathname);
+    emit();
+  }, [active, pathname]);
 
   useEffect(() => {
     const sync = () => setEnabled(getPlaybackPrefs().discordPresence);
@@ -276,7 +246,7 @@ export function useDiscordPresence() {
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!active) return;
     const native = Boolean(window.CrimsonNative?.discord);
     if (!native && typeof WebSocket === 'undefined') return;
 
@@ -288,7 +258,7 @@ export function useDiscordPresence() {
     let music = musicScene(getPlayerState());
 
     const push = () => {
-      if (conn && ready) conn.send(setActivityFrame(buildActivity(music || _activity)));
+      if (conn && ready) conn.send(setActivityFrame(buildActivity(music || media || page.current)));
     };
     const schedulePush = () => {
       clearTimeout(pushTimer);
@@ -297,22 +267,29 @@ export function useDiscordPresence() {
 
     const connect = () => {
       if (cancelled) return;
-      let cycleReady = false;
       conn = (native ? createNativeConnection : createRpcConnection)({
-        onReady: () => { cycleReady = true; ready = true; push(); },
+        onReady: () => {
+          if (cancelled) return;
+          ready = true;
+          clearTimeout(pushTimer);
+          push();
+        },
         onClose: () => {
+          const wasReady = ready;
           ready = false;
           conn = null;
           if (cancelled) return;
           // Only a dropped working connection retries. Re-probing when nothing
           // ever answered would spam failed-WebSocket logs for everyone without
           // a bridge.
-          if (cycleReady) retryTimer = setTimeout(connect, 15_000);
+          if (wasReady) retryTimer = setTimeout(connect, 15_000);
         },
       });
     };
 
-    const unsubscribe = subscribe(schedulePush);
+    // A playing song follows the listener across pages. Starting video pauses it.
+    const onPageChange = () => { if (!music) schedulePush(); };
+    listeners.add(onPageChange);
     const unsubscribePlayer = subscribeToPlayer(() => {
       const next = musicScene(getPlayerState());
       if (sameMusic(music, next)) return;
@@ -325,7 +302,7 @@ export function useDiscordPresence() {
       cancelled = true;
       clearTimeout(pushTimer);
       clearTimeout(retryTimer);
-      unsubscribe();
+      listeners.delete(onPageChange);
       unsubscribePlayer();
       if (conn) {
         // Otherwise the presence lingers after logout.
@@ -333,5 +310,5 @@ export function useDiscordPresence() {
         conn.close();
       }
     };
-  }, [enabled]);
+  }, [active]);
 }

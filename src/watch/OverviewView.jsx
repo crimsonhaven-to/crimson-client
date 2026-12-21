@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Play, AlertTriangle, ArrowLeft, Calendar, Layers, Film, Clapperboard, Tag, History } from 'lucide-react';
 import { stripHtml } from '../stripHtml';
-import { setOverviewActivity, clearActivity } from '../presence/discordPresence';
+import { useOverviewActivity } from '../presence/discordPresence';
 import WatchlistButton from '../library/WatchlistButton';
 import FollowButton from '../library/FollowButton';
 import { SendTitleButton } from '../messages/SendButtons';
@@ -27,11 +27,7 @@ const OverviewView = ({
 }) => {
   const [synopsisExpanded, setSynopsisExpanded] = useState(false);
 
-  useEffect(() => {
-    if (!overview?.title) return undefined;
-    setOverviewActivity({ title: overview.title, mediaKind });
-    return () => clearActivity();
-  }, [overview?.title, mediaKind]);
+  useOverviewActivity(loading || error ? null : overview?.title, mediaKind);
 
   if (loading) {
     return (

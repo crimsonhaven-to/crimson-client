@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, Play, Film, Tv, HardDrive, Calendar, Hash, ListVideo, AlertTriangle } from 'lucide-react';
 import { useLocalOverview } from './hooks';
+import { useOverviewActivity } from '../presence/discordPresence';
 import { useTitle } from '../useTitle';
 import { overviewSeasonUrl, pickSeason, useSeasonParam } from '../watch/seasonParam';
 import { API_BASE_URL } from '../api/config';
@@ -16,6 +17,7 @@ function LocalOverview() {
   const { token } = useParams();
   const navigate = useNavigate();
   const { overview, loading, error } = useLocalOverview(token);
+  useOverviewActivity(loading || error ? null : overview?.title, 'local');
   useTitle(overview?.title || 'Local Media');
 
   const seasons = overview?.seasons || [];

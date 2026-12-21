@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Heart, X, Check, AlertTriangle, Search, LayoutGrid, List, ArrowDownUp, ListChecks,
@@ -15,7 +15,6 @@ import DeleteListDialog from './DeleteListDialog';
 import { useAuth } from '../account/useAuth';
 import { useTitle } from '../useTitle';
 import { HubHeading } from '../browse/hubKit';
-import { setWatchlistActivity, clearActivity } from '../presence/discordPresence';
 
 const VIEW_KEY = 'crimson:watchlist-view';
 const SORT_KEY = 'crimson:watchlist-sort';
@@ -50,12 +49,6 @@ const WatchlistsPage = () => {
 
   const setViewPersist = (v) => { setView(v); localStorage.setItem(VIEW_KEY, v); };
   const setSortPersist = (s) => { setSort(s); localStorage.setItem(SORT_KEY, s); };
-
-  // Opt-in, see src/presence/discordPresence.js.
-  useEffect(() => {
-    setWatchlistActivity();
-    return () => clearActivity();
-  }, []);
 
   const allShows = useMemo(() => {
     const map = new Map();

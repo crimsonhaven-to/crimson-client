@@ -4,6 +4,7 @@ import {
   Play, Pause, Maximize, Minimize, Settings, RotateCcw, RotateCw, PictureInPicture2,
   SkipForward, ListVideo, X, Airplay,
 } from 'lucide-react';
+import { useMediaActivity } from '../presence/discordPresence';
 import { attachBackendAuth } from './player/backendAuth';
 import { useFullscreen } from './player/useFullscreen';
 import { useAutoHideControls } from './player/useAutoHideControls';
@@ -30,7 +31,7 @@ import { preferNativeHls } from './player/playbackMode';
 // `mediaKey` identifies the episode `src` belongs to. Capture endpoints can serve
 // every episode from the SAME url, so reloading on `src` alone would keep the old
 // episode's position.
-export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitles = [], poster = '', title = '', downloadName = '', autoPlay = true, startAt = 0, onProgress, onNext, hasNext = false, nextLabel = '', skipTimes = null, sources = [], activeSourceIdx = -1, onSelectSource, onReportBroken, episodePicker = null, live = false, onFatalError = null, hlsLoader = null, canDownload = true, fullscreenTarget = null }) {
+export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitles = [], poster = '', title = '', presenceState, downloadName = '', autoPlay = true, startAt = 0, onProgress, onNext, hasNext = false, nextLabel = '', skipTimes = null, sources = [], activeSourceIdx = -1, onSelectSource, onReportBroken, episodePicker = null, live = false, onFatalError = null, hlsLoader = null, canDownload = true, fullscreenTarget = null }) {
   const wrapRef = useRef(null);
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
@@ -70,6 +71,8 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   // -1 = off. Indexes both `tracks` and the <track> elements in DOM order.
   const [subtitleIdx, setSubtitleIdx] = useState(-1);
 
+  useMediaActivity('watch', playing && !error && presenceState ? title : null, presenceState);
+
   const tracks = Array.isArray(subtitles) ? subtitles.filter((s) => s && s.url) : [];
 
   const isHls = type === 'hls' || (typeof src === 'string' && src.toLowerCase().includes('.m3u8'));
@@ -79,6 +82,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     if (!video || !src) return;
 
     setLoading(true);
+    setPlaying(false);
     setError(null);
     setLevels([]);
     setCurrentLevel(-1);

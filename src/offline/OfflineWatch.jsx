@@ -131,6 +131,7 @@ function OfflineCopy({ id }) {
               hlsLoader={media.type === 'hls' ? CacheLoader : null}
               subtitles={media.subtitles}
               title={entry.titleName}
+              presenceState={mediaDetail ? `Offline · ${mediaDetail}` : 'Offline movie'}
               startAt={startAt}
               onProgress={onProgress}
               onNext={next ? () => navigate(`/downloads/watch/${next.id}`) : undefined}

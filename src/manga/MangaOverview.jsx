@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen, Star, Layers, PlayCircle, AlertTriangle, ChevronRight } from 'lucide-react';
 import { useMangaOverview, useMangaResume } from './hooks';
+import { useOverviewActivity } from '../presence/discordPresence';
 import { useTitle } from '../useTitle';
 import { stripHtml } from '../stripHtml';
 import WatchlistButton from '../library/WatchlistButton';
@@ -57,6 +58,7 @@ const MangaOverview = () => {
   const { overview, loading, error } = useMangaOverview(anilistId);
   const resume = useMangaResume(anilistId);
 
+  useOverviewActivity(loading || error ? null : overview?.title, 'manga');
   useTitle(overview?.title || 'Manga');
 
   const synopsis = useMemo(() => stripHtml(overview?.description || ''), [overview]);

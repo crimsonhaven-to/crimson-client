@@ -5,7 +5,7 @@ import { API_BASE_URL } from '../api/config';
 import { apiFetch } from '../api/client';
 import { fetchSubtitles, fetchSkipTimes } from './media';
 import { usePlaybackPrefs } from '../account/playbackPrefs';
-import { setWatchActivity, clearWatchActivity } from '../presence/discordPresence';
+import { useMediaActivity } from '../presence/discordPresence';
 import { clearVideo, showVideo } from './videoMediaSession';
 import { stripHtml } from '../stripHtml';
 import { formatAirDate } from '../formatAirDate';
@@ -194,23 +194,18 @@ const WatchView = ({
     return [...base, ...openSubs.filter((s) => s && !seen.has(s.url))];
   }, [activeStream, openSubs]);
 
-  // Re-runs per episode so Discord's "elapsed" timer resets.
+  const episodeDetail = `Season ${currentSeason} · Episode ${currentEpisode}`;
+  const watchState = refLabel === 'LOCAL' ? 'Playing from the Local Vault'
+    : isMovie ? 'A crimson feature in the moonlight'
+    : totalSeasons > 1 ? episodeDetail : `Episode ${currentEpisode}`;
+  // Embedded players do not expose play and pause events to the parent page.
+  useMediaActivity('watch', !unaired && activeStream?.type === 'iframe' ? displayTitle : null, watchState);
+
   useEffect(() => {
     if (!displayTitle) return undefined;
-    setWatchActivity({
-      title: displayTitle,
-      isMovie,
-      season: currentSeason,
-      episode: currentEpisode,
-      totalSeasons,
-      startedAt: Date.now(),
-    });
-    showVideo({ title: displayTitle, detail: isMovie ? '' : `Season ${currentSeason} · Episode ${currentEpisode}` });
-    return () => {
-      clearWatchActivity();
-      clearVideo();
-    };
-  }, [displayTitle, isMovie, currentSeason, currentEpisode, totalSeasons]);
+    showVideo({ title: displayTitle, detail: isMovie ? '' : episodeDetail });
+    return clearVideo;
+  }, [displayTitle, isMovie, episodeDetail]);
 
   const confirmedTicketsRef = useRef(new Set());
   const handlePlayerProgress = useCallback((position, duration) => {
@@ -304,6 +299,7 @@ const WatchView = ({
                   subtitles={mergedSubtitles}
                   poster={poster}
                   title={displayTitle}
+                  presenceState={streamLoading ? null : watchState}
                   downloadName={downloadName}
                   // During the resolve gap the OLD episode is on screen, and the
                   // next episode's resume position must not seek it.

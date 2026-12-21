@@ -75,7 +75,7 @@ function App() {
   }, [pathname, navigation]);
 
   // Mounted at the root so presence spans every page.
-  useDiscordPresence();
+  useDiscordPresence(isAuthenticated ? pathname : null);
 
   useKonamiCode(useCallback(() => navigate('/lumi'), [navigate]));
 

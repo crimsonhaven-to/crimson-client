@@ -106,9 +106,9 @@ const STEPS = [
     body: () => (
       <>
         Dress the Haven in another <strong className="text-crimson-50">theme</strong> (a certain catgirl has her own~), or
-        calm the background on gentler devices. With a tiny desktop helper,{' '}
-        <strong className="text-crimson-50">Discord Presence</strong> tells your friends what you watch and hear. All of
-        it waits in Preferences.
+        calm the background on gentler devices. Turn on{' '}
+        <strong className="text-crimson-50">Discord Presence</strong> in Preferences to show friends where you
+        browse and what you watch, read, or listen to.
       </>
     ),
     cta: { label: 'Open Preferences', to: '/settings' },

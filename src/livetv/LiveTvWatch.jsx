@@ -175,6 +175,7 @@ export default function LiveTvWatch() {
               src={prepared.src}
               type="hls"
               title={channel.name}
+              presenceState="Live TV"
               live
               sources={sources}
               activeSourceIdx={activeIdx}
