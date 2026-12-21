@@ -52,6 +52,11 @@ describe('previews', () => {
     const song = { kind: 'song', token: 't', title: 'Song', artists: [] };
     expect(preview({ body: '', mine: true, attachment: song }, direct)).toBe('You: Sent a song: Song');
   });
+
+  it('says why a message could not be opened instead of showing nothing', () => {
+    expect(preview({ body: '', attachment: null, sealed: 'locked', sender: ami }, direct)).toBe('Encrypted message');
+    expect(preview({ body: '', attachment: null, sealed: 'unreadable', mine: true }, direct)).toBe('You: Message for an older key');
+  });
 });
 
 describe('cards', () => {

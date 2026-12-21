@@ -9,6 +9,7 @@ import { useProfile } from '../account/profile';
 import { messagesApi } from './api';
 import { useNotifyPrefs } from './notifyPrefs';
 import { openRoomIdOf, popupsFor } from './popups';
+import { openNotification } from './sealed';
 import {
   backgroundChecks, onNotificationOpen, setAppBadge, showSystemNotification,
 } from './systemNotifications';
@@ -64,7 +65,8 @@ export default function MessageNotifier() {
         const { messages, latest_id: newest } = await messagesApi.newMessages(after ?? undefined);
         if (!live) return;
         if (after !== null && messages.length) {
-          deliver(messages);
+          // The server can only word an encrypted message "New message".
+          deliver(latest.current.prefs.previews ? await Promise.all(messages.map(openNotification)) : messages);
           refreshUnread();
         }
         after = await backgroundChecks.sync(Math.max(after ?? 0, newest));

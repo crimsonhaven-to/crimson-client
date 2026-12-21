@@ -68,6 +68,14 @@ export const adminApi = {
     }).then(_json),
   revokeInvite: (code) =>
     apiFetch(`/admin/invites/${encodeURIComponent(code)}`, { method: 'DELETE' }).then(_json),
+  listNotices: () => apiFetch('/admin/notices').then(_json),
+  postNotice: (body) =>
+    apiFetch('/admin/notices', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).then(_json),
+  deleteNotice: (id) => apiFetch(`/admin/notices/${id}`, { method: 'DELETE' }).then(_json),
   resync: () => apiFetch('/admin/resync', { method: 'POST' }).then(_json),
   resyncStatus: () => apiFetch('/admin/resync/status').then(_json),
   backfill: (body) =>

@@ -16,8 +16,10 @@ export const messagesApi = {
   leave: (roomId) => apiJson(`/messages/rooms/${roomId}/membership`, { method: 'DELETE' }),
   messages: (roomId, params = {}) =>
     apiJson(`/messages/rooms/${roomId}/messages?${query(params)}`).then((d) => d.messages),
-  send: (roomId, body, attachment = null) =>
-    apiJson(`/messages/rooms/${roomId}/messages`, { json: { body, attachment } }),
+  // Seal with sendSealed (./sealed), which calls this with the envelope.
+  send: (roomId, envelope) => apiJson(`/messages/rooms/${roomId}/messages`, { json: { envelope } }),
+  roomKeys: (roomId) => apiJson(`/messages/rooms/${roomId}/keys`).then((d) => d.members),
+  card: (attachment) => apiJson('/messages/cards', { json: { attachment } }).then((d) => d.card),
   markRead: (roomId, lastId) => apiJson(`/messages/rooms/${roomId}/read`, { json: { last_id: lastId } }),
   unread: () => apiJson('/messages/unread').then((d) => d.count),
   newMessages: (after) => apiJson(`/messages/new?${query({ after })}`),

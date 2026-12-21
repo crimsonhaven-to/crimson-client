@@ -64,12 +64,14 @@ other.
 | Folder | Owns |
 | --- | --- |
 | `App.jsx`, `main.jsx` | App assembly: the login wall switch, the layout and the route table |
-| `useTitle.js`, `stripHtml.js`, `formatBytes.js`, `formatAirDate.js` | Small shared modules every domain may use |
+| `useTitle.js`, `stripHtml.js`, `formatBytes.js`, `formatAirDate.js`, `Avatar.jsx` | Small shared modules every domain may use |
 | `api/` | Build-time config, the API client and session token, the in-memory cache, the NDJSON reader, backend health |
 | `shell/` | Navigation, footer, the auth gate, error boundary, background, 404, the welcome tour |
-| `account/` | Sign-in (mnemonic and email), account, security, profile, playback preferences, themes |
+| `account/` | Sign-in (mnemonic and email), linking an email to a mnemonic account, profile picture, account, security, profile, playback preferences, themes |
+| `e2ee/` | End-to-end encryption for messages: the scheme (`crypto.js`), this device's key, unlocking it ([design](../crimson-backend/docs/e2ee.md)) |
+| `messages/` | Chats: inbox, thread, opening and sealing messages (`sealed.js`), popups |
 | `settings/` | The preferences page: playback, theme, music and Discord helper downloads |
-| `home/`, `browse/` | The landing page with search and recommendations; the shared hub layout and catalogues |
+| `home/`, `browse/` | The landing page with admin notices, search and recommendations; the shared hub layout and catalogues |
 | `anime/`, `shows/`, `movies/`, `manga/`, `livetv/`, `local/`, `music/` | One folder per kind of media: hub, overview, watch or read page, and data hooks |
 | `watch/` | The watch page, the hls.js player, stream ranking, merging and downloads, resume rules |
 | `sources/` | The bridge to `crimson-sources` and the backend grants it needs, and the no-op stub |

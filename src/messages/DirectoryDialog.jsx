@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Loader2, Search, Users } from 'lucide-react';
 
+import Avatar from '../Avatar';
 import Dialog from '../library/Dialog';
 import { messagesApi } from './api';
 
@@ -81,9 +82,7 @@ export default function DirectoryDialog({ onClose, onOpened }) {
             <li key={m.handle}>
               <button onClick={() => open(m)} disabled={m.you || opening !== null}
                 className="w-full flex items-center gap-3 p-2.5 rounded-2xl text-left transition-colors enabled:hover:bg-crimson-900/30 disabled:cursor-default">
-                <span className="w-9 h-9 flex-shrink-0 rounded-full bg-crimson-900/60 flex items-center justify-center text-crimson-200 font-black uppercase">
-                  {(m.username || m.handle).slice(0, 1)}
-                </span>
+                <Avatar url={m.avatar_url} name={m.username || m.handle} className="w-9 h-9 text-sm" />
                 <span className="min-w-0 flex-grow">
                   <span className="block truncate text-sm font-bold text-crimson-100">
                     {m.username || `@${m.handle}`}{m.you && ' (you)'}

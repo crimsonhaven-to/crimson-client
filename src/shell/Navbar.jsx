@@ -4,6 +4,7 @@ import { HelpCircle, User, Sparkles, LogOut, Shield, SlidersHorizontal, Wallet }
 import { useHealthStatus } from '../api/useHealthStatus';
 import { useAuth } from '../account/useAuth';
 import { useProfile } from '../account/profile';
+import Avatar from '../Avatar';
 import { forgetDownloads } from '../music/downloads';
 import { forgetListens } from '../music/listens';
 import { forgetVideoDownloads } from '../offline/queue';
@@ -95,7 +96,9 @@ export default function Navbar({ musicEnabled }) {
               className="w-11 h-11 bg-crimson-500/10 border border-[var(--edge)] flex items-center justify-center hover:bg-crimson-900/20 hover:border-crimson-600 transition-all group"
               aria-label="Account menu" aria-expanded={userMenuOpen}
             >
-              <User className="w-5 h-5 text-crimson-400 group-hover:text-crimson-500" />
+              {profile?.avatar_url
+                ? <Avatar url={profile.avatar_url} name={profile.username || profile.handle} className="w-9 h-9" />
+                : <User className="w-5 h-5 text-crimson-400 group-hover:text-crimson-500" />}
             </button>
 
             {userMenuOpen && (

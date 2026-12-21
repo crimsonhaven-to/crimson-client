@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { MessageCirclePlus, Users } from 'lucide-react';
 
-import { formatWhen, preview, roomTitle } from './format';
+import Avatar from '../Avatar';
+import { formatWhen, otherMembers, preview, roomTitle } from './format';
 import { PopupsHint } from './MessagePopupsCard';
 
 export default function Inbox({ rooms, me, activeId, onNewChat, onDirectory }) {
@@ -41,9 +42,13 @@ export default function Inbox({ rooms, me, activeId, onNewChat, onDirectory }) {
                 className={`flex items-center gap-3 p-3 rounded-2xl transition-colors ${
                   String(room.id) === String(activeId) ? 'bg-crimson-500/15' : 'hover:bg-crimson-900/30'
                 }`}>
-                <div className="w-10 h-10 flex-shrink-0 rounded-full bg-crimson-900/60 flex items-center justify-center text-crimson-200 font-black uppercase">
-                  {room.kind === 'group' ? <Users className="w-4 h-4" /> : roomTitle(room, me).replace('@', '').slice(0, 1)}
-                </div>
+                {room.kind === 'group' ? (
+                  <div className="w-10 h-10 flex-shrink-0 rounded-full bg-crimson-900/60 flex items-center justify-center text-crimson-200">
+                    <Users className="w-4 h-4" />
+                  </div>
+                ) : (
+                  <Avatar url={otherMembers(room, me)[0]?.avatar_url} name={roomTitle(room, me)} />
+                )}
                 <div className="min-w-0 flex-grow">
                   <div className="flex items-baseline gap-2">
                     <p className={`truncate text-sm ${room.unread ? 'font-black text-crimson-50' : 'font-bold text-crimson-100'}`}>

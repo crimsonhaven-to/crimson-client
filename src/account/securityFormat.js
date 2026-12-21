@@ -17,6 +17,10 @@ const EVENT_LABELS = {
   verify_resend_requested: 'Verification email resent',
   session_revoked: 'Signed a device out',
   account_delete_failed: 'Failed attempt to delete this account',
+  owner_proof_failed: 'Wrong password while confirming it was you',
+  email_linked: 'Email and password linked',
+  encryption_key_created: 'New message encryption key',
+  encryption_unlocks_changed: 'Message key unlock methods changed',
   account_deleted: 'Account deleted',
 };
 

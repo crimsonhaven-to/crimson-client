@@ -2,14 +2,17 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Key, User, LogOut, Copy, RefreshCw, AlertCircle, CheckCircle2, ShieldCheck, Info } from 'lucide-react';
 import { useAuth } from './useAuth';
-import { useAccount } from './useAccount';
+import { useProfile } from './profile';
 import { useTitle } from '../useTitle';
 import AccountSecurity from './AccountSecurity';
+import AvatarCard from './AvatarCard';
+import EncryptionCard from './EncryptionCard';
+import SignInMethods from './SignInMethods';
 import PageHeading from '../shell/PageHeading';
 
 const AccountPage = () => {
   const { login, logout, createNewMnemonic, isAuthenticated, publicKey, loading, error } = useAuth();
-  const { profile } = useAccount();
+  const profile = useProfile();
   useTitle(isAuthenticated ? 'Your Sanctuary' : 'Establish Link');
   const [mnemonic, setMnemonic] = useState('');
   const [newMnemonic, setNewMnemonic] = useState('');
@@ -51,6 +54,8 @@ const AccountPage = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-8">
+          <AvatarCard profile={profile} />
+
           <div className="preference-panel space-y-8 relative overflow-hidden">
 
             <div className="flex items-center gap-4 text-crimson-500 relative z-10">
@@ -61,10 +66,10 @@ const AccountPage = () => {
             <div className="space-y-8 font-mono text-xs relative z-10">
               <div className="space-y-3">
                 <p className="text-[11px] text-crimson-400 font-black uppercase tracking-[0.2em] mb-1">
-                  {profile?.email ? 'Email (Account ID)' : 'Public Signature (Account ID)'}
+                  {profile?.has_mnemonic ? 'Public Signature (Account ID)' : 'Email (Account ID)'}
                 </p>
                 <div className="p-5 bg-crimson-950/80 border border-crimson-900/60 rounded-2xl text-crimson-400 break-all select-all font-mono shadow-inner">
-                  {profile?.email || publicKey || '-'}
+                  {(profile?.has_mnemonic ? profile?.public_key || publicKey : profile?.email) || '-'}
                 </div>
               </div>
 
@@ -88,9 +93,11 @@ const AccountPage = () => {
             <div className="space-y-2">
               <h4 className="text-sm font-black text-crimson-100 uppercase tracking-widest">Security Notice</h4>
               <p className="text-xs text-crimson-400 leading-relaxed font-medium">
-                {profile?.email
-                  ? 'Your account is secured with your email and password. Keep them safe, and use the reset link if you ever forget your password.'
-                  : 'Your account is bound to your 12-word mnemonic. We do not store your private keys. If you lose your mnemonic, your data is lost forever in the void.'}
+                {profile?.has_mnemonic && profile?.email
+                  ? 'You can sign in with your 12-word mnemonic or your email and password. Either one gets you back in if you lose the other.'
+                  : profile?.email
+                    ? 'Your account is secured with your email and password. Keep them safe, and use the reset link if you ever forget your password.'
+                    : 'Your account is bound to your 12-word mnemonic. We do not store your private keys. If you lose your mnemonic, your data is lost forever in the void, unless you link an email below.'}
               </p>
             </div>
           </div>
@@ -98,7 +105,9 @@ const AccountPage = () => {
           {/* Sessions, the account's own slice of the security ledger, export
               and deletion. None of it is a preference, so it lives here rather
               than in Settings. */}
-          <AccountSecurity hasEmail={Boolean(profile?.email)} />
+          <SignInMethods profile={profile} />
+          <EncryptionCard profile={profile} />
+          <AccountSecurity hasEmail={Boolean(profile?.has_password)} />
         </div>
       </div>
     );

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { API_BASE_URL } from '../api/config';
 import { PUBKEY_KEY, extractError, setAuthStorage, useSessionToken } from '../api/client';
 import { toHex, deriveIdentity } from './identity';
+import { unlockAfterSignIn } from '../e2ee/keyring';
 
 // Only needed to sign in or mint an identity, so loading on demand keeps tens of
 // KB of key-derivation code out of the main bundle.
@@ -81,6 +82,7 @@ export function useAuth() {
       }
       const { session_token } = await res.json();
       setAuthStorage(session_token, pubKey);
+      await unlockAfterSignIn({ mnemonic: { seed, sign: () => challengeAndSign(pubKey, seed) } });
       return true;
     } catch (err) {
       setError(err.message);
@@ -95,6 +97,13 @@ export function useAuth() {
   const signChallenge = async (mnemonic) => {
     const { seed, publicKey: pubKey } = await deriveKeypair(mnemonic);
     return challengeAndSign(pubKey, seed);
+  };
+
+  // The mnemonic as a message key secret: the seed its wrap opens with, and a
+  // way to sign a fresh challenge whenever the server asks for proof.
+  const mnemonicSecret = async (mnemonic) => {
+    const { seed, publicKey: pubKey } = await deriveKeypair(mnemonic);
+    return { seed, sign: () => challengeAndSign(pubKey, seed) };
   };
 
   const registerMnemonic = async (mnemonic, inviteCode) => {
@@ -118,6 +127,7 @@ export function useAuth() {
       }
       const { session_token } = await res.json();
       setAuthStorage(session_token, pubKey);
+      await unlockAfterSignIn({ mnemonic: { seed, sign: () => challengeAndSign(pubKey, seed) } });
       return true;
     } catch (err) {
       setError(err.message);
@@ -163,6 +173,7 @@ export function useAuth() {
         return { ok: false, error: err, needsVerification: res.status === 403 };
       }
       setAuthStorage(data.session_token, null);
+      await unlockAfterSignIn({ password });
       return { ok: true };
     } catch (e) {
       setError(e.message);
@@ -188,7 +199,10 @@ export function useAuth() {
         return { ok: false, error: err };
       }
       // Demo instances auto-verify and return a session straight away.
-      if (data.session_token) setAuthStorage(data.session_token, null);
+      if (data.session_token) {
+        setAuthStorage(data.session_token, null);
+        await unlockAfterSignIn({ password });
+      }
       return {
         ok: true,
         message: data.message,
@@ -271,6 +285,7 @@ export function useAuth() {
     setError,
     login,
     signChallenge,
+    mnemonicSecret,
     registerMnemonic,
     logout,
     createNewMnemonic,

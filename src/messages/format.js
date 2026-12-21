@@ -32,9 +32,13 @@ function cardText(card) {
   return card.kind === 'song' ? `a song: ${card.title}` : `${card.title}`;
 }
 
+// What a message that could not be opened says in the inbox (see ./sealed).
+const SEALED_PREVIEW = { locked: 'Encrypted message', unreadable: 'Message for an older key' };
+
 export function preview(message, room) {
   if (!message) return 'No messages yet';
-  const text = message.body || `Sent ${cardText(message.attachment)}`;
+  const text = message.body
+    || (message.attachment ? `Sent ${cardText(message.attachment)}` : SEALED_PREVIEW[message.sealed] || 'Message');
   if (message.mine) return `You: ${text}`;
   if (room.kind === 'group') return `${memberName(message.sender)}: ${text}`;
   return text;

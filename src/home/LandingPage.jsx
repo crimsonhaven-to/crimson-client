@@ -14,6 +14,7 @@ import { useRecommendations } from './hooks';
 import { useProfile } from '../account/profile';
 import { useTitle } from '../useTitle';
 import ContentRow from './ContentRow';
+import Notices from './Notices';
 import { useCompanionNudge } from '../sources/companion';
 
 function PlaybackNotice() {
@@ -90,6 +91,7 @@ export default function LandingPage() {
           <TitleSearch onSelect={openOverview} />
         </div>
       </div>
+      <div className="px-4 md:px-0 pt-4"><Notices /></div>
       <PlaybackNotice />
       {apiError && <p role="alert" className="py-4 text-crimson-400">{apiError}</p>}
 

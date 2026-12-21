@@ -5,10 +5,17 @@ import { MemoryRouter } from 'react-router-dom';
 
 const api = vi.hoisted(() => ({
   messages: vi.fn(),
-  send: vi.fn(),
   markRead: vi.fn(),
+  roomKeys: vi.fn(),
+}));
+const sealed = vi.hoisted(() => ({
+  openForDisplay: vi.fn(async (roomId, m) => ({ sealed: 'encrypted', ...m })),
+  sendSealed: vi.fn(),
+  changedKeys: vi.fn(() => []),
+  rememberKeys: vi.fn(),
 }));
 vi.mock('./api', () => ({ messagesApi: api }));
+vi.mock('./sealed', () => sealed);
 vi.mock('./unread', () => ({ refreshUnread: vi.fn() }));
 
 const { default: Thread } = await import('./Thread');
@@ -42,6 +49,7 @@ beforeEach(() => {
   onRead = vi.fn();
   onSent = vi.fn();
   api.markRead.mockResolvedValue({});
+  api.roomKeys.mockResolvedValue([{ handle: 'ray', key_id: 'a'.repeat(32) }, { handle: 'ami', key_id: 'b'.repeat(32) }]);
 });
 
 afterEach(() => {
@@ -81,7 +89,7 @@ describe('Thread', () => {
 
   it('sends a message and shows it', async () => {
     api.messages.mockResolvedValue([]);
-    api.send.mockResolvedValue(msg(5, { body: 'hello', mine: true, sender: { handle: 'ray' } }));
+    sealed.sendSealed.mockResolvedValue(msg(5, { body: 'hello', mine: true, sender: { handle: 'ray' } }));
     await render();
     const input = host.querySelector('input');
     await act(async () => {
@@ -90,10 +98,42 @@ describe('Thread', () => {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await act(async () => host.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-    expect(api.send).toHaveBeenCalledWith(10, 'hello');
+    expect(sealed.sendSealed).toHaveBeenCalledWith(10, { body: 'hello', attachment: null });
     expect(bodies()).toEqual(['hello']);
     expect(input.value).toBe('');
     expect(onSent).toHaveBeenCalled();
+  });
+
+  it('opens every message it shows with the room it came from', async () => {
+    api.messages.mockResolvedValue([msg(1)]);
+    await render();
+    expect(sealed.openForDisplay).toHaveBeenCalledWith(10, msg(1));
+  });
+
+  it('says when a message was not sent to this key or was never encrypted', async () => {
+    api.messages.mockResolvedValue([msg(1), msg(2), msg(3)]);
+    sealed.openForDisplay
+      .mockImplementationOnce(async (_, m) => ({ ...m, body: '', sealed: 'unreadable' }))
+      .mockImplementationOnce(async (_, m) => ({ ...m, sealed: 'plain' }));
+    await render();
+    expect(host.textContent).toContain('not sent to your current key');
+    expect(host.textContent).toContain('Not encrypted');
+    expect(bodies()).toEqual(['m2', 'm3']);
+  });
+
+  it('names who has no key yet, since nothing can be sent until they do', async () => {
+    api.messages.mockResolvedValue([]);
+    api.roomKeys.mockResolvedValue([{ handle: 'ray', key_id: 'a'.repeat(32) }, { handle: 'ami', key_id: null }]);
+    await render();
+    expect(host.textContent).toContain('@ami has not set up encrypted messages yet');
+  });
+
+  it('points out a member whose key changed', async () => {
+    api.messages.mockResolvedValue([]);
+    sealed.changedKeys.mockReturnValueOnce(['ami']);
+    await render();
+    expect(host.textContent).toContain('@ami got a new security code');
+    expect(sealed.rememberKeys).not.toHaveBeenCalled();
   });
 
   it('offers older messages only when a full page came back', async () => {

@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import { Loader2, MessageCircle } from 'lucide-react';
 
 import { useProfile } from '../account/profile';
+import { useE2ee } from '../e2ee/keyring';
 import { useTitle } from '../useTitle';
 import { messagesApi } from './api';
 import DirectoryDialog from './DirectoryDialog';
@@ -13,7 +14,9 @@ import Inbox from './Inbox';
 import NewChatDialog from './NewChatDialog';
 import { useVisiblePoll } from './poll';
 import RoomDialog from './RoomDialog';
+import { openRooms } from './sealed';
 import Thread from './Thread';
+import UnlockPanel from './UnlockPanel';
 
 const INBOX_POLL_MS = 15000;
 
@@ -25,18 +28,20 @@ export default function Messages() {
   const { roomId } = useParams();
   const profile = useProfile();
   const me = profile?.handle;
+  const e2ee = useE2ee();
+  const unlocked = e2ee.status === 'ready';
   const [rooms, setRooms] = useState(null);
   const [error, setError] = useState(null);
   const [dialog, setDialog] = useState(null);
   useTitle('Messages');
 
   const reload = useCallback(() => {
-    if (!me) return;
-    messagesApi.rooms().then(
+    if (!me || !unlocked) return;
+    messagesApi.rooms().then(openRooms).then(
       (list) => { setRooms(list); setError(null); },
       (err) => setError(err.message),
     );
-  }, [me]);
+  }, [me, unlocked]);
 
   useEffect(() => { reload(); }, [reload]);
   useVisiblePoll(reload, INBOX_POLL_MS);
@@ -60,6 +65,21 @@ export default function Messages() {
     return (
       <div className="max-w-2xl w-full mx-auto px-4 sm:px-6 py-16">
         <HandleSetup />
+      </div>
+    );
+  }
+  if (e2ee.status === 'checking') return <Spinner />;
+  if (e2ee.status === 'unsupported') {
+    return (
+      <p className="max-w-md mx-auto py-32 text-center text-crimson-300 font-bold">
+        Messages are end-to-end encrypted, and this browser is too old to do that. Update it to chat.
+      </p>
+    );
+  }
+  if (!unlocked) {
+    return (
+      <div className="w-full px-4 sm:px-6 py-16">
+        <UnlockPanel profile={profile} e2ee={e2ee} />
       </div>
     );
   }

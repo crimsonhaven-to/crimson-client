@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  Activity, Bot, Download, DownloadCloud, HardDrive, HeartPulse, KeyRound, LineChart, MessageCircle, Music,
+  Activity, Bot, Download, DownloadCloud, HardDrive, HeartPulse, KeyRound, LineChart, Megaphone, MessageCircle, Music,
   RefreshCw, Server, Shield, ShieldAlert, ShieldOff, Ticket, Users,
 } from 'lucide-react';
 
@@ -22,6 +22,7 @@ import MetricsTab from './MetricsTab';
 import LumiTab from './LumiTab';
 import MusicTab from './MusicTab';
 import MessagesTab from './MessagesTab';
+import NoticesTab from './NoticesTab';
 import PageHeading from '../shell/PageHeading';
 
 const AdminPage = () => {
@@ -83,6 +84,7 @@ const AdminPage = () => {
         <TabButton active={tab === 'lumi'} onClick={() => setTab('lumi')} icon={Bot} label="Lumi" />
         <TabButton active={tab === 'music'} onClick={() => setTab('music')} icon={Music} label="Music" />
         <TabButton active={tab === 'messages'} onClick={() => setTab('messages')} icon={MessageCircle} label="Messages" />
+        <TabButton active={tab === 'notices'} onClick={() => setTab('notices')} icon={Megaphone} label="Notices" />
         <TabButton active={tab === 'invites'} onClick={() => setTab('invites')} icon={Ticket} label="Invites" />
         <TabButton active={tab === 'sources'} onClick={() => setTab('sources')} icon={HardDrive} label="Sources" />
         <TabButton active={tab === 'cache'} onClick={() => setTab('cache')} icon={DownloadCloud} label="Cache" />
@@ -102,6 +104,7 @@ const AdminPage = () => {
         {tab === 'lumi' && <LumiTab notify={notify} />}
         {tab === 'music' && <MusicTab notify={notify} />}
         {tab === 'messages' && <MessagesTab notify={notify} />}
+        {tab === 'notices' && <NoticesTab notify={notify} />}
         {tab === 'invites' && <InvitesTab notify={notify} />}
         {tab === 'sources' && <SourcesTab notify={notify} />}
         {tab === 'cache' && <CacheTab notify={notify} />}
