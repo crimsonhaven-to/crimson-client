@@ -223,7 +223,7 @@ export default function SystemTab({ stats, system, notify, refreshStats }) {
     <div className="space-y-10">
       <RuntimeSection system={system} />
 
-      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-[2rem] p-8 space-y-6 relative overflow-hidden">
+      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-3xl p-8 space-y-6 relative overflow-hidden">
         <div className="absolute -top-16 -right-16 w-48 h-48 bg-crimson-500/5 blur-3xl rounded-full" />
         <div className="flex items-center gap-3 relative z-10">
           <Database className="w-7 h-7 text-crimson-500" />
@@ -264,7 +264,7 @@ export default function SystemTab({ stats, system, notify, refreshStats }) {
         </div>
       </div>
 
-      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-[2rem] p-8 space-y-6 relative overflow-hidden">
+      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-3xl p-8 space-y-6 relative overflow-hidden">
         <div className="absolute -top-16 -right-16 w-48 h-48 bg-crimson-500/5 blur-3xl rounded-full" />
         <div className="flex items-center gap-3 relative z-10">
           <DownloadCloud className="w-7 h-7 text-crimson-500" />

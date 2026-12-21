@@ -15,17 +15,16 @@ import { deviceLabel, eventLabel, when } from './securityFormat';
 
 const Card = ({ icon: Icon, title, blurb, children, tone = 'crimson' }) => (
   <div
-    className={`backdrop-blur-xl border p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl relative overflow-hidden ${
+    className={`backdrop-blur-xl border p-8 sm:p-10 rounded-3xl space-y-6 shadow-2xl relative overflow-hidden ${
       tone === 'danger'
         ? 'bg-red-950/20 border-red-900/50'
         : 'bg-crimson-950/30 border-crimson-900/40'
     }`}
   >
-    <div className="absolute -top-24 -left-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
     <div className="space-y-3 relative z-10">
       <div className={`flex items-center gap-3 ${tone === 'danger' ? 'text-red-500' : 'text-crimson-500'}`}>
         <Icon className="w-6 h-6" />
-        <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">{title}</h3>
+        <h3 className="display-heading text-lg text-crimson-50">{title}</h3>
       </div>
       {blurb && (
         <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">{blurb}</p>

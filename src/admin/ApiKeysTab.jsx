@@ -65,7 +65,7 @@ export default function ApiKeysTab({ notify }) {
 
   return (
     <div className="space-y-8">
-      <form onSubmit={create} className="bg-crimson-950/40 border border-crimson-900/50 rounded-[2rem] p-6 sm:p-8 space-y-5 relative overflow-hidden">
+      <form onSubmit={create} className="bg-crimson-950/40 border border-crimson-900/50 rounded-3xl p-6 sm:p-8 space-y-5 relative overflow-hidden">
         <div className="absolute -top-16 -right-16 w-48 h-48 bg-crimson-500/5 blur-3xl rounded-full" />
         <div className="flex items-center gap-3 relative z-10">
           <Plug className="w-7 h-7 text-crimson-500" />
@@ -98,7 +98,7 @@ export default function ApiKeysTab({ notify }) {
       </form>
 
       {minted && (
-        <div className="bg-amber-950/20 border border-amber-700/40 rounded-[2rem] p-6 sm:p-7 space-y-4 relative overflow-hidden">
+        <div className="bg-amber-950/20 border border-amber-700/40 rounded-3xl p-6 sm:p-7 space-y-4 relative overflow-hidden">
           <div className="flex items-start gap-3">
             <KeyRound className="w-6 h-6 text-amber-400 flex-shrink-0 mt-0.5" />
             <div className="flex-grow min-w-0">

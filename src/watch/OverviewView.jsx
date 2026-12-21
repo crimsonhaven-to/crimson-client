@@ -73,15 +73,15 @@ const OverviewView = ({
     <div className="w-full">
       <div className="relative min-h-[500px] sm:min-h-[600px] flex flex-col">
         {overview.backdrop && (
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute inset-y-0 -inset-x-4 sm:-inset-x-6 md:inset-x-0 overflow-hidden pointer-events-none">
             <img src={overview.backdrop} alt="" className="w-full h-full object-cover opacity-40" />
             <div className="absolute inset-0 bg-gradient-to-b from-crimson-950/20 via-transparent to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-crimson-950 via-crimson-950/80 via-crimson-950/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-crimson-950 via-crimson-950/60 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-crimson-950 to-transparent" />
           </div>
         )}
 
-        <div className="relative max-w-7xl w-full mx-auto px-6 pt-12 sm:pt-20 pb-24 sm:pb-32 flex-grow">
+        <div className="relative max-w-7xl w-full mx-auto md:px-6 pt-6 sm:pt-12 pb-16 flex-grow">
           <button
             onClick={onBack}
             className="group flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-crimson-500 hover:text-crimson-400 transition-all mb-10"
@@ -106,14 +106,14 @@ const OverviewView = ({
             </div>
           )}
 
-          <div className="flex flex-col md:flex-row gap-10 lg:gap-14 items-center md:items-start text-center md:text-left">
+          <div className="flex flex-col md:flex-row gap-6 md:gap-10 lg:gap-14 items-center md:items-start text-center md:text-left">
             {overview.poster && (
               <div className="relative group flex-shrink-0">
                 <div className="absolute -inset-1 bg-crimson-500/20 rounded-2xl blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                 <img
                   src={overview.poster}
                   alt={`${overview.title} poster`}
-                  className="relative w-44 sm:w-64 h-auto object-cover rounded-2xl border border-crimson-800/40 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transform transition-transform duration-500 group-hover:scale-[1.02]"
+                  className="poster-art relative w-36 sm:w-64 h-auto object-cover border border-crimson-800/40 shadow-[0_20px_50px_rgba(0,0,0,0.5)] transform transition-transform duration-500 group-hover:scale-[1.02]"
                 />
               </div>
             )}
@@ -121,7 +121,7 @@ const OverviewView = ({
             <div className="flex-1 space-y-6">
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
                 {overview.status && (
-                  <span className="bg-crimson-500/10 backdrop-blur-md text-crimson-400 text-[11px] px-3 py-1 rounded-full font-black uppercase tracking-widest border border-crimson-500/30">
+                  <span className="bg-crimson-500/10 backdrop-blur-md text-crimson-400 text-[11px] px-3 py-1 font-display uppercase tracking-widest border border-crimson-500/30">
                     {overview.status}
                   </span>
                 )}
@@ -142,7 +142,7 @@ const OverviewView = ({
               </div>
 
               <div className="space-y-2">
-                <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tighter text-crimson-50 leading-[0.9] drop-shadow-[0_10px_30px_rgba(255,0,60,0.2)]">
+                <h1 className="display-heading text-3xl sm:text-5xl lg:text-6xl text-crimson-50">
                   {overview.title}
                 </h1>
                 {overview.title_romaji && overview.title_romaji !== overview.title && (
@@ -156,7 +156,7 @@ const OverviewView = ({
                   {genres.map(g => (
                     <span
                       key={g}
-                      className="px-3 py-1 rounded-full bg-crimson-500/10 backdrop-blur-md border border-crimson-500/20 text-[11px] font-black uppercase tracking-widest text-crimson-400 hover:border-crimson-500/40 hover:text-crimson-300 transition-colors"
+                      className="px-3 py-1 bg-crimson-500/10 backdrop-blur-md border border-crimson-500/20 text-[11px] font-black uppercase tracking-widest text-crimson-400 hover:border-crimson-500/40 hover:text-crimson-300 transition-colors"
                     >
                       {g}
                     </span>
@@ -166,7 +166,7 @@ const OverviewView = ({
 
               {synopsis && (
                 <div className="max-w-3xl">
-                  <p className={`text-sm sm:text-base text-crimson-100/70 leading-relaxed text-justify font-medium ${synopsisExpanded ? '' : 'line-clamp-4 md:line-clamp-6'}`}>
+                  <p className={`text-sm sm:text-base text-crimson-100/70 leading-relaxed text-left font-medium ${synopsisExpanded ? '' : 'line-clamp-4 md:line-clamp-6'}`}>
                     {synopsis}
                   </p>
                   {synopsis.length > 280 && (
@@ -223,11 +223,10 @@ const OverviewView = ({
                   {(currentSeason || isMovie) && (
                     <button
                       onClick={() => (isMovie ? onPlay() : onPlayEpisode(currentSeason, 1))}
-                      className="group relative inline-flex items-center gap-3 bg-crimson-500 hover:bg-crimson-400 text-white font-black uppercase tracking-[0.2em] text-xs px-8 py-4 rounded-2xl transition-all shadow-[0_15px_30px_rgba(255,0,60,0.3)] hover:shadow-[0_15px_40px_rgba(255,0,60,0.5)] active:scale-95"
+                      className="action inline-flex items-center gap-3 px-8 py-4"
                     >
                       <Play className="w-4 h-4 fill-white" />
                       <span>Start Watching</span>
-                      <div className="absolute inset-0 rounded-2xl bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                     </button>
                   )}
                   {watchlistItem && <WatchlistButton item={watchlistItem} variant="overview" />}

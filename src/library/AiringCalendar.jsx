@@ -77,7 +77,7 @@ const AiringRow = ({ item, following, onToggle, busy }) => {
 const FollowingList = ({ subscriptions, onUnfollow, busyId }) => {
   if (!subscriptions.length) return null;
   return (
-    <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl">
+    <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-3xl space-y-6 shadow-2xl">
       <div className="space-y-3">
         <div className="flex items-center gap-3 text-crimson-500">
           <BellRing className="w-6 h-6" />
@@ -188,7 +188,7 @@ const AiringCalendar = () => {
   const followedCount = subscriptions.length;
 
   return (
-    <div className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-10">
+    <div className="max-w-4xl w-full mx-auto md:px-6 py-8 sm:py-12 space-y-8">
       <div className="border-b border-crimson-900/30 pb-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
         <HubHeading title="Airing" accent="Calendar" icon={<CalendarDays className="w-4 h-4 text-crimson-500" />}
           subtitle={followedCount ? `Following ${followedCount} title${followedCount === 1 ? '' : 's'}` : 'Ring the bell on a title to follow it'} />

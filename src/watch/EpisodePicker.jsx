@@ -34,7 +34,7 @@ const EpisodePicker = ({
       </div>
     )}
 
-    <div className="p-6 sm:p-10 bg-crimson-950/30 border border-crimson-900/30 rounded-[2.5rem] space-y-8 backdrop-blur-sm shadow-2xl">
+    <div className="p-6 sm:p-10 bg-crimson-950/30 border border-crimson-900/30 rounded-3xl space-y-8 backdrop-blur-sm shadow-2xl">
       <div className="flex items-center gap-4">
         <h3 className="text-xl font-black text-crimson-50 flex items-center gap-3 uppercase tracking-tighter whitespace-nowrap">
           <ListVideo className="w-6 h-6 text-crimson-500" /> Manifest Segments

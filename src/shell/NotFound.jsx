@@ -25,7 +25,7 @@ const NotFound = () => {
           </p>
         </div>
 
-        <div className="space-y-6 bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/40 p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
+        <div className="space-y-6 bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/40 p-8 rounded-3xl shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-5">
              <Ghost className="w-16 h-16 text-crimson-500" />
           </div>

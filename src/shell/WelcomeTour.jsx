@@ -188,14 +188,14 @@ const WelcomeTour = ({ musicEnabled, onClose }) => {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex overflow-y-auto p-4 sm:p-6 bg-crimson-950/80 backdrop-blur-md"
+      className="fixed inset-0 z-[100] flex overflow-y-auto px-3 py-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] sm:px-6 bg-crimson-950/80 backdrop-blur-md"
       onClick={close}
       role="dialog"
       aria-modal="true"
       aria-label="Welcome to CrimsonHaven"
     >
       <div
-        className="relative m-auto w-full max-w-lg bg-crimson-950/95 border border-crimson-900 rounded-[2.5rem] shadow-[0_30px_100px_rgba(0,0,0,0.8)] overflow-hidden"
+        className="cp-rise relative m-auto w-full max-w-lg bg-[var(--canvas)] border border-[var(--edge)] shadow-[0_30px_100px_rgba(0,0,0,0.8)] overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute -top-24 -right-24 w-56 h-56 bg-crimson-500/10 blur-[90px] rounded-full pointer-events-none" />
@@ -209,19 +209,19 @@ const WelcomeTour = ({ musicEnabled, onClose }) => {
           <X className="w-5 h-5" />
         </button>
 
-        <div className="relative z-[1] p-8 sm:p-10 space-y-7">
+        <div className="relative z-[1] p-5 sm:p-9 space-y-6">
           <div className="flex items-center gap-4">
             <div className="relative shrink-0">
               <img
                 src={lumiAvatar}
                 alt="Luminas Crimsonveil"
-                className="w-16 h-16 rounded-full object-cover border-2 border-crimson-500/40 shadow-[0_0_30px_rgba(255,0,60,0.25)]"
+                className="w-12 h-12 sm:w-16 sm:h-16 rounded-full object-cover border-2 border-crimson-500/40 shadow-[0_0_30px_rgba(255,0,60,0.25)]"
               />
               <span className="absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-crimson-500 border-2 border-crimson-950 shadow-[0_0_10px_rgba(255,0,60,0.7)]" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-base font-black text-crimson-50 tracking-tight truncate">Luminas Crimsonveil</h3>
+                <h3 className="font-display text-base text-crimson-50 tracking-tight truncate">Luminas Crimsonveil</h3>
                 <Crown className="w-3.5 h-3.5 text-crimson-500 shrink-0" />
               </div>
               <p className="text-[11px] font-black uppercase tracking-[0.2em] text-crimson-400 mt-0.5">
@@ -235,14 +235,14 @@ const WelcomeTour = ({ musicEnabled, onClose }) => {
             )}
           </div>
 
-          <div className="relative pl-1">
+          <div key={step} className="relative cp-rise">
             <div className="absolute -top-1.5 left-6 w-3.5 h-3.5 rotate-45 bg-crimson-900/40 border-l border-t border-crimson-800/70" />
-            <div className="relative rounded-[1.75rem] rounded-tl-lg bg-crimson-900/30 border border-crimson-800/70 p-5 sm:p-6 space-y-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+            <div className="relative rounded-3xl rounded-tl-lg bg-crimson-900/30 border border-crimson-800/70 p-5 sm:p-6 space-y-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
               <div className="flex items-center gap-3">
                 <span className="flex items-center justify-center w-9 h-9 rounded-2xl bg-crimson-600/15 border border-crimson-500/25 shrink-0">
                   <Icon className="w-[18px] h-[18px] text-crimson-400 drop-shadow-[0_0_8px_rgba(255,0,60,0.5)]" />
                 </span>
-                <h2 className="text-xl sm:text-2xl font-black text-crimson-50 uppercase tracking-tight leading-[1.1]">
+                <h2 className="display-heading text-xl sm:text-2xl text-crimson-50">
                   {current.title}
                 </h2>
               </div>
@@ -266,7 +266,7 @@ const WelcomeTour = ({ musicEnabled, onClose }) => {
                 key={i}
                 onClick={() => setStep(i)}
                 aria-label={`Go to step ${i + 1}`}
-                className={`h-1.5 rounded-full transition-all duration-300 ${
+                className={`h-1.5 skew-x-[-25deg] transition-all duration-300 ${
                   i === step ? 'w-7 bg-crimson-500' : 'w-1.5 bg-crimson-900 hover:bg-crimson-700'
                 }`}
               />
@@ -276,13 +276,13 @@ const WelcomeTour = ({ musicEnabled, onClose }) => {
           <div className="flex items-center justify-between gap-4 pt-1">
             <button
               onClick={() => (isFirst ? close() : setStep((s) => s - 1))}
-              className="flex items-center gap-2 px-4 py-3 rounded-2xl text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300 transition-colors"
+              className="flex items-center gap-2 px-2 py-3 text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300 transition-colors"
             >
               {isFirst ? 'Skip the pleasantries' : (<><ChevronLeft className="w-4 h-4" /> Back</>)}
             </button>
             <button
               onClick={() => (isLast ? close() : setStep((s) => s + 1))}
-              className="flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-crimson-600 hover:bg-crimson-500 text-white font-black uppercase tracking-[0.2em] text-[11px] shadow-[0_12px_30px_rgba(255,0,60,0.25)] transition-all active:scale-95"
+              className="flex items-center gap-2 px-5 py-3.5 action"
             >
               {isLast ? (<>Enter the Haven <Sparkles className="w-4 h-4" /></>) : (<>Next <ChevronRight className="w-4 h-4" /></>)}
             </button>

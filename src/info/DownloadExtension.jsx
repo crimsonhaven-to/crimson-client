@@ -79,7 +79,7 @@ export default function DownloadExtension() {
         </div>
       )}
 
-      <div className="relative bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/50 p-8 rounded-[2rem] shadow-2xl overflow-hidden">
+      <div className="relative bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/50 p-8 rounded-3xl shadow-2xl overflow-hidden">
         <div className="absolute top-0 right-0 p-6 opacity-[0.07] pointer-events-none">
           <Puzzle className="w-24 h-24 text-crimson-500" />
         </div>
@@ -148,7 +148,7 @@ export default function DownloadExtension() {
         </ol>
       </div>
 
-      <div className="relative bg-crimson-500/5 backdrop-blur-md border border-crimson-500/20 p-8 rounded-[2.5rem] shadow-xl">
+      <div className="relative bg-crimson-500/5 backdrop-blur-md border border-crimson-500/20 p-8 rounded-3xl shadow-xl">
         <div className="absolute -top-3 left-10 px-4 py-1 bg-crimson-500 rounded-full text-[11px] font-black uppercase tracking-[0.2em] text-white">Queen's Decree</div>
         <p className="italic text-crimson-100/90 leading-relaxed text-lg tracking-tight">
           "Fear not, darling~ My little familiar scrapes nothing, hoards no secrets, and whispers to no one.

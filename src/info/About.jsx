@@ -32,7 +32,7 @@ export default function AboutPage() {
       <div className="space-y-8 text-sm sm:text-base text-crimson-100/70 leading-relaxed text-justify font-medium">
         <p><strong className="text-crimson-50 font-black tracking-tight">crimsonhaven</strong> is a performance-optimized high-fidelity user application frame, engineered for the most discerning mortals.</p>
         
-        <div className="bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/50 p-6 sm:p-8 rounded-[2rem] font-mono text-xs text-crimson-400 space-y-3 shadow-2xl relative overflow-hidden">
+        <div className="bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/50 p-6 sm:p-8 rounded-3xl font-mono text-xs text-crimson-400 space-y-3 shadow-2xl relative overflow-hidden">
           <div className="absolute top-0 right-0 p-4 opacity-10">
              <Server className="w-12 h-12 text-crimson-500" />
           </div>
@@ -50,7 +50,7 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <div className="relative bg-crimson-500/5 backdrop-blur-md border border-crimson-500/20 p-8 rounded-[2.5rem] shadow-xl">
+        <div className="relative bg-crimson-500/5 backdrop-blur-md border border-crimson-500/20 p-8 rounded-3xl shadow-xl">
           <div className="absolute -top-3 left-10 px-4 py-1 bg-crimson-500 rounded-full text-[11px] font-black uppercase tracking-[0.2em] text-white">Queen's Decree</div>
           <p className="italic text-crimson-100/90 leading-relaxed text-lg tracking-tight">
             "And a little secret between us, darling~ Ironically, this totally <span className="text-crimson-50 not-italic font-black border-b-2 border-crimson-500/50">morally correct</span> webpage
@@ -70,7 +70,7 @@ export default function AboutPage() {
             <div className="h-px bg-crimson-900/30 flex-grow"></div>
           </h3>
 
-          <div className="relative bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/50 p-6 sm:p-8 rounded-[2rem] shadow-2xl overflow-hidden">
+          <div className="relative bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/50 p-6 sm:p-8 rounded-3xl shadow-2xl overflow-hidden">
             <div className="absolute top-0 right-0 p-5 opacity-[0.07] pointer-events-none">
               <ScrollText className="w-20 h-20 text-crimson-500" />
             </div>

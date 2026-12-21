@@ -9,7 +9,7 @@ const SupportersPage = () => {
   return (
     <div className="max-w-4xl w-full mx-auto px-6 py-20 space-y-16 my-auto">
       <div className="text-center space-y-6">
-        <div className="inline-flex items-center justify-center p-4 bg-crimson-500/10 rounded-[2rem] border border-crimson-500/20 mb-4 shadow-[0_0_30px_rgba(255,0,60,0.1)]">
+        <div className="inline-flex items-center justify-center p-4 bg-crimson-500/10 rounded-3xl border border-crimson-500/20 mb-4 shadow-[0_0_30px_rgba(255,0,60,0.1)]">
           <Sparkles className="w-10 h-10 text-crimson-500 animate-pulse" />
         </div>
         <div className="space-y-3">
@@ -24,11 +24,11 @@ const SupportersPage = () => {
 
       {!loading && stats && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-2xl mx-auto">
-          <div className="bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/40 p-8 rounded-[2rem] text-center shadow-2xl group hover:border-crimson-500/30 transition-all">
+          <div className="bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/40 p-8 rounded-3xl text-center shadow-2xl group hover:border-crimson-500/30 transition-all">
             <p className="text-[11px] font-black text-crimson-400 uppercase tracking-[0.2em] mb-2 group-hover:text-crimson-200 transition-colors">Active Mortals</p>
             <p className="text-4xl font-black text-crimson-50 tracking-tighter">{stats.supporter_count}</p>
           </div>
-          <div className="bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/40 p-8 rounded-[2rem] text-center shadow-2xl group hover:border-crimson-500/30 transition-all">
+          <div className="bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/40 p-8 rounded-3xl text-center shadow-2xl group hover:border-crimson-500/30 transition-all">
             <p className="text-[11px] font-black text-crimson-400 uppercase tracking-[0.2em] mb-2 group-hover:text-crimson-200 transition-colors">Sanctuary Growth</p>
             <p className="text-4xl font-black text-crimson-50 tracking-tighter">
               {stats.total_raised} <span className="text-sm font-black text-crimson-400 ml-1">{stats.currency}</span>
@@ -47,7 +47,7 @@ const SupportersPage = () => {
             <p className="text-crimson-400 font-black uppercase tracking-[0.2em] text-[11px] animate-pulse">Summoning Mortal Records</p>
           </div>
         ) : error ? (
-          <div className="p-10 bg-crimson-950/80 border border-crimson-900 rounded-[2.5rem] text-center shadow-2xl">
+          <div className="p-10 bg-crimson-950/80 border border-crimson-900 rounded-3xl text-center shadow-2xl">
             <p className="text-crimson-500 font-black uppercase tracking-widest text-sm">Synchronization Failed</p>
             <p className="text-xs text-crimson-400 mt-4 font-mono">{error}</p>
           </div>
@@ -56,7 +56,7 @@ const SupportersPage = () => {
             {Array.isArray(supporters) && supporters.map((supporter, idx) => (
               <div 
                 key={idx}
-                className="group relative flex items-center gap-6 p-6 bg-crimson-950/30 backdrop-blur-md border border-crimson-900/40 rounded-[2rem] hover:border-crimson-500/40 hover:bg-crimson-900/20 transition-all duration-500 overflow-hidden shadow-xl"
+                className="group relative flex items-center gap-6 p-6 bg-crimson-950/30 backdrop-blur-md border border-crimson-900/40 rounded-3xl hover:border-crimson-500/40 hover:bg-crimson-900/20 transition-all duration-500 overflow-hidden shadow-xl"
               >
                 <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                   <ShieldCheck className="w-16 h-16 text-crimson-500" />
@@ -99,7 +99,7 @@ const SupportersPage = () => {
               </div>
             ))}
             {supporters.length === 0 && (
-              <div className="col-span-full p-20 bg-crimson-950/20 border border-dashed border-crimson-900/40 rounded-[3rem] text-center backdrop-blur-sm">
+              <div className="col-span-full p-20 bg-crimson-950/20 border border-dashed border-crimson-900/40 rounded-3xl text-center backdrop-blur-sm">
                 <p className="text-crimson-400 font-black uppercase tracking-[0.3em] text-xs">No favored mortals have manifested yet</p>
               </div>
             )}

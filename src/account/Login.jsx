@@ -4,6 +4,9 @@ import {
   Mail, Lock, KeyRound, LogIn, UserPlus, RefreshCw, AlertCircle,
   CheckCircle2, MailCheck, ArrowLeft, Ticket, Eye, EyeOff, Key, Copy,
 } from 'lucide-react';
+import Halo from '../shell/Halo';
+import { useThemedAsset } from './theme';
+import './login.css';
 import { useAuth } from './useAuth';
 import { useTitle } from '../useTitle';
 import { usePublicConfig } from '../api/client';
@@ -17,15 +20,8 @@ function Field({ icon: Icon, children }) {
   );
 }
 
-const inputCls =
-  'w-full py-4 pl-12 pr-4 bg-crimson-950/40 border border-crimson-900/60 rounded-2xl ' +
-  'text-crimson-50 placeholder-crimson-400 focus:outline-none focus:border-crimson-500 ' +
-  'focus:shadow-[0_0_30px_rgba(255,0,60,0.12)] transition-all font-semibold text-sm backdrop-blur-md';
-
-const primaryBtn =
-  'group relative w-full py-4 bg-crimson-600 hover:bg-crimson-500 disabled:bg-crimson-900/50 ' +
-  'disabled:cursor-not-allowed text-crimson-50 font-black uppercase tracking-[0.2em] text-xs rounded-2xl ' +
-  'transition-all shadow-[0_15px_30px_rgba(255,0,60,0.2)] flex items-center justify-center gap-3 active:scale-95';
+const inputCls = 'gate-input py-4 pl-12 pr-4';
+const primaryBtn = 'action flex w-full items-center justify-center gap-3 py-4';
 
 // modes: 'login' | 'register' | 'forgot' | 'mnemonic'
 const LoginWall = () => {
@@ -165,7 +161,7 @@ const LoginWall = () => {
         <form onSubmit={handleForgot} className="space-y-6">
           <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter text-center">Reset Password</h3>
           <Field icon={Mail}>
-            <input type="email" required placeholder="you@example.com" value={email}
+            <input type="email" required aria-label="Email address" placeholder="Email address" value={email}
               onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" />
           </Field>
           {error && <Banner kind="err" text={error} />}
@@ -185,13 +181,11 @@ const LoginWall = () => {
   const isRegister = mode === 'register';
   const isMnemonic = mode === 'mnemonic';
   return (
-    <Shell subtitle="Members only: sign in to descend">
-      <div className="grid grid-cols-3 gap-2 p-1.5 bg-crimson-950/40 border border-crimson-900/60 rounded-2xl mb-8">
+    <Shell subtitle="Members only">
+      <div className="gate-tabs grid grid-cols-3 mb-6">
         {[['login', 'Sign In'], ['register', 'Register'], ['mnemonic', 'Mnemonic']].map(([key, label]) => (
           <button key={key} onClick={() => switchMode(key)}
-            className={`py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.12em] transition-all ${
-              mode === key ? 'bg-crimson-600 text-white shadow-[0_5px_15px_rgba(255,0,60,0.25)]' : 'text-crimson-500 hover:text-crimson-300'
-            }`}>
+            aria-pressed={mode === key}>
             {label}
           </button>
         ))}
@@ -265,16 +259,17 @@ const LoginWall = () => {
       ) : (
       <form onSubmit={isRegister ? handleRegister : handleLogin} className="space-y-5">
         <Field icon={Mail}>
-          <input type="email" required placeholder="you@example.com" value={email}
+          <input type="email" required aria-label="Email address" placeholder="Email address" value={email}
             onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" />
         </Field>
 
         <Field icon={Lock}>
-          <input type={showPw ? 'text' : 'password'} required placeholder="Password" value={password}
-            onChange={(e) => setPassword(e.target.value)} className={inputCls}
+          <input type={showPw ? 'text' : 'password'} required aria-label="Password" placeholder="Password" value={password}
+            onChange={(e) => setPassword(e.target.value)} className={inputCls + ' !pr-12'}
             autoComplete={isRegister ? 'new-password' : 'current-password'} minLength={8} />
           <button type="button" onClick={() => setShowPw((v) => !v)}
-            className="absolute right-4 text-crimson-400 hover:text-crimson-200 transition-colors" tabIndex={-1}>
+            aria-label={showPw ? 'Hide password' : 'Show password'}
+            className="absolute right-1 p-3 text-crimson-400 hover:text-crimson-200 transition-colors">
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </Field>
@@ -332,17 +327,19 @@ function Banner({ kind, text }) {
 }
 
 export function Shell({ subtitle, children }) {
+  const portrait = useThemedAsset('lumi_nobackground');
   return (
-    <div className="max-w-md w-full mx-auto px-6 py-16 sm:py-24 my-auto">
-      <div className="text-center space-y-3 mb-10">
-        <h1 className="text-4xl sm:text-5xl font-black tracking-tighter text-crimson-50 uppercase drop-shadow-[0_10px_40px_rgba(255,0,60,0.3)]">
+    <div className="gate">
+      <div className="gate-art" aria-hidden="true">
+        <Halo />
+        <img src={portrait} alt="" fetchPriority="high" />
+      </div>
+      <div className="gate-panel">
+        <h1 className="font-black tracking-tighter text-crimson-50 uppercase">
           crimson<span className="text-crimson-500 font-light">haven</span>
         </h1>
-        <p className="text-[11px] text-crimson-400 font-black uppercase tracking-[0.2em]">{subtitle}</p>
-      </div>
-      <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/50 p-7 sm:p-9 rounded-[2.5rem] shadow-2xl relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full pointer-events-none" />
-        <div className="relative z-10">{children}</div>
+        <p className="slashes flex items-center gap-3 font-display uppercase text-crimson-300">{subtitle}</p>
+        {children}
       </div>
     </div>
   );

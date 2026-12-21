@@ -153,7 +153,7 @@ function renderMarkdown(body) {
 
 function ReleaseEntry({ entry, latest }) {
   return (
-    <article className="relative bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/50 rounded-[2rem] p-6 sm:p-8 shadow-2xl overflow-hidden transition-colors hover:border-crimson-800/60">
+    <article className="relative bg-crimson-950/40 backdrop-blur-xl border border-crimson-900/50 rounded-3xl p-6 sm:p-8 shadow-2xl overflow-hidden transition-colors hover:border-crimson-800/60">
       <div className="absolute top-0 right-0 p-5 opacity-[0.07] pointer-events-none">
         <ScrollText className="w-20 h-20 text-crimson-500" />
       </div>
@@ -221,7 +221,7 @@ export default function ChangelogPage() {
         <PageHeading icon={ScrollText} title="The" accent="Chronicle" subtitle="Every decree the Queen has etched into the Haven" />
       </div>
 
-      <div className="relative bg-crimson-500/5 backdrop-blur-md border border-crimson-500/20 p-7 sm:p-8 rounded-[2.5rem] shadow-xl">
+      <div className="relative bg-crimson-500/5 backdrop-blur-md border border-crimson-500/20 p-7 sm:p-8 rounded-3xl shadow-xl">
         <div className="absolute -top-3 left-10 px-4 py-1 bg-crimson-500 rounded-full text-[11px] font-black uppercase tracking-[0.2em] text-white">Queen's Decree</div>
         <p className="italic text-crimson-100/90 leading-relaxed text-base sm:text-lg tracking-tight">
           "Every refinement to my Haven is recorded here, darling~ Each version a little ritual,
@@ -252,7 +252,7 @@ export default function ChangelogPage() {
 
       {/* The backend has no GITHUB_TOKEN. */}
       {!loading && notConfigured && (
-        <div className="text-center py-16 space-y-5 bg-crimson-950/30 border border-crimson-900/40 rounded-[2.5rem] px-8">
+        <div className="text-center py-16 space-y-5 bg-crimson-950/30 border border-crimson-900/40 rounded-3xl px-8">
           <Moon className="w-12 h-12 text-crimson-400 mx-auto" />
           <h3 className="text-xl font-black text-crimson-50 uppercase tracking-tight">The Chronicle Slumbers</h3>
           <p className="text-sm text-crimson-400 font-medium max-w-md mx-auto leading-relaxed italic">
@@ -263,7 +263,7 @@ export default function ChangelogPage() {
       )}
 
       {!loading && !notConfigured && error && (
-        <div className="text-center py-16 space-y-4 bg-crimson-500/5 border border-crimson-500/20 rounded-[2.5rem] px-8">
+        <div className="text-center py-16 space-y-4 bg-crimson-500/5 border border-crimson-500/20 rounded-3xl px-8">
           <AlertCircle className="w-10 h-10 text-crimson-500 mx-auto" />
           <p className="text-[11px] font-black uppercase tracking-widest text-crimson-400">System Message: {error}</p>
           <p className="text-sm text-crimson-400 italic">The chronicle could not be summoned. Try again in a moment.</p>
@@ -271,7 +271,7 @@ export default function ChangelogPage() {
       )}
 
       {!loading && !notConfigured && !error && entries.length === 0 && (
-        <div className="text-center py-16 space-y-4 bg-crimson-950/30 border border-crimson-900/40 rounded-[2.5rem] px-8">
+        <div className="text-center py-16 space-y-4 bg-crimson-950/30 border border-crimson-900/40 rounded-3xl px-8">
           <ScrollText className="w-12 h-12 text-crimson-400 mx-auto" />
           <p className="text-sm text-crimson-400 font-medium italic">"No decrees have been etched yet, darling. The first page awaits."</p>
         </div>

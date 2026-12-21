@@ -39,7 +39,7 @@ const AccountPage = () => {
 
   if (isAuthenticated) {
     return (
-      <div className="max-w-2xl w-full mx-auto px-6 py-20 space-y-12 my-auto">
+      <div className="max-w-2xl w-full mx-auto md:px-6 py-8 sm:py-12 space-y-8 my-auto">
         <div className="border-b border-crimson-900/30 pb-8 flex flex-col sm:flex-row items-center justify-between gap-6">
           <PageHeading title="Your" accent="Sanctuary" subtitle="Synchronized with the dark network" className="text-center sm:text-left" />
           <button 
@@ -51,12 +51,11 @@ const AccountPage = () => {
         </div>
 
         <div className="grid grid-cols-1 gap-8">
-          <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-8 shadow-2xl relative overflow-hidden">
-            <div className="absolute -top-24 -left-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
+          <div className="preference-panel space-y-8 relative overflow-hidden">
 
             <div className="flex items-center gap-4 text-crimson-500 relative z-10">
               <ShieldCheck className="w-8 h-8 drop-shadow-[0_0_10px_rgba(255,0,60,0.5)]" />
-              <h3 className="text-xl font-black text-crimson-50 uppercase tracking-tighter">Account Integrity</h3>
+              <h3 className="display-heading text-xl text-crimson-50">Account Integrity</h3>
             </div>
             
             <div className="space-y-8 font-mono text-xs relative z-10">
@@ -106,7 +105,7 @@ const AccountPage = () => {
   }
 
   return (
-    <div className="max-w-md w-full mx-auto px-6 py-20 space-y-12 my-auto">
+    <div className="max-w-md w-full mx-auto md:px-6 py-8 sm:py-12 space-y-8 my-auto">
       <PageHeading title="Establish" accent="Link" subtitle="Access your personal archives via mnemonic" className="text-center" />
 
       {!showNewMnemonic ? (
@@ -155,12 +154,12 @@ const AccountPage = () => {
         </div>
       ) : (
         <div className="space-y-8">
-          <div className="p-8 sm:p-10 bg-crimson-950/40 backdrop-blur-xl border border-crimson-500/30 border-dashed rounded-[2.5rem] space-y-6 shadow-2xl relative overflow-hidden">
+          <div className="p-8 sm:p-10 bg-crimson-950/40 backdrop-blur-xl border border-crimson-500/30 border-dashed rounded-3xl space-y-6 shadow-2xl relative overflow-hidden">
              <div className="absolute -top-24 -right-24 w-48 h-48 bg-crimson-500/10 blur-[80px] rounded-full"></div>
 
             <div className="flex items-center gap-4 text-crimson-500 relative z-10">
               <ShieldCheck className="w-8 h-8 drop-shadow-[0_0_10px_rgba(255,0,60,0.5)]" />
-              <h3 className="text-xl font-black text-crimson-50 uppercase tracking-tighter">Secret Manifest</h3>
+              <h3 className="display-heading text-xl text-crimson-50">Secret Manifest</h3>
             </div>
             <p className="text-xs text-crimson-400 font-medium leading-relaxed italic relative z-10">
               "This is your only key. If you lose it, your manifestations will be lost to the abyss. Store it safely."

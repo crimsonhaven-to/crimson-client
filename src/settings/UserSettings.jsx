@@ -90,12 +90,11 @@ const DisplayNameCard = () => {
   };
 
   return (
-    <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl relative overflow-hidden">
-      <div className="absolute -top-24 -right-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
+    <div className="preference-panel space-y-6 relative overflow-hidden">
       <div className="space-y-3 relative z-10">
         <div className="flex items-center gap-3 text-crimson-500">
           <UserRound className="w-6 h-6" />
-          <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Your Name</h3>
+          <h3 className="display-heading text-lg text-crimson-50">Your Name</h3>
         </div>
         <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
           What shall Luminas call you, darling? She'll whisper it when she lays your
@@ -111,8 +110,8 @@ const DisplayNameCard = () => {
           maxLength={MAX}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter' && dirty && !saving) save(); }}
-          placeholder="A name for the Queen to know you by…"
-          className="flex-grow px-5 py-4 rounded-2xl bg-crimson-950/50 border border-crimson-900/60 text-crimson-50 placeholder-crimson-400 font-bold tracking-wide focus:outline-none focus:border-crimson-500/60 transition-colors"
+          placeholder="Display name"
+          className="flex-grow px-5 py-4 rounded-2xl bg-[var(--canvas)] border border-[var(--edge)] text-crimson-50 placeholder:text-[var(--muted)] font-bold tracking-wide focus:outline-none focus:border-crimson-500/60 transition-colors"
         />
         <button
           onClick={save}
@@ -171,7 +170,7 @@ const UserSettings = () => {
     : `Sources tagged ${[prefs.language, prefs.type].filter(Boolean).join(' ')} auto-play whenever one is available; otherwise the first source to load plays.`;
 
   return (
-    <div className="max-w-2xl w-full mx-auto px-6 py-20 space-y-12 my-auto">
+    <div className="max-w-2xl w-full mx-auto md:px-6 py-8 sm:py-12 space-y-8 my-auto">
       <PageHeading icon={SlidersHorizontal} title="Your" accent="Preferences" subtitle="Tune how the haven picks your stream" className="border-b border-crimson-900/30 pb-8" />
 
       <DisplayNameCard />
@@ -181,13 +180,12 @@ const UserSettings = () => {
       <NativeBackendCard />
       <DesktopAppCard />
 
-      <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-10 shadow-2xl relative overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
+      <div className="preference-panel space-y-10 relative overflow-hidden">
 
         <div className="space-y-5 relative z-10">
           <div className="flex items-center gap-3 text-crimson-500">
             <Languages className="w-6 h-6" />
-            <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Preferred Language</h3>
+            <h3 className="display-heading text-lg text-crimson-50">Preferred Language</h3>
           </div>
           <p className="text-xs text-crimson-400 font-medium leading-relaxed">
             Sources in this language are auto-selected when available.
@@ -203,7 +201,7 @@ const UserSettings = () => {
         <div className="space-y-5 relative z-10">
           <div className="flex items-center gap-3 text-crimson-500">
             <Mic className="w-6 h-6" />
-            <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Dub or Sub</h3>
+            <h3 className="display-heading text-lg text-crimson-50">Dub or Sub</h3>
           </div>
           <p className="text-xs text-crimson-400 font-medium leading-relaxed">
             Whether you prefer dubbed audio or subtitled originals.
@@ -224,7 +222,7 @@ const UserSettings = () => {
         <div className="space-y-5 relative z-10">
           <div className="flex items-center gap-3 text-crimson-500">
             <Subtitles className="w-6 h-6" />
-            <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Subtitle Languages</h3>
+            <h3 className="display-heading text-lg text-crimson-50">Subtitle Languages</h3>
           </div>
           <p className="text-xs text-crimson-400 font-medium leading-relaxed">
             Pull matching subtitles from OpenSubtitles into the player's caption menu,
@@ -255,14 +253,14 @@ const UserSettings = () => {
         </div>
       </div>
 
-      <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl relative overflow-hidden">
+      <div className="preference-panel space-y-6 relative overflow-hidden">
         <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
 
         <div className="flex items-start justify-between gap-6 relative z-10">
           <div className="space-y-3">
             <div className="flex items-center gap-3 text-crimson-500">
               <Gamepad2 className="w-6 h-6" />
-              <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Discord Presence</h3>
+              <h3 className="display-heading text-lg text-crimson-50">Discord Presence</h3>
             </div>
             <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
               Let Luminas whisper to Discord what you're watching or listening to (a little rich-presence
@@ -336,13 +334,12 @@ const UserSettings = () => {
       {showMusic && <CrossfadeCard />}
 
       {/* Themes added to src/account/theme.js appear here automatically. */}
-      <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl relative overflow-hidden">
-        <div className="absolute -top-24 -left-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
+      <div className="preference-panel space-y-6 relative overflow-hidden">
 
         <div className="space-y-3 relative z-10">
           <div className="flex items-center gap-3 text-crimson-500">
             <Palette className="w-6 h-6" />
-            <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Theme</h3>
+            <h3 className="display-heading text-lg text-crimson-50">Theme</h3>
           </div>
           <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
             Dress the haven to your taste. The choice lives on this device alone:
@@ -400,14 +397,13 @@ const UserSettings = () => {
         </div>
       </div>
 
-      <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl relative overflow-hidden">
-        <div className="absolute -top-24 -right-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
+      <div className="preference-panel space-y-6 relative overflow-hidden">
 
         <div className="flex items-start justify-between gap-6 relative z-10">
           <div className="space-y-3">
             <div className="flex items-center gap-3 text-crimson-500">
               <Gauge className="w-6 h-6" />
-              <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Lite Background</h3>
+              <h3 className="display-heading text-lg text-crimson-50">Lite Background</h3>
             </div>
             <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
               The living crimson mist is beautiful but hungry on weaker machines. Still it,

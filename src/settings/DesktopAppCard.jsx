@@ -41,12 +41,11 @@ export default function DesktopAppCard() {
   const files = [...release.files].sort((a, b) => (b.platform === mine) - (a.platform === mine));
 
   return (
-    <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl relative overflow-hidden">
-      <div className="absolute -top-24 -right-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
+    <div className="preference-panel space-y-6 relative overflow-hidden">
       <div className="space-y-3 relative z-10">
         <div className="flex items-center gap-3 text-crimson-500">
           <MonitorDown className="w-6 h-6" />
-          <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">The App</h3>
+          <h3 className="display-heading text-lg text-crimson-50">The App</h3>
         </div>
         <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
           Version {release.version}, for desktop and Android. Every source works without the browser extension,

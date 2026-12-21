@@ -146,7 +146,7 @@ export default function CacheTab({ notify }) {
 
   return (
     <div className="space-y-8">
-      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-[2rem] p-6 sm:p-8 space-y-5 relative overflow-hidden">
+      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-3xl p-6 sm:p-8 space-y-5 relative overflow-hidden">
         <div className="absolute -top-16 -right-16 w-48 h-48 bg-crimson-500/5 blur-3xl rounded-full" />
         <div className="flex items-center gap-3 relative z-10">
           <DownloadCloud className="w-7 h-7 text-crimson-500" />
@@ -182,7 +182,7 @@ export default function CacheTab({ notify }) {
         )}
       </div>
 
-      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-[2rem] p-6 sm:p-8 space-y-5 relative overflow-hidden">
+      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-3xl p-6 sm:p-8 space-y-5 relative overflow-hidden">
         <div className="flex items-center gap-3 relative z-10">
           <HardDrive className="w-6 h-6 text-crimson-500" />
           <h3 className="text-base font-black text-crimson-50 uppercase tracking-tighter">Cache Targets</h3>
@@ -275,7 +275,7 @@ export default function CacheTab({ notify }) {
         )}
       </div>
 
-      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-[2rem] p-6 sm:p-8 space-y-5 relative overflow-hidden">
+      <div className="bg-crimson-950/40 border border-crimson-900/50 rounded-3xl p-6 sm:p-8 space-y-5 relative overflow-hidden">
         <div className="flex items-center gap-3 relative z-10 flex-wrap">
           <Film className="w-6 h-6 text-crimson-500" />
           <h3 className="text-base font-black text-crimson-50 uppercase tracking-tighter flex-grow">Cached Episodes</h3>

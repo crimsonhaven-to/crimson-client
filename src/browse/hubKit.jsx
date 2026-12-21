@@ -8,12 +8,13 @@ import { kindStyle, applyBrowse } from './hubHelpers';
 export const Chip = ({ active, onClick, children, small = false }) => (
   <button
     onClick={onClick}
-    className={`rounded-xl font-black uppercase tracking-widest border transition-all duration-300 ${
-      small ? 'px-4 py-1.5 text-[11px] sm:text-[11px]' : 'px-5 py-2 text-[11px] sm:text-xs'
+    aria-pressed={active}
+    className={`shrink-0 font-display uppercase tracking-wider border transition-colors ${
+      small ? 'px-3 py-2 text-xs' : 'px-5 py-2 text-[11px] sm:text-xs'
     } ${
       active
-        ? 'bg-crimson-600 border-crimson-400 text-white shadow-[0_5px_15px_rgba(255,0,60,0.3)]'
-        : 'bg-crimson-950/40 border-crimson-900/40 text-crimson-400 hover:border-crimson-700 hover:bg-crimson-900/20'
+        ? 'bg-crimson-600 border-crimson-500 text-white'
+        : 'bg-crimson-950/40 border-[var(--edge)] text-crimson-200 hover:border-crimson-500 hover:bg-crimson-500/15'
     }`}
   >
     {children}
@@ -22,10 +23,10 @@ export const Chip = ({ active, onClick, children, small = false }) => (
 
 export const SectionHeader = ({ title, count, icon }) => (
   <div className="flex items-center gap-6">
-    <h3 className="text-2xl font-black text-crimson-50 uppercase tracking-tighter bg-crimson-950/40 px-6 py-2 rounded-2xl border border-crimson-900/40 backdrop-blur-md shadow-xl flex items-center gap-3">
+    <h3 className="slashes display-heading text-xl sm:text-2xl text-crimson-50 flex items-center gap-3">
       {icon}{title}
     </h3>
-    <div className="h-px bg-gradient-to-r from-crimson-900/50 to-transparent flex-grow" />
+    <div className="h-px bg-[var(--edge)] flex-grow" />
     <span className="text-[11px] font-black text-crimson-400 uppercase tracking-[0.2em] whitespace-nowrap">{count}</span>
   </div>
 );
@@ -80,8 +81,8 @@ export function PosterCard({ item, onSelect, showKind = true }) {
   const rating = typeof item.vote_average === 'number' && item.vote_average > 0
     ? item.vote_average.toFixed(1) : null;
   return (
-    <button onClick={() => onSelect(item)} className="group text-left flex flex-col gap-2.5 w-full focus:outline-none">
-      <div className="relative w-full h-48 sm:h-60 lg:h-[16.5rem] rounded-2xl overflow-hidden bg-crimson-900/10 border border-crimson-900/40 transition-[border-color,box-shadow,transform] duration-500 group-hover:border-crimson-500/50 group-hover:shadow-[0_18px_40px_rgba(255,0,60,0.28)] group-hover:-translate-y-1">
+    <button onClick={() => onSelect(item)} className="poster group text-left flex flex-col gap-2.5 w-full min-w-0">
+      <div className="poster-art relative w-full aspect-[2/3] overflow-hidden bg-crimson-900/20 border border-[var(--edge)] transition-colors group-hover:border-crimson-500">
         {item.poster ? (
           <img
             src={item.poster}
@@ -95,7 +96,7 @@ export function PosterCard({ item, onSelect, showKind = true }) {
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-crimson-950 via-crimson-950/10 to-transparent opacity-80"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent via-35% to-transparent"></div>
 
         {showKind && item.kind && (
           <span className={`absolute top-2 left-2 text-[11px] font-black uppercase tracking-[0.18em] px-2 py-0.5 rounded-md border backdrop-blur-sm ${kindStyle(item.kind).badge}`}>
@@ -104,19 +105,19 @@ export function PosterCard({ item, onSelect, showKind = true }) {
         )}
 
         {rating && (
-          <span className="absolute top-2 right-2 flex items-center gap-1 text-[11px] font-black px-1.5 py-0.5 rounded-md bg-crimson-950/70 backdrop-blur-sm border border-crimson-800/60 text-crimson-200">
+          <span className="absolute bottom-2 right-2 flex items-center gap-1 text-[11px] font-black px-1.5 py-0.5 bg-black/70 text-white">
             <Star className="w-2.5 h-2.5 fill-crimson-400 text-crimson-400" /> {rating}
           </span>
         )}
 
         <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity bg-crimson-950/20 backdrop-blur-[1px]">
-          <div className="p-3 bg-crimson-500 rounded-full shadow-2xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+          <div className="p-3 bg-crimson-500 shadow-2xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
             <Play className="w-5 h-5 fill-white text-white" />
           </div>
         </div>
 
         {item.year && (
-          <span className="absolute bottom-2 left-2.5 text-[11px] font-black text-crimson-100/80 tracking-wide">
+          <span className="absolute bottom-2 left-2.5 text-xs font-mono text-white tracking-wide">
             {item.year}
           </span>
         )}
@@ -131,7 +132,7 @@ export function PosterCard({ item, onSelect, showKind = true }) {
 // Inside a single-kind hub the per-tile kind badge is redundant noise, so it's off by default.
 export function PosterGrid({ items, onSelect, showKind = false }) {
   return (
-    <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-4 sm:gap-6">
+    <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-5">
       {items.map((item, i) => (
         <PosterCard
           key={`${item.kind}-${item.tmdb_id ?? item.anilist_id ?? item.id}-${i}`}
@@ -148,7 +149,7 @@ export function PosterGrid({ items, onSelect, showKind = false }) {
 export function ChipRow({ icon, label, options, value, onChange, all = true, allLabel = 'All' }) {
   if (!options || options.length === 0) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto py-1 px-1 [scrollbar-width:thin]">
       {label && (
         <span className="text-[11px] font-black uppercase tracking-[0.2em] text-crimson-400 mr-2 flex items-center gap-1.5">
           {icon || <Filter className="w-3.5 h-3.5" />} {label}
@@ -175,8 +176,8 @@ export function ChipRow({ icon, label, options, value, onChange, all = true, all
 export function HubHeading({ title, accent, icon, subtitle }) {
   return (
     <div className="space-y-3">
-      <h1 className="text-4xl sm:text-6xl font-black text-crimson-50 uppercase tracking-tighter leading-none">
-        {title} <span className="text-crimson-500 drop-shadow-[0_0_15px_rgba(255,0,60,0.4)]">{accent}</span>
+      <h1 className="display-heading text-4xl sm:text-6xl text-crimson-50">
+        {title} <span className="text-crimson-500">{accent}</span>
       </h1>
       {subtitle && (
         <p className="text-crimson-400 font-black tracking-[0.2em] flex items-center gap-2 text-xs uppercase">
@@ -193,8 +194,8 @@ export function HubShell({
   right, children,
 }) {
   return (
-    <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-12 sm:py-20 space-y-12 my-auto">
-      <div className="space-y-8 border-b border-crimson-900/30 pb-12">
+    <div className="max-w-7xl w-full mx-auto md:px-6 py-8 sm:py-12 space-y-7">
+      <div className="space-y-6 border-b border-[var(--edge)] pb-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
           <HubHeading title={title} accent={accent} icon={icon} subtitle={subtitle} />
 
@@ -208,7 +209,7 @@ export function HubShell({
                 placeholder={searchPlaceholder}
                 value={search}
                 onChange={(e) => onSearch(e.target.value)}
-                className="w-full bg-crimson-950/30 border border-crimson-900/50 rounded-2xl py-4 pl-14 pr-6 text-crimson-50 placeholder-crimson-400 focus:outline-none focus:border-crimson-500 focus:shadow-[0_0_30px_rgba(255,0,60,0.1)] transition-all font-bold tracking-wide backdrop-blur-md text-sm sm:text-base"
+                className="w-full bg-[var(--canvas)] border border-[var(--edge)] py-4 pl-14 pr-6 text-crimson-50 placeholder:text-[var(--muted)] focus:outline-none focus:border-crimson-500 focus:shadow-[0_0_30px_rgba(255,0,60,0.1)] transition-all font-bold tracking-wide backdrop-blur-md text-base"
               />
             </div>
           )}
@@ -249,14 +250,14 @@ export function PaginatedBrowseHub({
     : (subtitle != null ? subtitle : (total ? `${total.toLocaleString()} in the archive` : null));
 
   const controls = (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {extraControls}
       <ChipRow
         icon={<SlidersHorizontal className="w-3.5 h-3.5" />} label="Sort"
         options={sortOptions} value={sort} onChange={(v) => setSort(v || defaultSort)} all={false}
       />
       {genreOptions.length > 0 && (
-        <div className="pt-6 border-t border-crimson-900/20">
+        <div className="pt-2">
           <ChipRow icon={<Tag className="w-3.5 h-3.5" />} label="Genre" options={genreOptions} value={genre} onChange={setGenre} />
         </div>
       )}
@@ -305,12 +306,13 @@ export function PaginatedBrowseHub({
 // `options`: [{ value, label, icon }].
 export function ViewToggle({ options, value, onChange }) {
   return (
-    <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-crimson-950/40 border border-crimson-900/50 backdrop-blur-md">
+    <div className="inline-flex items-center gap-1.5 p-1 border border-[var(--edge)]">
       {options.map((o) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
-          className={`px-4 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${
+          aria-pressed={value === o.value}
+          className={`px-4 py-2 text-xs font-display uppercase tracking-widest transition-all flex items-center gap-2 ${
             value === o.value ? 'bg-crimson-600 text-white' : 'text-crimson-400 hover:text-crimson-200'
           }`}
         >
@@ -322,7 +324,7 @@ export function ViewToggle({ options, value, onChange }) {
 }
 
 export const SeeAll = ({ children }) => (
-  <span className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-crimson-400 hover:text-crimson-200 transition-colors shrink-0">
+  <span className="inline-flex whitespace-nowrap items-center gap-1.5 text-xs font-display uppercase tracking-wider text-crimson-400 hover:text-crimson-200 transition-colors shrink-0">
     {children}
     <ChevronRight className="w-4 h-4" />
   </span>
@@ -370,7 +372,7 @@ export function PosterBrowseHub({
         options={sortOptions} value={sort} onChange={(v) => setSort(v || defaultSort)} all={false}
       />
       {genreOptions.length > 0 && (
-        <div className="pt-6 border-t border-crimson-900/20">
+        <div className="pt-2">
           <ChipRow icon={<Tag className="w-3.5 h-3.5" />} label="Genre" options={genreOptions} value={genre} onChange={setGenre} />
         </div>
       )}

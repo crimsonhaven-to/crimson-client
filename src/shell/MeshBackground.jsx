@@ -18,17 +18,12 @@ function useWindowFocused() {
   return focused;
 }
 
-// Styles and the performance reasoning live in index.css (.mesh-bg).
 export default function MeshBackground() {
   const lite = useLiteBackground();
   const focused = useWindowFocused();
   return (
     <div className={`mesh-bg${lite ? ' is-lite' : ''}${focused ? '' : ' is-paused'}`} aria-hidden="true">
-      <span className="mesh-blob mesh-blob-1" />
-      <span className="mesh-blob mesh-blob-2" />
-      <span className="mesh-blob mesh-blob-3" />
-      <span className="mesh-blob mesh-blob-4" />
-      <div className="mesh-vignette" />
+      <span className="mesh-glow" />
     </div>
   );
 }

@@ -27,12 +27,12 @@ export default function MessagePopupsCard() {
   };
 
   return (
-    <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl">
+    <div className="preference-panel space-y-6">
       <div className="flex items-start justify-between gap-6">
         <div className="space-y-3">
           <div className="flex items-center gap-3 text-crimson-500">
             <BellRing className="w-6 h-6" />
-            <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Message Popups</h3>
+            <h3 className="display-heading text-lg text-crimson-50">Message Popups</h3>
           </div>
           <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
             A popup when someone messages you and crimsonhaven is not in front. {WHEN[platformKind()]}

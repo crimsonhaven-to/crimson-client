@@ -1,47 +1,46 @@
+import { useRef } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PosterCard } from '../browse/hubKit';
 
-// A fixed tile width keeps each row one horizontal track instead of wrapping into a grid.
-const ROW_TILE = 'shrink-0 snap-start w-32 sm:w-40 lg:w-44';
-// Negative margins let the row bleed to the screen edge on mobile.
-const ROW_TRACK = 'flex items-start gap-4 sm:gap-6 overflow-x-auto pb-4 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
-
-function RowSkeleton() {
-  return (
-    <div className={`${ROW_TRACK} animate-pulse`}>
-      {[1, 2, 3, 4, 5, 6, 7, 8].map(n => (
-        <div key={n} className={`${ROW_TILE} h-48 sm:h-60 lg:h-[16.5rem] bg-crimson-950/40 rounded-2xl border border-dashed border-crimson-900/50`}></div>
-      ))}
-    </div>
-  );
-}
-
 export default function ContentRow({ icon, title, accent, subtitle, items, loading, onSelect, cta }) {
-  if (!loading && (!items || items.length === 0)) return null;
+  const track = useRef(null);
+  if (!loading && !items?.length) return null;
+
+  function scroll(direction) {
+    const row = track.current;
+    row.scrollBy({
+      left: direction * row.clientWidth,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  }
+
   return (
-    <section className="space-y-6">
-      <div className="flex items-end justify-between gap-4">
-        <div className="space-y-1.5 min-w-0">
-          <h2 className="text-xl sm:text-2xl font-black tracking-tighter text-crimson-50 uppercase flex items-center gap-3">
+    <section className="mt-8 sm:mt-12">
+      <div className="flex items-center gap-2 sm:gap-5 mb-4 sm:mb-6">
+        <div className="min-w-0">
+          <h2 className="display-heading text-[clamp(1rem,5vw,1.25rem)] sm:text-3xl text-crimson-50 flex items-center gap-2 sm:gap-3">
             <span className="text-crimson-500 shrink-0">{icon}</span>
-            <span className="truncate">{title} {accent && <span className="text-crimson-500">{accent}</span>}</span>
+            <span className="truncate">{title} <span className="text-crimson-500">{accent}</span></span>
           </h2>
-          {subtitle && (
-            <p className="text-[11px] font-black uppercase tracking-[0.25em] text-crimson-400 truncate">{subtitle}</p>
-          )}
+          {subtitle && <p className="mt-2 text-sm text-[var(--muted)] truncate">{subtitle}</p>}
         </div>
+        <div className="flex-1 h-px bg-[var(--edge)]" />
         {cta}
+        {!loading && items.length > 4 && (
+          <div className={`hidden md:flex gap-1 ${items.length <= 6 ? 'lg:hidden' : ''}`}>
+            <button className="row-arrow" aria-label={`Previous ${title} ${accent}`} onClick={() => scroll(-1)}><ChevronLeft size={18} /></button>
+            <button className="row-arrow" aria-label={`Next ${title} ${accent}`} onClick={() => scroll(1)}><ChevronRight size={18} /></button>
+          </div>
+        )}
       </div>
-      {loading ? (
-        <RowSkeleton />
-      ) : (
-        <div className={ROW_TRACK}>
-          {items.map((item, i) => (
-            <div key={`${item.kind}-${item.tmdb_id ?? item.anilist_id}-${i}`} className={ROW_TILE}>
-              <PosterCard item={item} onSelect={onSelect} />
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="poster-track" ref={track}>
+        {loading ? Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="aspect-[2/3] bg-crimson-900/50 motion-safe:animate-pulse" />
+        )) : items.map((item, i) => (
+          <PosterCard key={`${item.kind}-${item.tmdb_id ?? item.anilist_id}-${i}`}
+            item={item} onSelect={onSelect} showKind={!cta} />
+        ))}
+      </div>
     </section>
   );
 }

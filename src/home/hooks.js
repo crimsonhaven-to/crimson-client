@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { apiFetch, useSessionToken } from '../api/client';
 import { memGet, memSet } from '../api/memCache';
 
@@ -35,43 +35,40 @@ export function useRecommendations(limit = 24) {
   return { recommendations, basedOn, loading };
 }
 
-export function useUnifiedSearch() {
-  const [queryName, setQueryName] = useState('');
-  const [results, setResults] = useState([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
+const catalogues = [
+  ['local', 'local'],
+  ['anime', 'anime'],
+  ['shows', 'show'],
+  ['movies', 'movie'],
+  ['manga', 'manga'],
+];
 
-  const fetchSuggestions = useCallback(async (query) => {
-    if (!query || query.trim().length < 3) return;
-    try {
-      const [animeRes, showRes, movieRes, mangaRes, localRes] = await Promise.all([
-        apiFetch(`/search/anime?query_name=${encodeURIComponent(query)}`).then(r => r.ok ? r.json() : null).catch(() => null),
-        apiFetch(`/search/shows?query_name=${encodeURIComponent(query)}`).then(r => r.ok ? r.json() : null).catch(() => null),
-        apiFetch(`/search/movies?query_name=${encodeURIComponent(query)}`).then(r => r.ok ? r.json() : null).catch(() => null),
-        // 503 when manga is disabled; the catch turns that into no rows.
-        apiFetch(`/search/manga?query_name=${encodeURIComponent(query)}`).then(r => r.ok ? r.json() : null).catch(() => null),
-        apiFetch(`/search/local?query_name=${encodeURIComponent(query)}`).then(r => r.ok ? r.json() : null).catch(() => null),
-      ]);
-      const anime = (animeRes?.suggestions || []).map(s => ({ ...s, kind: 'anime' }));
-      const shows = (showRes?.suggestions || []).map(s => ({ ...s, kind: 'show' }));
-      const movies = (movieRes?.suggestions || []).map(s => ({ ...s, kind: 'movie' }));
-      const manga = (mangaRes?.suggestions || []).map(s => ({ ...s, kind: 'manga' }));
-      // The operator's own library is the most relevant when present, and small.
-      const local = (localRes?.suggestions || []).map(s => ({ ...s, kind: 'local' }));
-      setResults([...local, ...anime, ...shows, ...movies, ...manga]);
-    } catch (e) {
-      console.error('Unified search failed:', e);
-      setResults([]);
-    }
-  }, []);
+export function useUnifiedSearch(query) {
+  const [response, setResponse] = useState(null);
 
   useEffect(() => {
-    if (queryName.trim().length >= 3) {
-      const t = setTimeout(() => fetchSuggestions(queryName), 300);
-      return () => clearTimeout(t);
-    }
-    setResults([]);
-    setShowSuggestions(false);
-  }, [queryName, fetchSuggestions]);
+    if (query.length < 3) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timer = setTimeout(() => {
+      // Preserve catalogue priority even when a slow provider answers last.
+      const groups = new Array(catalogues.length);
+      let pending = groups.length;
+      catalogues.forEach(async ([path, kind], index) => {
+        const data = await apiFetch(`/search/${path}?query_name=${encodeURIComponent(query)}`, { signal })
+          .then(r => r.ok ? r.json() : null)
+          .catch(() => null);
+        if (signal.aborted) return;
+        groups[index] = (data?.suggestions || []).map(item => ({ ...item, kind }));
+        pending -= 1;
+        setResponse({ query, results: groups.flat(), searching: pending > 0 });
+      });
+    }, 300);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [query]);
 
-  return { queryName, setQueryName, results, showSuggestions, setShowSuggestions };
+  return response?.query === query ? response : { results: [], searching: query.length >= 3 };
 }

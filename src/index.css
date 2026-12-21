@@ -1,10 +1,20 @@
 @import "tailwindcss";
+@import "@fontsource/chakra-petch/latin-700.css";
 
 /* A phone turned sideways: the players take the whole screen there. Tablets and
    desktop windows are never this short. */
 @custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 32rem));
 
 @theme {
+  --font-display: "Chakra Petch", ui-sans-serif, sans-serif;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
+  --radius-xl: 3px;
+  --radius-2xl: 4px;
+  --radius-3xl: 5px;
+  --radius-4xl: 6px;
+
   /* Ultra-dark vampire backgrounds */
   --color-crimson-950: #1a0005;
   --color-crimson-900: #38020c;
@@ -84,113 +94,112 @@ body {
   filter: brightness(1.25) saturate(1.08);
 }
 
-/* Mesh background (MeshBackground.jsx). Transform/opacity-only motion stays on the
-   GPU compositor: far cheaper than a WebGL shader, and no contention with video. */
+@layer base {
+  :root {
+    --canvas: #100409;
+    --edge: color-mix(in srgb, var(--color-crimson-300) 22%, transparent);
+    --muted: color-mix(in srgb, var(--color-crimson-100) 70%, var(--canvas));
+    --cut: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+  }
+
+  :root[data-theme="catgirl"] { --canvas: var(--color-crimson-950); }
+
+  button:enabled, [role="button"] { cursor: pointer; }
+  h1, h2, h3 { overflow-wrap: anywhere; }
+}
+
+@layer components {
+  .slashes::before {
+    content: "";
+    display: inline-block;
+    width: 1.2rem;
+    height: .85em;
+    transform: skew(-28deg);
+    background: repeating-linear-gradient(90deg, var(--color-crimson-500) 0 4px, transparent 4px 7px);
+  }
+
+  .display-heading {
+    font-family: var(--font-display);
+    letter-spacing: -.035em;
+    line-height: 1.04;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .action {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    clip-path: var(--cut);
+    background: var(--color-crimson-600);
+    color: white;
+    font: 700 .875rem var(--font-display);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    transition: background .25s;
+  }
+
+  .action:focus-visible { outline-offset: -4px; }
+  .action:disabled { opacity: .72; cursor: not-allowed; }
+  .action:enabled:is(:hover, :focus-visible) { background: var(--color-crimson-500); }
+  .action::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, #fff4, transparent 70%);
+    transform: translateX(-100%);
+    z-index: -1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .action:enabled:is(:hover, :focus-visible)::before { animation: sweep .55s ease-out; }
+    .display-heading { animation: reveal .52s cubic-bezier(.2,.8,.2,1); }
+  }
+}
+
+@keyframes reveal {
+  from { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); transform: translateX(-12px); }
+  to { clip-path: polygon(0 0, 110% 0, 100% 100%, 0 100%); }
+}
+
+@keyframes sweep { to { transform: translateX(100%); } }
+
 .mesh-bg {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background-color: var(--color-crimson-950);
-  /* slight overall lift so the dark base isn't flat black-red */
-  background-image: radial-gradient(
-    140% 100% at 50% -10%,
-    var(--color-crimson-900) 0%,
-    var(--color-crimson-950) 60%
-  );
+  background: radial-gradient(ellipse 80% 40rem at 10% 0, var(--color-crimson-900), transparent),
+              var(--canvas);
 }
 
-.mesh-blob {
+.mesh-bg::before {
+  content: "";
   position: absolute;
-  width: 75vmax;
-  height: 75vmax;
-  border-radius: 50%;
-  /* No mix-blend-mode: blend modes break the compositor fast path and force a
-     backdrop re-blend every frame. The wide gradient falloff does the softening,
-     so the blur only smooths banding (blur cost scales with area × radius). */
-  filter: blur(14px);
-  /* Never animate scale(): scaling a blurred layer re-rasterizes it every frame. */
-  will-change: transform, opacity;
+  inset: 0 0 auto;
+  height: 50rem;
+  background-image: linear-gradient(var(--edge) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--edge) 1px, transparent 1px);
+  background-size: 56px 56px;
+  opacity: .24;
+  mask-image: linear-gradient(black, transparent);
 }
 
-/* Sits right behind the page headings, so it glows deep rather than vivid: at its
-   brightest, muted text keeps 4.4:1 and the accent word 3.8:1. */
-.mesh-blob-1 {
-  top: -22vmax;
-  left: -15vmax;
-  background: radial-gradient(circle at center, var(--color-crimson-700), transparent 82%);
-  opacity: 0.5;
-  animation: mesh-drift-1 26s ease-in-out infinite;
-}
-
-.mesh-blob-2 {
-  bottom: -25vmax;
-  right: -18vmax;
-  background: radial-gradient(circle at center, var(--color-crimson-700), transparent 84%);
-  opacity: 0.78;
-  animation: mesh-drift-2 32s ease-in-out infinite;
-}
-
-/* Static: only two blobs drift, halving per-frame compositing. */
-.mesh-blob-3 {
-  top: 25%;
-  right: 5%;
-  width: 50vmax;
-  height: 50vmax;
-  background: radial-gradient(circle at center, var(--color-crimson-600), transparent 80%);
-  opacity: 0.35;
-}
-
-.mesh-blob-4 {
-  bottom: 5%;
-  left: -10vmax;
-  width: 55vmax;
-  height: 55vmax;
-  background: radial-gradient(circle at center, var(--color-crimson-600), transparent 82%);
-  opacity: 0.5;
-}
-
-/* Vignette: darkens the edges and feathers a dark floor at the bottom so content
-   (login form, cards, text) keeps its contrast no matter where a blob drifts. */
-.mesh-vignette {
+.mesh-glow {
   position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(130% 95% at 50% 35%, transparent 45%, var(--color-crimson-950) 100%),
-    linear-gradient(to bottom, transparent 55%, var(--color-crimson-950) 100%);
+  right: -20%;
+  top: -18rem;
+  width: 85%;
+  height: 75rem;
+  background: radial-gradient(ellipse, var(--color-crimson-600), transparent 68%);
+  opacity: .22;
 }
 
-/* Breathing lives in opacity, not scale() (see .mesh-blob). Each blob's keyframe
-   opacity brackets its static base opacity. */
-@keyframes mesh-drift-1 {
-  0%, 100% { transform: translate(0, 0);          opacity: 0.45; }
-  33%      { transform: translate(10vmax, 7vmax);  opacity: 0.55; }
-  66%      { transform: translate(5vmax, 12vmax);  opacity: 0.50; }
-}
-@keyframes mesh-drift-2 {
-  0%, 100% { transform: translate(0, 0);            opacity: 0.70; }
-  40%      { transform: translate(-12vmax, -6vmax);  opacity: 0.88; }
-  70%      { transform: translate(-4vmax, -11vmax);  opacity: 0.78; }
+@media (prefers-reduced-motion: no-preference) {
+  .mesh-bg:not(.is-lite) .mesh-glow { animation: drift 16s ease-in-out infinite alternate; }
+  .mesh-bg.is-paused .mesh-glow { animation-play-state: paused; }
 }
 
-/* The gradient stays, only the drift stops. */
-@media (prefers-reduced-motion: reduce) {
-  .mesh-blob {
-    animation: none !important;
-  }
-}
-
-/* Paused, not removed, so the blobs resume from where they stood on focus. */
-.mesh-bg.is-paused .mesh-blob {
-  animation-play-state: paused;
-}
-
-/* Lite background (useLiteBackground). Clearing will-change frees the GPU textures;
-   the wide gradient falloff keeps it smooth without the blur. */
-.mesh-bg.is-lite .mesh-blob {
-  animation: none;
-  filter: none;
-  will-change: auto;
-}
+@keyframes drift { to { transform: translate(-18%, 8%); opacity: .13; } }
 
 /* CrimsonPlayer flourishes. The app has no tailwindcss-animate plugin, so these
    keyframes are the only entrance motion there is. Transform/opacity only, so they
@@ -224,4 +233,88 @@ body {
   .cp-ring, .cp-ring-rev, .cp-breathe, .cp-rise, .cp-pop, .cp-fade {
     animation: none !important;
   }
+}
+.poster-art {
+  clip-path: var(--cut);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poster:nth-child(-n+12) {
+    animation: poster-in .45s cubic-bezier(.16,1,.3,1) backwards;
+  }
+  .poster:nth-child(3n+2) { animation-delay: 60ms; }
+  .poster:nth-child(3n) { animation-delay: 120ms; }
+  .poster-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, #fff3, transparent 65%);
+    transform: translateX(-100%);
+  }
+  .poster:is(:hover, :focus-visible) .poster-art::after { animation: sweep .65s ease-out; }
+}
+
+@keyframes poster-in {
+  from { opacity: 0; transform: translateY(1.25rem) skewY(-5deg); }
+}
+
+.nav-link {
+  position: relative;
+  color: var(--muted);
+  transition: color .2s;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 10% 0;
+  height: 3px;
+  background: var(--color-crimson-500);
+  transform: skew(-30deg) scaleX(0);
+}
+
+.nav-link:is(:hover, [aria-current], .active) {
+  color: var(--color-crimson-50);
+  background: linear-gradient(transparent 25%, #ff003c20);
+}
+
+.nav-link:is(:hover, [aria-current], .active)::after {
+  transform: skew(-30deg) scaleX(1);
+}
+
+.nav-link[aria-current] svg { color: var(--color-crimson-500); }
+
+.tab-bar .nav-link::after { inset: 0 18% auto; }
+.tab-bar .nav-link.active { background: linear-gradient(#ff003c24, transparent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link::after { transition: transform .32s cubic-bezier(.2,.9,.3,1.5); }
+}
+
+.preference-panel {
+  padding: clamp(1.25rem, 5vw, 2rem);
+  background: color-mix(in srgb, var(--canvas) 64%, transparent);
+  border: 1px solid var(--edge);
+  border-left: 2px solid var(--color-crimson-600);
+}
+
+.preference-panel p.text-xs { color: var(--muted); line-height: 1.65; }
+.preference-panel button:disabled { color: var(--muted); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-sweep {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent 40%, var(--color-crimson-500) 93%, var(--color-crimson-100));
+    transform-origin: left;
+    animation: nav-sweep .52s ease-out both;
+  }
+}
+
+@keyframes nav-sweep {
+  from { transform: scaleX(0); }
+  65% { transform: scaleX(1); opacity: 1; }
+  to { opacity: 0; }
 }

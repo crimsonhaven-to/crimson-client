@@ -10,7 +10,7 @@ import SwitchBackendLink from '../native/SwitchBackendLink';
 
 export default function AuthGate() {
   return (
-    <div className="min-h-screen pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col relative overflow-x-hidden">
+    <div className="min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col relative overflow-x-hidden">
       <div className="absolute inset-0 pointer-events-none z-0">
         <MeshBackground />
       </div>
@@ -21,9 +21,9 @@ export default function AuthGate() {
           <Route path="*" element={<LoginWall />} />
         </Routes>
       </div>
-      <footer className="w-full text-center py-6 px-4 z-10 relative space-y-3">
+      <footer className="w-full text-center py-4 px-4 z-10 relative space-y-3">
         <SwitchBackendLink />
-        <p className="text-[11px] font-medium tracking-wide text-crimson-400 uppercase">
+        <p className="text-[10px] font-mono tracking-[.14em] text-[var(--muted)] uppercase">
           crimsonhaven · members only · your data stays in {HOSTED_IN}
         </p>
       </footer>

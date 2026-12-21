@@ -35,7 +35,7 @@ export default function MusicYear({ data, year }) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {data.top_tracks.length > 0 && (
-          <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-7 sm:p-8 rounded-[2.5rem] space-y-5 shadow-2xl">
+          <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-7 sm:p-8 rounded-3xl space-y-5 shadow-2xl">
             <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Your top songs</h3>
             <ol className="space-y-2">
               {data.top_tracks.map(({ track, plays }, i) => (
@@ -69,7 +69,7 @@ export default function MusicYear({ data, year }) {
         )}
 
         {data.top_artists.length > 0 && (
-          <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-7 sm:p-8 rounded-[2.5rem] space-y-5 shadow-2xl">
+          <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-7 sm:p-8 rounded-3xl space-y-5 shadow-2xl">
             <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Your top artists</h3>
             <ol className="space-y-3">
               {data.top_artists.map((artist, i) => {

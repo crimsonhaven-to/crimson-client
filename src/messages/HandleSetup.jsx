@@ -33,11 +33,11 @@ export default function HandleSetup({ current = null }) {
   };
 
   return (
-    <form onSubmit={save} className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl">
+    <form onSubmit={save} className="preference-panel space-y-6">
       <div className="space-y-3">
         <div className="flex items-center gap-3 text-crimson-500">
           <AtSign className="w-6 h-6" />
-          <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">Your Handle</h3>
+          <h3 className="display-heading text-lg text-crimson-50">Your Handle</h3>
         </div>
         <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
           {current
@@ -57,7 +57,7 @@ export default function HandleSetup({ current = null }) {
             autoCorrect="off"
             spellCheck={false}
             aria-label="Handle"
-            className="w-full pl-10 pr-5 py-4 rounded-2xl bg-crimson-950/50 border border-crimson-900/60 text-crimson-50 placeholder-crimson-400 font-bold tracking-wide focus:outline-none focus:border-crimson-500/60 transition-colors"
+            className="w-full pl-10 pr-5 py-4 rounded-2xl bg-[var(--canvas)] border border-[var(--edge)] text-crimson-50 placeholder:text-[var(--muted)] font-bold tracking-wide focus:outline-none focus:border-crimson-500/60 transition-colors"
           />
         </div>
         <button

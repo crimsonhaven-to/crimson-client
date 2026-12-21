@@ -181,7 +181,7 @@ const CrimsonWrapped = () => {
           </div>
 
           {data.busiest_day?.day && (
-            <div className="relative overflow-hidden bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] shadow-2xl">
+            <div className="relative overflow-hidden bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-3xl shadow-2xl">
               <div className="absolute -top-24 -left-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
               <div className="relative z-10 space-y-2">
                 <div className="flex items-center gap-3 text-crimson-500">
@@ -201,7 +201,7 @@ const CrimsonWrapped = () => {
           )}
 
           {data.top_titles?.length > 0 && (
-            <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl">
+            <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-3xl space-y-6 shadow-2xl">
               <div className="flex items-center gap-3 text-crimson-500">
                 <Trophy className="w-6 h-6" />
                 <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter">
@@ -240,7 +240,7 @@ const CrimsonWrapped = () => {
           )}
 
           {data.top_genres?.length > 0 && (
-            <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-[2.5rem] space-y-6 shadow-2xl">
+            <div className="bg-crimson-950/30 backdrop-blur-xl border border-crimson-900/40 p-8 sm:p-10 rounded-3xl space-y-6 shadow-2xl">
               <div className="space-y-3">
                 <div className="flex items-center gap-3 text-crimson-500">
                   <Sparkles className="w-6 h-6" />
@@ -270,7 +270,7 @@ const CrimsonWrapped = () => {
           {(data.first_title || data.last_title) && (
             <div className="grid gap-4 sm:grid-cols-2">
               {data.first_title && (
-                <div className="bg-crimson-950/30 border border-crimson-900/40 p-7 rounded-[2rem] space-y-1">
+                <div className="bg-crimson-950/30 border border-crimson-900/40 p-7 rounded-3xl space-y-1">
                   <div className="text-[11px] font-black text-crimson-400 uppercase tracking-[0.2em]">
                     You opened the year with
                   </div>
@@ -280,7 +280,7 @@ const CrimsonWrapped = () => {
                 </div>
               )}
               {data.last_title && (
-                <div className="bg-crimson-950/30 border border-crimson-900/40 p-7 rounded-[2rem] space-y-1">
+                <div className="bg-crimson-950/30 border border-crimson-900/40 p-7 rounded-3xl space-y-1">
                   <div className="text-[11px] font-black text-crimson-400 uppercase tracking-[0.2em]">
                     And left it on
                   </div>

@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
-import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { Routes, Route, Navigate, useNavigate, useLocation, useNavigationType } from 'react-router-dom';
 import MeshBackground from './shell/MeshBackground';
 import Navbar from './shell/Navbar';
 import Footer from './shell/Footer';
@@ -66,6 +66,13 @@ function App() {
   const { isAuthenticated } = useAuth();
   const musicEnabled = useMusicAccess();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const navigation = useNavigationType();
+
+  // Preserve history restoration and the reader's own page positioning.
+  useLayoutEffect(() => {
+    if (navigation === 'PUSH' && !pathname.startsWith('/read/')) window.scrollTo(0, 0);
+  }, [pathname, navigation]);
 
   // Mounted at the root so presence spans every page.
   useDiscordPresence();
@@ -96,7 +103,7 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-hidden">
+    <div className="min-h-screen pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-clip">
       {showTour && (
         <Suspense fallback={null}>
           <WelcomeTour musicEnabled={musicEnabled} onClose={() => setShowTour(false)} />

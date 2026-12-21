@@ -217,7 +217,7 @@ const MangaReader = () => {
 
   const iconBtn = 'p-2 rounded-lg border transition-all shrink-0';
   const header = (
-    <div className={`sticky top-0 z-40 transition-transform duration-300 ${chromeVisible ? 'translate-y-0' : '-translate-y-full'}`}>
+    <div className={`sticky top-[env(safe-area-inset-top)] z-40 transition-transform duration-300 ${chromeVisible ? 'translate-y-0' : '-translate-y-full'}`}>
       <div className="flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-3 bg-crimson-950/95 backdrop-blur-xl border-b border-crimson-900/60">
         <Link to={`/manga/${anilistId}`} className="p-2 rounded-lg text-crimson-400 hover:text-white hover:bg-crimson-900/50 transition-all shrink-0" aria-label="Back to overview">
           <ArrowLeft className="w-5 h-5" />
@@ -250,7 +250,7 @@ const MangaReader = () => {
   );
 
   const controlBar = total > 0 && !resolvingResume && (
-    <div className={`fixed inset-x-0 bottom-0 z-40 transition-transform duration-300 ${chromeVisible ? 'translate-y-0' : 'translate-y-full'}`}>
+    <div className={`fixed inset-x-0 bottom-0 pb-[env(safe-area-inset-bottom)] z-40 transition-transform duration-300 ${chromeVisible ? 'translate-y-0' : 'translate-y-full'}`}>
       <div className="mx-auto max-w-4xl m-3 rounded-2xl border border-crimson-900/60 bg-crimson-950/95 backdrop-blur-xl shadow-[0_10px_40px_rgba(0,0,0,0.5)] px-3 sm:px-4 py-2.5 space-y-2">
         <div className="flex items-center gap-3">
           <button onClick={flipPrev} disabled={page <= 1 && !prevChapter} className="p-1.5 rounded-lg text-crimson-400 hover:text-white hover:bg-crimson-900/50 disabled:opacity-30 disabled:cursor-not-allowed transition-all shrink-0" aria-label="Previous page">
@@ -300,7 +300,7 @@ const MangaReader = () => {
 
   // Always-present exit while fullscreen with chrome hidden, so you can never get stuck.
   const fsExit = isFullscreen && !chromeVisible && (
-    <button onClick={toggleFullscreen} className="fixed top-3 right-3 z-50 p-2 rounded-full bg-crimson-950/80 border border-crimson-900/70 text-crimson-300 hover:text-white hover:border-crimson-600 shadow-lg transition-all" aria-label="Exit fullscreen">
+    <button onClick={toggleFullscreen} className="fixed top-[calc(.75rem+env(safe-area-inset-top))] right-[calc(.75rem+env(safe-area-inset-right))] z-50 p-2 rounded-full bg-crimson-950/80 border border-crimson-900/70 text-crimson-300 hover:text-white hover:border-crimson-600 shadow-lg transition-all" aria-label="Exit fullscreen">
       <Minimize2 className="w-4 h-4" />
     </button>
   );
