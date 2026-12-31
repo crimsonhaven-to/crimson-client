@@ -49,17 +49,18 @@ export async function streamChat({ message, conversationId }, { signal, onLine }
 
 // Whether this viewer may chat at all. Answers flags rather than a 403 so the
 // drawer can decide not to render without treating it as an error.
-export function useLumiStatus() {
+export function useLumiStatus(enabled = true) {
   const [status, setStatus] = useState(null);
   useEffect(() => {
+    if (!enabled) return undefined;
     let alive = true;
     apiFetch('/chat/status')
       .then((r) => (r.ok ? r.json() : null))
       .then((s) => { if (alive) setStatus(s); })
       .catch(() => { if (alive) setStatus({ available: false }); });
     return () => { alive = false; };
-  }, []);
-  return status;
+  }, [enabled]);
+  return enabled ? status : null;
 }
 
 // One conversation's worth of state. Messages are {role, content, actions}; the

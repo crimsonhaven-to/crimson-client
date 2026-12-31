@@ -55,6 +55,7 @@ const LocalWatch = lazy(() => import('./local/LocalWatch'));
 const LiveTvHub = lazy(() => import('./livetv/LiveTvHub'));
 const LiveTvWatch = lazy(() => import('./livetv/LiveTvWatch'));
 const LumiSecret = lazy(() => import('./lumi/LumiSecret'));
+const LumiChatPage = lazy(() => import('./lumi/LumiChatPage'));
 const MusicHub = lazy(() => import('./music/MusicHub'));
 const MusicAllTitles = lazy(() => import('./music/MusicAllTitles'));
 const MusicPlaylist = lazy(() => import('./music/MusicPlaylist'));
@@ -148,6 +149,7 @@ function App() {
           <Route path="/music/connect" element={<MusicConnect />} />
           <Route path="/music/song/:token" element={<MusicSharedSong />} />
           <Route path="/messages/:roomId?" element={<MessagesPage />} />
+          <Route path="/chat" element={<LumiChatPage />} />
           {/* Legacy path: keep old Catalogue bookmarks working. */}
           <Route path="/catalogue" element={<Navigate to="/anime" replace />} />
           <Route path="/account" element={<AccountPage />} />

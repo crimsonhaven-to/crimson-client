@@ -57,15 +57,32 @@ const recentItem = (i) => ({
 
 const initialRecent = () => range(3, recentItem);
 
+const STUB_PUBLIC_KEY = 'tn-shgUpARSbGl5q8jKJhFgH6k0rBuw1nAbyZQ1ihhg';
+
+const initialRoomMessage = {
+  id: 1,
+  body: 'Hello from the stub',
+  attachment: null,
+  created_at: '2026-12-30T12:00:00Z',
+  mine: false,
+  sender: { handle: 'ami', username: 'ami', avatar_url: null },
+};
+
+let nextMessageId = 2;
+
 let state = {
   favorites: initialFavorites(),
   recent: initialRecent(),
   continueWatching: [],
   continueWatchingByToken: new Map(),
+  chatByToken: new Map(),
+  e2eeTokens: new Set(),
   delays: {},
   hits: [],
   devices: new Map(),
 };
+
+const authToken = (req) => req.headers.authorization?.replace(/^Bearer\s+/i, '') || '';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -136,14 +153,18 @@ async function route(req, res, url) {
 
   if (path === '/__stub/ping') return send(res, 200, { ok: true });
   if (path === '/__stub/reset') {
-    // Both TV projects pair at once in parallel, so resetting one test must not drop the other's pending device or scoped continue-watching state.
+    // Both TV projects pair at once in parallel, so resetting one test must not drop the other's pending device or token-scoped state.
     const devices = state.devices;
     const continueWatchingByToken = state.continueWatchingByToken;
+    const chatByToken = state.chatByToken;
+    const e2eeTokens = state.e2eeTokens;
     state = {
       favorites: initialFavorites(),
       recent: initialRecent(),
       continueWatching: [],
       continueWatchingByToken,
+      chatByToken,
+      e2eeTokens,
       delays: {},
       hits: [],
       devices,
@@ -170,6 +191,29 @@ async function route(req, res, url) {
     }
     return send(res, 200, { ok: true });
   }
+  if (path === '/__stub/chat' && req.method === 'POST') {
+    const body = await readBody(req);
+    if (body.token) {
+      if (body.available) {
+        state.chatByToken.set(body.token, {
+          available: true,
+          greetings: Array.isArray(body.greetings) ? body.greetings : [],
+        });
+      } else {
+        state.chatByToken.delete(body.token);
+      }
+    }
+    return send(res, 200, { ok: true });
+  }
+  if (path === '/__stub/e2ee' && req.method === 'POST') {
+    const body = await readBody(req);
+    const enabled = body.enabled !== false;
+    if (body.token) {
+      if (enabled) state.e2eeTokens.add(body.token);
+      else state.e2eeTokens.delete(body.token);
+    }
+    return send(res, 200, { ok: true });
+  }
 
   const delay = state.delays[path];
   if (delay) await sleep(delay);
@@ -182,7 +226,73 @@ async function route(req, res, url) {
   if (path === '/notices') return send(res, 200, { notices: [] });
   if (path === '/config') return send(res, 200, { demo_mode: false, music_enabled: false });
   if (path === '/health') return send(res, 200, { status: 'healthy', mode: 'ONLINE' });
-  if (path === '/chat/status') return send(res, 200, { available: false });
+  if (path === '/chat/status') {
+    const entry = state.chatByToken.get(authToken(req));
+    if (entry?.available) return send(res, 200, { available: true, greetings: entry.greetings || [] });
+    return send(res, 200, { available: false });
+  }
+  if (path === '/chat' && req.method === 'POST') {
+    const body = await readBody(req);
+    const message = body.message || '';
+    const lines = [
+      { type: 'start', conversation_id: 1 },
+      { type: 'delta', text: `Lumi heard: ${message}` },
+      { type: 'done', actions: [] },
+    ].map((line) => JSON.stringify(line)).join('\n') + '\n';
+    res.writeHead(200, { ...CORS, 'Content-Type': 'application/x-ndjson' });
+    res.end(lines);
+    return;
+  }
+  if (path === '/account/keys' && req.method === 'GET') {
+    if (state.e2eeTokens.has(authToken(req))) {
+      return send(res, 200, { key: { key_id: 'stub-key' }, methods: ['password'] });
+    }
+    return send(res, 200, { key: null });
+  }
+  if (path === '/messages/rooms' && req.method === 'GET') {
+    return send(res, 200, {
+      rooms: [
+        {
+          id: 1,
+          kind: 'direct',
+          name: null,
+          members: [
+            { handle: 'raymond', username: 'raymond', avatar_url: null },
+            { handle: 'ami', username: 'ami', avatar_url: null },
+          ],
+          unread: 0,
+          last_message: initialRoomMessage,
+        },
+      ],
+    });
+  }
+  if (path === '/messages/rooms/1/messages' && req.method === 'GET') {
+    const after = Number(params.get('after') || 0);
+    return send(res, 200, { messages: after >= 1 ? [] : [initialRoomMessage] });
+  }
+  if (path === '/messages/rooms/1/messages' && req.method === 'POST') {
+    await readBody(req);
+    const id = nextMessageId;
+    nextMessageId += 1;
+    return send(res, 200, {
+      id,
+      created_at: new Date().toISOString(),
+      mine: true,
+      sender: { handle: 'raymond', username: 'raymond' },
+    });
+  }
+  if (path === '/messages/rooms/1/keys' && req.method === 'GET') {
+    return send(res, 200, {
+      members: [
+        { handle: 'raymond', username: 'raymond', key_id: 'stub-key', public_key: STUB_PUBLIC_KEY },
+        { handle: 'ami', username: 'ami', key_id: 'stub-key', public_key: STUB_PUBLIC_KEY },
+      ],
+    });
+  }
+  if (path === '/messages/rooms/1/read' && req.method === 'POST') {
+    await readBody(req);
+    return send(res, 200, { success: true });
+  }
   if (path === '/messages/unread') return send(res, 200, { count: 0 });
   if (path === '/messages/new') return send(res, 200, { messages: [], latest_id: 0 });
   if (path === '/account/me') {

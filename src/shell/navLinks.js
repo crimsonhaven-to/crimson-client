@@ -5,7 +5,7 @@ import { hasDownloads } from '../music/downloads';
 import { useUnreadCount } from '../messages/unread';
 
 // Shared by the top bar on wide screens and the tab bar on phones.
-export function useNavLinks(musicEnabled) {
+export function useNavLinks(musicEnabled, { lumiEnabled = false } = {}) {
   // The local library only exists on operator builds that configured a source.
   const { local_library_enabled: localEnabled, live_tv_enabled: liveTvEnabled } = usePublicConfig();
   // Offline the profile never loads, so downloads on this device keep Music reachable.
@@ -24,6 +24,7 @@ export function useNavLinks(musicEnabled) {
     { to: "/music", label: "Music", icon: Music, music: true },
   ].filter(l => (!l.local || localEnabled) && (!l.live || liveTvEnabled) && (!l.music || showMusic));
   const personalLinks = [
+    ...(lumiEnabled ? [{ to: "/chat", label: "Lumi", icon: Sparkles }] : []),
     { to: "/messages", label: "Messages", icon: MessageCircle, badge: unread },
     { to: "/favorites", label: "Favorites", icon: Heart },
     { to: "/recently-watched", label: "History", icon: History },

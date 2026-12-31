@@ -6,6 +6,7 @@ import { Loader2, MessageCircle } from 'lucide-react';
 
 import { useProfile } from '../account/profile';
 import { useE2ee } from '../e2ee/keyring';
+import { useTvEnabled } from '../tv';
 import { useTitle } from '../useTitle';
 import { messagesApi } from './api';
 import DirectoryDialog from './DirectoryDialog';
@@ -26,6 +27,7 @@ function Spinner() {
 
 export default function Messages() {
   const { roomId } = useParams();
+  const tv = useTvEnabled();
   const profile = useProfile();
   const me = profile?.handle;
   const e2ee = useE2ee();
@@ -93,10 +95,14 @@ export default function Messages() {
     // The shell already pads phones, so only wider screens add padding here. A grid
     // column sized minmax(0,1fr) lets long names and words wrap instead of widening
     // the chat past the screen.
-    <div className="max-w-6xl w-full mx-auto md:px-6 py-3 lg:py-8">
-      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)] gap-4 lg:gap-6 h-[calc(100dvh-7rem-env(safe-area-inset-top)-var(--music-bar,0px)-var(--tab-bar,0px))] min-h-[16rem]">
+    <div className={`max-w-6xl w-full mx-auto md:px-6 ${tv ? 'py-2' : 'py-3 lg:py-8'}`}>
+      <div className={`grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)] gap-4 lg:gap-6 ${
+        tv
+          ? 'h-[calc(100dvh-6vw-6rem-var(--music-bar,0px))]'
+          : 'h-[calc(100dvh-7rem-env(safe-area-inset-top)-var(--music-bar,0px)-var(--tab-bar,0px))]'
+      } min-h-[16rem]`}>
         <aside className={`min-h-0 ${roomId ? 'max-lg:hidden' : ''}`}>
-          <Inbox rooms={rooms} me={me} activeId={roomId} onNewChat={() => setDialog('new')}
+          <Inbox rooms={rooms} me={me} activeId={roomId} defaultFocus={!roomId} onNewChat={() => setDialog('new')}
             onDirectory={() => setDialog('directory')} />
         </aside>
         <section className={`min-h-0 ${roomId ? '' : 'max-lg:hidden'}`}>
