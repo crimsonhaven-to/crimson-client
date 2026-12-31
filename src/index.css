@@ -346,6 +346,7 @@ html[data-tv] :focus-visible {
   outline-offset: 3px;
 }
 
+/* Focus lands with room to spare, so entry animations and the lifted poster do not push it off screen. */
 html[data-tv] :focus {
   scroll-margin: 2rem;
 }
