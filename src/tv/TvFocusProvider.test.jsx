@@ -372,4 +372,49 @@ describe('TvFocusProvider', () => {
       delete window.CrimsonNative;
     }
   });
+
+  it('keeps focus inside an open layer when the route changes behind it', async () => {
+    function BackgroundNav({ onOpen }) {
+      const navigate = useNavigate();
+      useLayout();
+      return (
+        <div data-tv-page>
+          <button data-tv-id="c1" onClick={onOpen}>Open</button>
+          <button data-tv-id="c2" onClick={() => navigate('/other')}>Go</button>
+        </div>
+      );
+    }
+    function Overlay() {
+      const ref = useRef(null);
+      useLayout();
+      useTvLayer(ref, { onClose: () => {} });
+      return (
+        <div ref={ref} role="dialog">
+          <button data-tv-id="layerNext" data-tv-default>Next</button>
+        </div>
+      );
+    }
+    function Host() {
+      const [open, setOpen] = useState(false);
+      return (
+        <MemoryRouter initialEntries={['/']}>
+          <TvFocusProvider focusTimeout={120}>
+            <Navbar />
+            {open && <Overlay />}
+            <Routes>
+              <Route path="/" element={<BackgroundNav onOpen={() => setOpen(true)} />} />
+              <Route path="/other" element={<Detail />} />
+            </Routes>
+          </TvFocusProvider>
+        </MemoryRouter>
+      );
+    }
+    await mount(<Host />);
+    await waitFor(() => activeId() === 'c1');
+    act(() => { document.querySelector('[data-tv-id="c1"]').click(); });
+    await waitFor(() => activeId() === 'layerNext');
+    act(() => { document.querySelector('[data-tv-id="c2"]').click(); });
+    await act(async () => { await new Promise(resolve => setTimeout(resolve, 40)); });
+    expect(activeId()).toBe('layerNext');
+  });
 });

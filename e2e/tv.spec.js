@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { delayStub, resetStub } from './support/stub';
+import { delayStub, resetStub, setContinueWatching } from './support/stub';
 import { active, boot, pressUntil, repeatKey } from './support/tv';
 
 const SEARCH = { label: 'Search all titles' };
@@ -155,7 +155,7 @@ test('removes a card and recovers focus next to its old spot', async ({ page }) 
   expect(after?.onScreen).toBe(true);
 });
 
-test('signs in by keyboard from a fresh start without opening the tour', async ({ page }) => {
+test('signs in by keyboard from a fresh start and dismisses the tour on Escape', async ({ page }) => {
   await boot(page, { session: false });
   await expect(page.locator('svg[role="img"]')).toBeVisible();
   await expect.poll(async () => (await active(page))?.id).toBe('pair-email-fallback');
@@ -174,8 +174,11 @@ test('signs in by keyboard from a fresh start without opening the tour', async (
   await page.keyboard.press('Enter');
 
   await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
-  expect(await page.getByRole('dialog').count()).toBe(0);
 });
 
 test('pairs a TV through /pair after a signed-out phone logs in', async ({ page, browser }) => {
@@ -204,6 +207,10 @@ test('pairs a TV through /pair after a signed-out phone logs in', async ({ page,
   }
 
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 10_000 }).toBe('/');
+  await expect(page.getByRole('dialog')).toBeVisible({ timeout: 10_000 });
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(async () => (await active(page))?.label, { timeout: 10_000 }).toBe(SEARCH.label);
 });
 
@@ -292,4 +299,225 @@ test('creates a watchlist and cancels deleting it without losing focus', async (
   await page.keyboard.press('Escape');
   await expect.poll(async () => (await active(page))?.id).toBe('watchlist-delete');
   expect(await page.getByRole('dialog').count()).toBe(0);
+});
+
+test('puts Continue Watching first on TV home and hides it in plain browser mode', async ({ page }, testInfo) => {
+  const token = `cw-${testInfo.project.name}-${Date.now()}`;
+  const seeded = [
+    {
+      item_key: 'anime:1004:1:2',
+      anilist_id: 1004,
+      tmdb_id: 5004,
+      media_type: 'anime',
+      season_number: 1,
+      episode_number: 2,
+      title: 'Anime 04',
+      poster: '',
+      position_seconds: 420,
+      duration_seconds: 1440,
+    },
+    {
+      item_key: 'movie:8001',
+      tmdb_id: 8001,
+      media_type: 'movie',
+      title: 'Movie 01',
+      poster: '',
+      position_seconds: 1200,
+      duration_seconds: 5400,
+    },
+    {
+      item_key: 'manga:9001:1',
+      anilist_id: 9001,
+      media_type: 'manga',
+      episode_number: 12,
+      title: 'Manga 01',
+      poster: '',
+      position_seconds: 300,
+      duration_seconds: 600,
+    },
+  ];
+  await setContinueWatching(seeded, token);
+  try {
+    await boot(page, { session: token });
+    await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+    await expect(page.locator('[data-tv-id="continue-anime:1004:1:2"]')).toBeVisible();
+    await expect(page.locator('[data-tv-id="continue-manga:9001:1"]')).toHaveCount(0);
+    await waitForCards(page);
+
+    const headings = await page.locator('section h2').allTextContents();
+    expect(headings[0]).toContain('Continue Watching');
+    expect(headings[1]).toContain('Recommended');
+
+    await page.keyboard.press('ArrowDown');
+    const landed = await active(page);
+    expect(landed.id).toMatch(/^continue-/);
+    expect(landed).toMatchObject({ row: 'cards', inRow: true, onScreen: true });
+    if (landed.id !== 'continue-anime:1004:1:2') {
+      await page.keyboard.press('ArrowLeft');
+    }
+    expect(await active(page)).toMatchObject({
+      id: 'continue-anime:1004:1:2',
+      row: 'cards',
+      inRow: true,
+      onScreen: true,
+    });
+
+    await page.keyboard.press('Enter');
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/watch/1004/1/2');
+
+    await page.goto('/?tv=0');
+    await expect(page.locator('footer')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Continue Watching/i })).toHaveCount(0);
+  } finally {
+    await setContinueWatching(null, token);
+  }
+});
+
+test('shows version, backend and storage in TV settings and confirms before clearing downloads', async ({ page }) => {
+  await page.route('**/config', (route) => route.fulfill({
+    json: { demo_mode: false, music_enabled: false, desktop_app: true },
+  }));
+  await page.route('**/app/release', (route) => route.fulfill({
+    json: {
+      version: '0.5.0',
+      files: [{ platform: 'linux', kind: 'appimage', name: 'app.AppImage', url: '/app/download/app.AppImage', size: 1024 }],
+    },
+  }));
+  await page.addInitScript(() => {
+    window.CrimsonNative = {
+      platform: 'androidtv',
+      contractVersion: 2,
+      appVersion: '0.4.26',
+      apiBaseUrl: 'http://127.0.0.1:5199',
+      backends: { manage: () => {} },
+      tv: { exit: async () => {} },
+    };
+    localStorage.setItem('crimson:video-downloads', JSON.stringify({
+      'anime:1001:1:1': {
+        id: 'anime:1001:1:1',
+        titleKey: 'anime:1001',
+        titleName: 'Anime 01',
+        href: '/anime/1001',
+        kind: 'episode',
+        season: 1,
+        episode: 1,
+        status: 'done',
+        bytes: 50 * 1024 * 1024,
+        addedAt: 1,
+      },
+    }));
+    localStorage.setItem('crimson:music-downloads', JSON.stringify({
+      '42': {
+        playlist: { id: 42, name: 'Night Drive' },
+        tracks: [{ id: 1, title: 'Track 1', status: 'ready', stream_url: '/song/1' }],
+      },
+    }));
+  });
+
+  await boot(page, { path: '/settings' });
+  await expect(page.getByText('Android TV App')).toBeVisible();
+  await expect(page.getByText('Installed version 0.4.26')).toBeVisible();
+  await expect(page.getByText('Your Haven')).toBeVisible();
+  await expect(page.getByText('The App', { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId('tv-storage-videos')).toContainText('1 item (50.0 MB)');
+  await expect(page.getByTestId('tv-storage-music')).toContainText('1 playlist');
+
+  await pressUntil(page, 'ArrowDown', (current) => current?.id === 'tv-storage-clear-videos', 30);
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('dialog')).toContainText('Clear Video Downloads?');
+  await expect.poll(async () => (await active(page))?.id).toBe('confirm-cancel');
+  await page.keyboard.press('ArrowDown');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(async () => (await active(page))?.id).toBe('tv-storage-clear-videos');
+  await expect(page.getByTestId('tv-storage-videos')).toContainText('1 item (50.0 MB)');
+
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.id).toBe('confirm-cancel');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await active(page))?.id).toBe('confirm-accept');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('tv-storage-videos')).toContainText('None saved');
+  expect(await page.evaluate(() => localStorage.getItem('crimson:video-downloads'))).toBe('{}');
+  await expect.poll(async () => (await active(page))?.id).toBe('tv-storage-clear-music');
+
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.id).toBe('confirm-cancel');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('tv-storage-music')).toContainText('None saved');
+  expect(await page.evaluate(() => localStorage.getItem('crimson:music-downloads'))).toBe('{}');
+  const settled = await active(page);
+  expect(settled).not.toBeNull();
+  expect(settled.onScreen).toBe(true);
+});
+
+async function signInByEmailOnTv(page) {
+  await boot(page, { session: false });
+  await expect(page.locator('svg[role="img"]')).toBeVisible();
+  await expect.poll(async () => (await active(page))?.id).toBe('pair-email-fallback');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.label).toBe('Email address');
+  await page.keyboard.type('raymond@example.com');
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(async () => (await active(page))?.label).toBe('Password');
+  await page.keyboard.type('correct horse battery');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+}
+
+test('runs the TV welcome tour with arrows, Enter on Next, CTA navigation and Escape close', async ({ page }) => {
+  await signInByEmailOnTv(page);
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Welcome to the Haven');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+
+  // Arrows stay inside the tour layer without stepping slides directly.
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-prev');
+  await expect(dialog).toContainText('Welcome to the Haven');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+
+  await page.keyboard.press('Enter');
+  await expect(dialog).toContainText('Built for Your Remote');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+
+  // Escape closes only the tour and leaves focus usable on the home page.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  await waitForCards(page);
+  await page.keyboard.press('ArrowDown');
+  expect((await active(page))?.row).toBe('cards');
+
+  // Sign out and sign back in to exercise the CTA path.
+  await page.evaluate(() => localStorage.removeItem('crimson_session'));
+  await signInByEmailOnTv(page);
+  await expect(dialog).toBeVisible();
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+
+  // Advance to "Streams That Bend to Your Will" which offers "Open Preferences".
+  for (let i = 0; i < 3; i += 1) {
+    await page.keyboard.press('Enter');
+  }
+  await expect(dialog).toContainText('Streams That Bend to Your Will');
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-cta');
+  await page.keyboard.press('Enter');
+
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/settings');
+  await expect(page.getByRole('heading', { name: /Your Preferences/i })).toBeVisible();
 });

@@ -11,6 +11,7 @@ import CrossfadeCard from '../music/CrossfadeCard';
 import { hasDownloads } from '../music/downloads';
 import DesktopAppCard from './DesktopAppCard';
 import NativeBackendCard from './NativeBackendCard';
+import TvStorageCard from './TvStorageCard';
 import TvUpdateCard from './TvUpdateCard';
 import PageHeading from '../shell/PageHeading';
 import HandleSetup from '../messages/HandleSetup';
@@ -180,6 +181,7 @@ const UserSettings = () => {
 
       <NativeBackendCard />
       <TvUpdateCard />
+      <TvStorageCard />
       <DesktopAppCard />
 
       <div className="preference-panel space-y-10 relative overflow-hidden">

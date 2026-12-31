@@ -37,7 +37,7 @@ export default function ContentRow({ icon, title, accent, subtitle, items, loadi
         {loading ? Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="aspect-[2/3] bg-crimson-900/50 motion-safe:animate-pulse" />
         )) : items.map((item, i) => (
-          <PosterCard key={`${item.kind}-${item.tmdb_id ?? item.anilist_id}-${i}`}
+          <PosterCard key={item.tvId ?? `${item.kind}-${item.tmdb_id ?? item.anilist_id ?? item.id}-${i}`}
             item={item} onSelect={onSelect} showKind={!cta} />
         ))}
       </div>

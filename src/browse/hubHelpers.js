@@ -36,6 +36,7 @@ export function applyBrowse(items, { searchTerm = '', genre = null, sort = null 
 
 // Stable across reloads so the focus engine can find the same card again.
 export function tvItemId(item) {
+  if (item?.tvId) return item.tvId;
   if (!item?.kind) return null;
   const id = item.tmdb_id ?? item.anilist_id ?? item.id;
   return id == null ? null : `${item.kind}-${id}`;

@@ -57,7 +57,15 @@ const recentItem = (i) => ({
 
 const initialRecent = () => range(3, recentItem);
 
-let state = { favorites: initialFavorites(), recent: initialRecent(), delays: {}, hits: [], devices: new Map() };
+let state = {
+  favorites: initialFavorites(),
+  recent: initialRecent(),
+  continueWatching: [],
+  continueWatchingByToken: new Map(),
+  delays: {},
+  hits: [],
+  devices: new Map(),
+};
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -128,9 +136,18 @@ async function route(req, res, url) {
 
   if (path === '/__stub/ping') return send(res, 200, { ok: true });
   if (path === '/__stub/reset') {
-    // Both TV projects pair at once in parallel, so resetting one test must not drop the other's pending device.
+    // Both TV projects pair at once in parallel, so resetting one test must not drop the other's pending device or scoped continue-watching state.
     const devices = state.devices;
-    state = { favorites: initialFavorites(), recent: initialRecent(), delays: {}, hits: [], devices };
+    const continueWatchingByToken = state.continueWatchingByToken;
+    state = {
+      favorites: initialFavorites(),
+      recent: initialRecent(),
+      continueWatching: [],
+      continueWatchingByToken,
+      delays: {},
+      hits: [],
+      devices,
+    };
     return send(res, 200, { ok: true });
   }
   if (path === '/__stub/delay') {
@@ -141,6 +158,16 @@ async function route(req, res, url) {
   if (path === '/__stub/favorites') {
     const body = await readBody(req);
     state.favorites = body.favorites || [];
+    return send(res, 200, { ok: true });
+  }
+  if (path === '/__stub/continue-watching') {
+    const body = await readBody(req);
+    if (body.token) {
+      if (body.items == null) state.continueWatchingByToken.delete(body.token);
+      else state.continueWatchingByToken.set(body.token, body.items);
+    } else {
+      state.continueWatching = body.items || [];
+    }
     return send(res, 200, { ok: true });
   }
 
@@ -180,7 +207,13 @@ async function route(req, res, url) {
     return send(res, 200, { success: true });
   }
   if (path === '/account/watchlists') return send(res, 200, { watchlists: [] });
-  if (path === '/account/continue-watching') return send(res, 200, { items: [] });
+  if (path === '/account/continue-watching') {
+    const token = req.headers.authorization?.replace(/^Bearer\s+/i, '');
+    const items = token && state.continueWatchingByToken.has(token)
+      ? state.continueWatchingByToken.get(token)
+      : state.continueWatching;
+    return send(res, 200, { items });
+  }
   if (path === '/account/recent') return send(res, 200, { items: state.recent });
   if (path === '/account/progress' && req.method === 'GET') {
     return send(res, 200, { progress: state.recent.map((item) => ({ item_key: item.item_key })) });

@@ -12,3 +12,11 @@ export async function delayStub(delays) {
   });
 }
 
+export async function setContinueWatching(items, token) {
+  await fetch(`${STUB}/__stub/continue-watching`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(token ? { items, token } : { items }),
+  });
+}
+
