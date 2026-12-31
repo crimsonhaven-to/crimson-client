@@ -111,6 +111,11 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
   const runPending = useCallback(() => {
     const pending = pendingRef.current;
     if (!pending) return;
+    const layer = topLayer();
+    if (layer && pending.element !== layer.element) {
+      clearPending();
+      return;
+    }
     const target = pending.id
       ? findByTvId(pending.element ?? document, pending.id)
       : defaultInScope(pending.element ?? pageScope());
@@ -190,7 +195,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
     const active = activeRef.current;
     // A page whose content arrived after the focus timeout still gets its own
     // default once it exists, unless the user has already moved away.
-    if (stopgapRef.current && stopgapRef.current === active && active.isConnected) {
+    if (!topLayer() && stopgapRef.current && stopgapRef.current === active && active.isConnected) {
       const pageDefault = defaultInScope(pageScope());
       if (pageDefault && pageDefault !== active) {
         focusFromEngine(pageDefault);
@@ -385,7 +390,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
       const near = record.openerParent?.isConnected ? collectCandidates(record.openerParent)[0] : null;
       const row = record.openerRow?.isConnected && record.openerRect ? nearestIn(record.openerRow, record.openerRect) : null;
       const around = record.openerRect ? nearestIn(pageScope(), record.openerRect) : null;
-      const target = near ?? row ?? around ?? defaultInScope(topLayer()?.element ?? document);
+      const target = near ?? row ?? around ?? defaultInScope(topLayer()?.element ?? pageScope()) ?? defaultInScope(document);
       if (target) focusFromEngine(target);
     };
   }, [clearPending, focusFromEngine, requestPending, topLayer]);
@@ -436,9 +441,10 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
     if (!enabled) return;
     const key = location.key;
     locationRef.current = location;
+    if (topLayer()) return;
     const remembered = navigationType === 'POP' ? routeMemoryRef.current.get(key) : null;
     requestPending({ id: remembered ?? null });
-  }, [enabled, location, navigationType, requestPending]);
+  }, [enabled, location, navigationType, requestPending, topLayer]);
 
   const value = useMemo(() => ({ enabled, registerKeyHandler, pushLayer }), [enabled, pushLayer, registerKeyHandler]);
 

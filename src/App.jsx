@@ -111,7 +111,7 @@ function App() {
   return (
     <TvUpdateProvider>
     <div className={`${bleed ? 'tv-bleed' : tv ? 'tv-frame' : ''} min-h-screen pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-clip`}>
-      {showTour && !tv && pathname !== '/pair' && (
+      {showTour && pathname !== '/pair' && (
         <Suspense fallback={null}>
           <WelcomeTour musicEnabled={musicEnabled} onClose={() => setShowTour(false)} />
         </Suspense>

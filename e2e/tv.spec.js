@@ -155,7 +155,7 @@ test('removes a card and recovers focus next to its old spot', async ({ page }) 
   expect(after?.onScreen).toBe(true);
 });
 
-test('signs in by keyboard from a fresh start without opening the tour', async ({ page }) => {
+test('signs in by keyboard from a fresh start and dismisses the tour on Escape', async ({ page }) => {
   await boot(page, { session: false });
   await expect(page.locator('svg[role="img"]')).toBeVisible();
   await expect.poll(async () => (await active(page))?.id).toBe('pair-email-fallback');
@@ -174,8 +174,11 @@ test('signs in by keyboard from a fresh start without opening the tour', async (
   await page.keyboard.press('Enter');
 
   await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
-  expect(await page.getByRole('dialog').count()).toBe(0);
 });
 
 test('pairs a TV through /pair after a signed-out phone logs in', async ({ page, browser }) => {
@@ -204,6 +207,10 @@ test('pairs a TV through /pair after a signed-out phone logs in', async ({ page,
   }
 
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 10_000 }).toBe('/');
+  await expect(page.getByRole('dialog')).toBeVisible({ timeout: 10_000 });
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect.poll(async () => (await active(page))?.label, { timeout: 10_000 }).toBe(SEARCH.label);
 });
 
@@ -439,4 +446,67 @@ test('shows version, backend and storage in TV settings and confirms before clea
   const settled = await active(page);
   expect(settled).not.toBeNull();
   expect(settled.onScreen).toBe(true);
+});
+
+async function signInByEmailOnTv(page) {
+  await boot(page, { session: false });
+  await expect(page.locator('svg[role="img"]')).toBeVisible();
+  await expect.poll(async () => (await active(page))?.id).toBe('pair-email-fallback');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.label).toBe('Email address');
+  await page.keyboard.type('raymond@example.com');
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(async () => (await active(page))?.label).toBe('Password');
+  await page.keyboard.type('correct horse battery');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+}
+
+test('runs the TV welcome tour with arrows, Enter on Next, CTA navigation and Escape close', async ({ page }) => {
+  await signInByEmailOnTv(page);
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('Welcome to the Haven');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+
+  // Arrows stay inside the tour layer without stepping slides directly.
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-prev');
+  await expect(dialog).toContainText('Welcome to the Haven');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+
+  await page.keyboard.press('Enter');
+  await expect(dialog).toContainText('Built for Your Remote');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+
+  // Escape closes only the tour and leaves focus usable on the home page.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  expect(new URL(page.url()).pathname).toBe('/');
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  await waitForCards(page);
+  await page.keyboard.press('ArrowDown');
+  expect((await active(page))?.row).toBe('cards');
+
+  // Sign out and sign back in to exercise the CTA path.
+  await page.evaluate(() => localStorage.removeItem('crimson_session'));
+  await signInByEmailOnTv(page);
+  await expect(dialog).toBeVisible();
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-next');
+
+  // Advance to "Streams That Bend to Your Will" which offers "Open Preferences".
+  for (let i = 0; i < 3; i += 1) {
+    await page.keyboard.press('Enter');
+  }
+  await expect(dialog).toContainText('Streams That Bend to Your Will');
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => (await active(page))?.id).toBe('tour-cta');
+  await page.keyboard.press('Enter');
+
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/settings');
+  await expect(page.getByRole('heading', { name: /Your Preferences/i })).toBeVisible();
 });
