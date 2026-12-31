@@ -60,7 +60,7 @@ export default function MiniPlayer() {
       {/* Keeps the footer's last line from ending up under the bar. */}
       <div style={{ height: TOTAL_HEIGHT }} aria-hidden="true" />
       <div
-        className="fixed inset-x-0 z-[70] bg-crimson-950/95 backdrop-blur-xl border-t border-crimson-900/60 shadow-[0_-10px_30px_rgba(0,0,0,0.4)]"
+        className="mini-player fixed inset-x-0 z-[70] bg-crimson-950/95 backdrop-blur-xl border-t border-crimson-900/60 shadow-[0_-10px_30px_rgba(0,0,0,0.4)]"
         style={{ bottom: 'var(--tab-bar, 0px)', height: TOTAL_HEIGHT, paddingBottom: SAFE_BOTTOM }}
       >
         {/* No transition: one that outlasts the gap between timeupdates (about

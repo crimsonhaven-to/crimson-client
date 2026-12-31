@@ -318,3 +318,65 @@ body {
   65% { transform: scaleX(1); opacity: 1; }
   to { opacity: 0; }
 }
+
+/* ---------- TV mode: 10-foot layout, all of it behind html[data-tv] ---------- */
+
+html[data-tv] {
+  font-size: 18px;
+}
+
+html[data-tv] body {
+  overscroll-behavior: none;
+}
+
+/* Overscan: the app frame stays 4% off the sides and 3% off the top and bottom.
+   Watch routes drop the frame so video runs edge to edge. */
+html[data-tv] .tv-frame {
+  padding: 3% 4%;
+}
+
+html[data-tv] .tv-bleed {
+  padding: 0;
+}
+
+/* The remote has no pointer, so the ring has to read from three metres away.
+   Cards lift a little without moving their neighbours. */
+html[data-tv] :focus-visible {
+  outline: 4px solid var(--color-crimson-500);
+  outline-offset: 3px;
+}
+
+html[data-tv] .poster-art {
+  transition: transform .18s ease-out;
+}
+
+html[data-tv] .poster:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-tv] .poster:focus-visible .poster-art {
+  transform: scale(1.06);
+}
+
+html[data-tv] .tab-bar,
+html[data-tv] .site-footer,
+html[data-tv] .lumi-summon,
+html[data-tv] .playback-notice {
+  display: none;
+}
+
+/* Sticky header would otherwise slide out of the overscan while scrolling. */
+html[data-tv] nav[data-tv-row] {
+  top: 3%;
+}
+
+/* The music bar stays reachable, sitting inside the bottom overscan edge. */
+html[data-tv] .mini-player {
+  left: 4%;
+  right: 4%;
+  bottom: 3% !important;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  overflow: hidden;
+}

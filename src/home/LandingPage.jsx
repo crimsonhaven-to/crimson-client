@@ -81,7 +81,7 @@ export default function LandingPage() {
           <Halo />
           <img src={portrait} alt="" fetchPriority="high" />
         </div>
-        <div className="home-copy">
+        <div className="home-copy" data-tv-row="search">
           <p className="slashes flex items-center gap-3 text-crimson-300 font-display uppercase">
             Seamlessly streaming the dark network
           </p>

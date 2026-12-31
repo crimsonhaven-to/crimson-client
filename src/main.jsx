@@ -5,6 +5,7 @@ import ErrorBoundary from './shell/ErrorBoundary';
 import { summonLumiConsole } from './lumi/console';
 import { applyThemeToDom, getTheme } from './account/theme';
 import { startDesktopBridge } from './native/desktopBridge';
+import { initTvMode, TvFocusProvider } from './tv';
 import "./index.css";
 
 // index.html already set `data-theme` to avoid a flash; this also updates the
@@ -16,10 +17,15 @@ try { summonLumiConsole(); } catch { /* the empress forgives */ }
 
 startDesktopBridge();
 
+// Before the first render so TV styles and the focus engine agree on the mode.
+initTvMode();
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <ErrorBoundary>
     <BrowserRouter>
-      <App />
+      <TvFocusProvider>
+        <App />
+      </TvFocusProvider>
     </BrowserRouter>
   </ErrorBoundary>
 );

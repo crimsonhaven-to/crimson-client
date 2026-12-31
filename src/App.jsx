@@ -21,6 +21,8 @@ import Lumi from './lumi/Lumi';
 import MiniPlayer from './music/MiniPlayer';
 import MessageNotifier from './messages/MessageNotifier';
 import TabBar from './shell/TabBar';
+import { useTvEnabled } from './tv';
+import { isWatchRoute } from './tv/routes';
 // Authenticated pages are lazy so the login wall doesn't ship them or hls.js.
 const AnimeHub = lazy(() => import('./anime/AnimeHub'));
 const ShowsHub = lazy(() => import('./shows/ShowsHub'));
@@ -68,6 +70,8 @@ function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const navigation = useNavigationType();
+  const tv = useTvEnabled();
+  const bleed = tv && isWatchRoute(pathname);
 
   // Preserve history restoration and the reader's own page positioning.
   useLayoutEffect(() => {
@@ -103,8 +107,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-clip">
-      {showTour && (
+    <div className={`${bleed ? 'tv-bleed' : tv ? 'tv-frame' : ''} min-h-screen pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-clip`}>
+      {showTour && !tv && (
         <Suspense fallback={null}>
           <WelcomeTour musicEnabled={musicEnabled} onClose={() => setShowTour(false)} />
         </Suspense>
@@ -114,12 +118,12 @@ function App() {
         <MeshBackground />
       </div>
 
-      <Navbar musicEnabled={musicEnabled} />
+      {!bleed && <Navbar musicEnabled={musicEnabled} />}
       <MessageNotifier />
 
       {/* Positioned without a z-index: above the mesh, yet no stacking context, so a
           page's dialogs and its sideways-phone player can rise above the top bar. */}
-      <div className="flex-grow relative flex flex-col justify-center px-4 sm:px-6 md:px-0">
+      <div data-tv-page className="flex-grow relative flex flex-col justify-center px-4 sm:px-6 md:px-0">
         <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
@@ -176,13 +180,13 @@ function App() {
       </div>
 
       {/* Hides itself on the watch routes, where the player owns that corner. */}
-      <Lumi />
+      {!tv && <Lumi />}
 
-      <Footer />
+      {!tv && <Footer />}
 
       <MiniPlayer />
 
-      <TabBar musicEnabled={musicEnabled} />
+      {!tv && <TabBar musicEnabled={musicEnabled} />}
     </div>
   );
 }

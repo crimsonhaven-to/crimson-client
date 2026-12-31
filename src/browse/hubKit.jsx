@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Search, Play, Star, ChevronRight, ChevronDown, Filter, Hash, SlidersHorizontal, Tag, AlertTriangle } from 'lucide-react';
 import { useTitle } from '../useTitle';
 // Pure helpers live in hubHelpers.js because React Fast Refresh needs component-only modules.
-import { kindStyle, applyBrowse } from './hubHelpers';
+import { kindStyle, applyBrowse, tvItemId } from './hubHelpers';
 
 export const Chip = ({ active, onClick, children, small = false }) => (
   <button
@@ -81,7 +81,7 @@ export function PosterCard({ item, onSelect, showKind = true }) {
   const rating = typeof item.vote_average === 'number' && item.vote_average > 0
     ? item.vote_average.toFixed(1) : null;
   return (
-    <button onClick={() => onSelect(item)} className="poster group text-left flex flex-col gap-2.5 w-full min-w-0">
+    <button onClick={() => onSelect(item)} data-tv-id={tvItemId(item) ?? undefined} className="poster group text-left flex flex-col gap-2.5 w-full min-w-0">
       <div className="poster-art relative w-full aspect-[2/3] overflow-hidden bg-crimson-900/20 border border-[var(--edge)] transition-colors group-hover:border-crimson-500">
         {item.poster ? (
           <img

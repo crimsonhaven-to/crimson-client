@@ -10,11 +10,11 @@ import SwitchBackendLink from '../native/SwitchBackendLink';
 
 export default function AuthGate() {
   return (
-    <div className="min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col relative overflow-x-hidden">
+    <div className="tv-frame min-h-dvh pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col relative overflow-x-hidden">
       <div className="absolute inset-0 pointer-events-none z-0">
         <MeshBackground />
       </div>
-      <div className="flex-grow z-10 flex flex-col justify-center">
+      <div data-tv-page className="flex-grow z-10 flex flex-col justify-center">
         <Routes>
           <Route path="/verify" element={<VerifyEmail />} />
           <Route path="/reset" element={<ResetPassword />} />
