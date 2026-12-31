@@ -77,7 +77,7 @@ const WatchlistsPage = () => {
   // If the selected list vanished (e.g. just deleted), fall back to "All" without an extra effect.
   const effectiveList = displayLists.some(l => l.name === activeList) ? activeList : ALL_LIST;
 
-  const { order, dragPropsFor, isDragOver } = useManualOrder(effectiveList);
+  const { order, dragPropsFor, isDragOver, canMove, moveItem } = useManualOrder(effectiveList);
 
   const shows = useMemo(
     () => (effectiveList === ALL_LIST ? allShows : items.filter(i => i.list_name === effectiveList)),
@@ -244,10 +244,12 @@ const WatchlistsPage = () => {
       </div>
 
       {shows.length > 0 && (
-        <div className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-30 flex flex-col lg:flex-row lg:items-center gap-3 p-3 rounded-2xl border border-crimson-900/60 bg-crimson-950/90 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
+        <div data-tv-row="watchlist-toolbar" className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-30 flex flex-col lg:flex-row lg:items-center gap-3 p-3 rounded-2xl border border-crimson-900/60 bg-crimson-950/90 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-crimson-400 pointer-events-none" />
             <input
+              data-tv-default
+              data-tv-id="watchlist-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={`Search "${listLabel(effectiveList)}"…`}
@@ -255,6 +257,7 @@ const WatchlistsPage = () => {
             />
             {query && (
               <button
+                data-tv-id="watchlist-clear-search"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-crimson-400 hover:text-white transition-colors active:scale-90"
@@ -273,6 +276,7 @@ const WatchlistsPage = () => {
                   return (
                     <button
                       key={key}
+                      data-tv-id={`watchlist-type-${key}`}
                       onClick={() => setTypeFilter(key)}
                       className={`px-3.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all active:scale-95 ${
                         active ? 'bg-crimson-600 text-white shadow-[0_4px_12px_rgba(255,0,60,0.25)]' : 'text-crimson-500 hover:text-white'
@@ -292,6 +296,7 @@ const WatchlistsPage = () => {
                 return (
                   <button
                     key={s.key}
+                    data-tv-id={`watchlist-sort-${s.key}`}
                     onClick={() => setSortPersist(s.key)}
                     className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all active:scale-95 ${
                       active ? 'bg-crimson-600 text-white shadow-[0_4px_12px_rgba(255,0,60,0.25)]' : 'text-crimson-500 hover:text-white'
@@ -304,6 +309,7 @@ const WatchlistsPage = () => {
             </div>
 
             <button
+              data-tv-id="watchlist-select"
               onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
               aria-pressed={selectMode}
               className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-[11px] font-black uppercase tracking-widest transition-all active:scale-95 shrink-0 ${
@@ -325,6 +331,7 @@ const WatchlistsPage = () => {
                 return (
                   <button
                     key={key}
+                    data-tv-id={`watchlist-view-${key}`}
                     onClick={() => setViewPersist(key)}
                     aria-label={label}
                     aria-pressed={active}
@@ -407,9 +414,11 @@ const WatchlistsPage = () => {
                   <span className="text-[11px] font-black text-crimson-400 tabular-nums">{group.items.length}</span>
                   <div className="flex-1 h-px bg-gradient-to-r from-crimson-900/50 to-transparent"></div>
                 </div>
-                <div className={view === 'list'
-                  ? 'space-y-3'
-                  : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 sm:gap-8'}
+                <div
+                  data-tv-row="watchlist-cards"
+                  className={view === 'list'
+                    ? 'space-y-3'
+                    : 'grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 sm:gap-8'}
                 >
                   {group.items.map((item) => {
                     const k = itemKey(item);
@@ -427,6 +436,8 @@ const WatchlistsPage = () => {
                         onOpen={() => navigate(overviewHref(item))}
                         onRemove={() => removeFromList(item, effectiveList)}
                         onLists={() => setListModal({ mode: 'item', item })}
+                        onMoveUp={canDrag && canMove(sorted, item, -1) ? () => moveItem(sorted, item, -1) : undefined}
+                        onMoveDown={canDrag && canMove(sorted, item, 1) ? () => moveItem(sorted, item, 1) : undefined}
                         onToggleSelect={toggleSelect}
                       />
                     );

@@ -32,8 +32,8 @@ export default function UpNext({ state }) {
             {upcoming.map((index, offset) => {
               const t = state.tracks[index];
               return (
-                <li key={`${t.id}-${offset}`} className={!open && offset >= PREVIEW ? 'max-lg:hidden' : ''}>
-                  <button onClick={() => playAt(state.position + 1 + offset)}
+                <li key={`${t.id}-${offset}`} data-tv-row="upnext" className={!open && offset >= PREVIEW ? 'max-lg:hidden' : ''}>
+                  <button data-tv-id={`upnext-${state.position + 1 + offset}`} onClick={() => playAt(state.position + 1 + offset)}
                     className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-crimson-900/30 text-left transition-colors">
                     <Cover src={t.cover_url} className="w-10 h-10 rounded-md flex-shrink-0" />
                     <div className="min-w-0 flex-grow">
@@ -57,7 +57,7 @@ export default function UpNext({ state }) {
             )}
           </ol>
           {upcoming.length > PREVIEW && (
-            <button onClick={() => setOpen(!open)}
+            <button data-tv-row="upnext-more" data-tv-id="upnext-toggle" onClick={() => setOpen(!open)}
               className="lg:hidden mt-2 w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl border border-crimson-900/60 text-[11px] font-black uppercase tracking-widest text-crimson-400 hover:text-crimson-200 hover:bg-crimson-900/30 transition-colors">
               {open ? <><ChevronUp className="w-4 h-4" /> Show less</> : <><ChevronDown className="w-4 h-4" /> Show the whole queue</>}
             </button>

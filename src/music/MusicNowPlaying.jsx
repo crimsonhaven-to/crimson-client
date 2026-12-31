@@ -56,12 +56,12 @@ export default function MusicNowPlaying() {
   return (
     <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-14 grid lg:grid-cols-[minmax(0,26rem)_1fr] lg:items-start gap-10 lg:gap-14">
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <button onClick={() => navigate(-1)} aria-label="Close" className="p-2 -ml-2 text-crimson-400 hover:text-white">
+        <div data-tv-row="now-top" className="flex items-center justify-between">
+          <button data-tv-id="now-close" onClick={() => navigate(-1)} aria-label="Close" className="p-2 -ml-2 text-crimson-400 hover:text-white">
             <ChevronDown className="w-6 h-6" />
           </button>
           {state.source?.path ? (
-            <Link to={state.source.path} className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300 truncate max-w-[70%]">
+            <Link to={state.source.path} data-tv-id="now-source" className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300 truncate max-w-[70%]">
               {state.source.name}
             </Link>
           ) : <span />}
@@ -76,7 +76,7 @@ export default function MusicNowPlaying() {
             {track.album && <p className="text-crimson-400 text-sm mt-0.5">{track.album}</p>}
             {state.error && <p className="text-amber-400 text-xs font-bold mt-2">{state.error}</p>}
           </div>
-          <div className="flex -mr-2 flex-shrink-0">
+          <div data-tv-row="now-actions" className="flex -mr-2 flex-shrink-0">
             <SendSongButton track={track} />
             <ShareButton track={track} />
           </div>
@@ -84,8 +84,9 @@ export default function MusicNowPlaying() {
 
         {set && <DjSet set={set} loading={dj.loading} />}
 
-        <div>
+        <div data-tv-row="now-seek">
           <input
+            data-tv-id="now-seek"
             type="range"
             min={0}
             max={state.duration || 0}
@@ -102,30 +103,31 @@ export default function MusicNowPlaying() {
         </div>
 
         <div className="space-y-3">
-          <div className="flex items-center justify-between px-2">
-            <button onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={state.shuffle}
+          <div data-tv-row="now-controls" className="flex items-center justify-between px-2">
+            <button data-tv-id="now-shuffle" onClick={toggleShuffle} aria-label="Shuffle" aria-pressed={state.shuffle}
               className={`p-2 transition-colors ${state.shuffle ? 'text-crimson-500' : 'text-crimson-100/50 hover:text-crimson-200'}`}>
               <Shuffle className="w-5 h-5" />
             </button>
-            <button onClick={previous} aria-label="Previous" className="p-2 text-crimson-200 hover:text-white">
+            <button data-tv-id="now-previous" onClick={previous} aria-label="Previous" className="p-2 text-crimson-200 hover:text-white">
               <SkipBack className="w-7 h-7" fill="currentColor" />
             </button>
-            <button onClick={toggle} aria-label={state.playing ? 'Pause' : 'Play'}
+            <button data-tv-default data-tv-id="now-toggle" onClick={toggle} aria-label={state.playing ? 'Pause' : 'Play'}
               className="w-16 h-16 rounded-full bg-crimson-600 hover:bg-crimson-500 text-white flex items-center justify-center shadow-[0_10px_30px_rgba(255,0,60,0.35)] transition-all">
               {state.loading ? <Loader2 className="w-7 h-7 animate-spin" />
                 : state.playing ? <Pause className="w-7 h-7" fill="currentColor" />
                   : <Play className="w-7 h-7 translate-x-0.5" fill="currentColor" />}
             </button>
-            <button onClick={next} aria-label="Next" className="p-2 text-crimson-200 hover:text-white">
+            <button data-tv-id="now-next" onClick={next} aria-label="Next" className="p-2 text-crimson-200 hover:text-white">
               <SkipForward className="w-7 h-7" fill="currentColor" />
             </button>
-            <button onClick={toggleRepeat} aria-label={`Repeat: ${state.repeat}`}
+            <button data-tv-id="now-repeat" onClick={toggleRepeat} aria-label={`Repeat: ${state.repeat}`}
               className={`p-2 transition-colors ${state.repeat !== REPEAT_OFF ? 'text-crimson-500' : 'text-crimson-100/50 hover:text-crimson-200'}`}>
               <RepeatIcon className="w-5 h-5" />
             </button>
           </div>
-          <div className="flex justify-center">
+          <div data-tv-row="now-sleep" className="flex justify-center">
             <button
+              data-tv-id="now-sleep-timer"
               type="button"
               onClick={() => setSleepOpen(true)}
               aria-label={sleepLabel}

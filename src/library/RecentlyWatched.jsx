@@ -94,10 +94,12 @@ const RecentlyWatchedPage = () => {
       </div>
 
       {hasHistory && (
-        <div className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-30 flex flex-col lg:flex-row lg:items-center gap-3 p-3 rounded-2xl border border-crimson-900/60 bg-crimson-950/90 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
+        <div data-tv-row="history-toolbar" className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-30 flex flex-col lg:flex-row lg:items-center gap-3 p-3 rounded-2xl border border-crimson-900/60 bg-crimson-950/90 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-crimson-400 pointer-events-none" />
             <input
+              data-tv-default
+              data-tv-id="history-search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search your history…"
@@ -105,6 +107,7 @@ const RecentlyWatchedPage = () => {
             />
             {query && (
               <button
+                data-tv-id="history-clear-search"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-crimson-400 hover:text-white transition-colors active:scale-90"
@@ -120,6 +123,7 @@ const RecentlyWatchedPage = () => {
               return (
                 <button
                   key={f.key}
+                  data-tv-id={`history-filter-${f.key}`}
                   onClick={() => setStatusFilter(f.key)}
                   className={`px-3.5 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all active:scale-95 ${
                     active ? 'bg-crimson-600 text-white shadow-[0_4px_12px_rgba(255,0,60,0.25)]' : 'text-crimson-500 hover:text-white'
@@ -140,6 +144,7 @@ const RecentlyWatchedPage = () => {
               return (
                 <button
                   key={key}
+                  data-tv-id={`history-view-${key}`}
                   onClick={() => setViewPersist(key)}
                   aria-label={label}
                   aria-pressed={active}

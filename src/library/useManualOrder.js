@@ -43,7 +43,24 @@ export function useManualOrder(listName) {
     };
   };
 
+  const nextSameKind = (sequence, item, dir) => {
+    const key = itemKey(item);
+    const from = sequence.findIndex((entry) => itemKey(entry) === key);
+    if (from < 0) return null;
+    const kind = kindOf(item);
+    for (let i = from + dir; i >= 0 && i < sequence.length; i += dir) {
+      if (kindOf(sequence[i]) === kind) return itemKey(sequence[i]);
+    }
+    return null;
+  };
+
+  const canMove = (sequence, item, dir) => nextSameKind(sequence, item, dir) !== null;
+  const moveItem = (sequence, item, dir) => {
+    const target = nextSameKind(sequence, item, dir);
+    if (target) commitReorder(sequence, itemKey(item), target);
+  };
+
   const isDragOver = (key) => overKey === key && dragKey !== key;
 
-  return { order: orders[listName], dragPropsFor, isDragOver };
+  return { order: orders[listName], dragPropsFor, isDragOver, canMove, moveItem };
 }

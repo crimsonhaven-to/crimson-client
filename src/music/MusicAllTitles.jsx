@@ -64,7 +64,7 @@ export default function MusicAllTitles() {
 
   return (
     <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-10">
-      <Link to="/music" className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
+      <Link to="/music" data-tv-row="alltitles-back" data-tv-id="music-back" className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
         <ArrowLeft className="w-4 h-4" /> Your music
       </Link>
 
@@ -81,8 +81,10 @@ export default function MusicAllTitles() {
             {offline && <span className="inline-flex items-center gap-1 text-amber-300 mr-2"><WifiOff className="w-3.5 h-3.5" /> Offline, from this device ·</span>}
             {readyCount} of {tracks.length} on the share · {formatTime(totalMs / 1000)}
           </p>
-          <div className="flex flex-wrap items-center gap-2 pt-2">
+          <div data-tv-row="alltitles-actions" className="flex flex-wrap items-center gap-2 pt-2">
             <button
+              data-tv-default
+              data-tv-id="alltitles-play"
               disabled={!ready.length}
               onClick={() => (isThisSource ? toggle() : playTracks(ready, 0, SOURCE, { shuffle: false }))}
               className="flex items-center gap-2 px-5 py-3 bg-crimson-600 hover:bg-crimson-500 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40"
@@ -91,13 +93,14 @@ export default function MusicAllTitles() {
               {isThisSource && player.playing ? 'Pause' : 'Play'}
             </button>
             <button
+              data-tv-id="alltitles-shuffle"
               disabled={!ready.length}
               onClick={() => playTracks(ready, Math.floor(Math.random() * ready.length), SOURCE, { shuffle: true })}
               className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40"
             >
               <Shuffle className="w-4 h-4" /> Shuffle
             </button>
-            <QueueButton tracks={ready} source={SOURCE} label="Queue"
+            <QueueButton tracks={ready} source={SOURCE} label="Queue" data-tv-id="alltitles-queue"
               className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40" />
           </div>
           {notice && <p className="text-xs font-bold text-crimson-300">{notice}</p>}
@@ -128,9 +131,11 @@ export default function MusicAllTitles() {
               return (
                 <li
                   key={track.id}
+                  data-tv-row="track"
                   className={`flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-1.5 py-2.5 px-2 rounded-xl ${isCurrent ? 'bg-crimson-600/10' : ''}`}
                 >
                   <button
+                    data-tv-id={`track-${track.id}`}
                     disabled={!playable}
                     onClick={() => (isCurrent ? toggle() : playTracks(ready, ready.indexOf(track), SOURCE))}
                     className="flex items-center gap-3 min-w-0 flex-grow text-left disabled:cursor-default group"
@@ -175,7 +180,7 @@ export default function MusicAllTitles() {
                     </div>
                   )}
                   {playable && (
-                    <QueueButton tracks={[track]} source={SOURCE}
+                    <QueueButton tracks={[track]} source={SOURCE} data-tv-id={`track-queue-${track.id}`}
                       className="p-1.5 rounded-lg text-crimson-400 hover:text-white hover:bg-crimson-900/40 flex-shrink-0" />
                   )}
                   <StatusCell
