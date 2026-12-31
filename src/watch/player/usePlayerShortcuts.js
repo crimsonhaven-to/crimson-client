@@ -3,9 +3,10 @@ import { useEffect } from 'react';
 // Shared with the on-screen back/forward buttons so both jump by the same step.
 export const SKIP_SECONDS = 10;
 
-export function usePlayerShortcuts(videoRef, { togglePlay, skip, changeVolume, toggleFullscreen, toggleMute, togglePip, revealControls }) {
+export function usePlayerShortcuts(videoRef, { togglePlay, skip, changeVolume, toggleFullscreen, toggleMute, togglePip, revealControls }, { enabled = true } = {}) {
   // Bound on window: only one player is ever mounted.
   useEffect(() => {
+    if (!enabled) return undefined;
     const onKey = (e) => {
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
@@ -25,5 +26,5 @@ export function usePlayerShortcuts(videoRef, { togglePlay, skip, changeVolume, t
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [togglePlay, skip, changeVolume, toggleFullscreen, toggleMute, togglePip, revealControls, videoRef]);
+  }, [togglePlay, skip, changeVolume, toggleFullscreen, toggleMute, togglePip, revealControls, videoRef, enabled]);
 }

@@ -14,7 +14,7 @@ function LocalWatch() {
   const { token } = useParams();
   const [params] = useSearchParams();
   const title = params.get('title') || 'Local Media';
-  const backUrl = params.get('back') || '/catalogue';
+  const backUrl = params.get('back') || '/local';
   const poster = params.get('poster') || undefined;
   const localId = params.get('localId') || null;
   const season = params.get('season');

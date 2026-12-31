@@ -10,11 +10,13 @@ import WatchView from '../watch/WatchView';
 import { overviewSeasonUrl } from '../watch/seasonParam';
 import SaveOffline from '../offline/SaveOffline';
 import { episodeTitle, episodesFrom } from '../offline/items';
+import { useTvEnabled } from '../tv';
 
 // The backend keys favorites and progress by tmdb_id when there's no anilist_id.
 function ShowWatch() {
   const { tmdbId, season = '1', episode = '1' } = useParams();
   const navigate = useNavigate();
+  const tv = useTvEnabled();
   const currentSeason = parseInt(season);
   const currentEpisode = parseInt(episode);
 
@@ -128,14 +130,14 @@ function ShowWatch() {
     subtitleQuery: { tmdbId, season: currentSeason, episode: ep.episode_number },
   }));
 
-  const onSeasonChange = (newSeason) => navigate(`/watch-show/${tmdbId}/${newSeason}/1`);
+  const onSeasonChange = (newSeason) => navigate(`/watch-show/${tmdbId}/${newSeason}/1`, { replace: tv });
   const onEpisodeChange = (newEpisode) => {
     markEpisodeAdvance(currentSeason, newEpisode);
-    navigate(`/watch-show/${tmdbId}/${currentSeason}/${newEpisode}`);
+    navigate(`/watch-show/${tmdbId}/${currentSeason}/${newEpisode}`, { replace: tv });
   };
   const onSelectEpisode = (newSeason, newEpisode) => {
     markEpisodeAdvance(newSeason, newEpisode);
-    navigate(`/watch-show/${tmdbId}/${newSeason}/${newEpisode}`);
+    navigate(`/watch-show/${tmdbId}/${newSeason}/${newEpisode}`, { replace: tv });
   };
 
   return (

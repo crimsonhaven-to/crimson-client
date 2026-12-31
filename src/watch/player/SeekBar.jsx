@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { formatPlaybackTime } from './playbackTime';
 
-export default function SeekBar({ current, duration, buffered, seekTo }) {
+export default function SeekBar({ current, duration, buffered, seekTo, focusable = false }) {
   const [seekHover, setSeekHover] = useState(null);
 
   const onScrubStart = useCallback((e) => {
@@ -26,7 +26,14 @@ export default function SeekBar({ current, duration, buffered, seekTo }) {
       onPointerDown={onScrubStart}
       onPointerMove={onSeekHover}
       onPointerLeave={() => setSeekHover(null)}
-      className="group/seek relative h-6 flex items-center cursor-pointer mb-1"
+      tabIndex={focusable ? 0 : undefined}
+      role={focusable ? 'slider' : undefined}
+      aria-label={focusable ? 'Seek' : undefined}
+      aria-valuemin={focusable ? 0 : undefined}
+      aria-valuemax={focusable ? Math.round(duration || 0) : undefined}
+      aria-valuenow={focusable ? Math.round(current || 0) : undefined}
+      data-tv-id={focusable ? 'player-seek' : undefined}
+      className="group/seek relative h-6 flex items-center cursor-pointer mb-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-crimson-400 focus-visible:outline-offset-4"
     >
       {seekHover !== null && duration > 0 && (
         <div

@@ -215,9 +215,15 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
       layer.onClose();
       return true;
     }
-    const index = window.history.state?.idx ?? 0;
+    const state = window.history.state;
+    const index = state?.idx ?? 0;
     if (index > 0) {
       navigate(-1);
+      return true;
+    }
+    const fallback = state?.tvBack;
+    if (fallback && fallback !== `${locationRef.current?.pathname ?? ''}${locationRef.current?.search ?? ''}`) {
+      navigate(fallback, { replace: true });
       return true;
     }
     if ((locationRef.current?.pathname ?? '/') !== '/') {
