@@ -94,7 +94,7 @@ const RecentlyWatchedPage = () => {
       </div>
 
       {hasHistory && (
-        <div data-tv-row="history-toolbar" className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-30 flex flex-col lg:flex-row lg:items-center gap-3 p-3 rounded-2xl border border-crimson-900/60 bg-crimson-950/90 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
+        <div data-tv-row="history-toolbar" className="sticky top-[calc(4.5rem+env(safe-area-inset-top))] z-30 flex flex-col md:flex-row md:items-center gap-3 p-3 rounded-2xl border border-crimson-900/60 bg-crimson-950/90 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.4)]">
           <div className="relative flex-1 min-w-0">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-crimson-400 pointer-events-none" />
             <input

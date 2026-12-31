@@ -134,6 +134,7 @@ test('reload with tv=0 brings back the ordinary layout without spatial focus', a
 test('removes a card and recovers focus next to its old spot', async ({ page }) => {
   await boot(page, { path: '/recently-watched' });
   await expect(page.getByLabel('Remove from history')).toHaveCount(3);
+  await expect.poll(async () => (await active(page))?.id).toBe('history-search');
 
   await page.keyboard.press('ArrowDown');
   if ((await active(page))?.label !== 'Remove from history') {
@@ -221,4 +222,42 @@ test('Back from an overview returns to the scrolled row and its card', async ({ 
   await expect.poll(async () => (await active(page))?.id).toBe(card.id);
   expect(await active(page)).toMatchObject({ row: 'cards', inRow: true, onScreen: true });
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});
+
+test('toggles a setting from the remote and keeps focus on the switch', async ({ page }) => {
+  await boot(page, { path: '/settings' });
+  const toggle = page.getByRole('switch', { name: 'Toggle Lite Background' });
+  await expect(toggle).toBeVisible();
+
+  await pressUntil(page, 'ArrowDown', (current) => current?.text?.startsWith('Crimson'), 16);
+  await page.keyboard.press('ArrowRight');
+  await pressUntil(page, 'ArrowDown', (current) => current?.label === 'Toggle Lite Background', 4);
+  const before = await toggle.getAttribute('aria-checked');
+  await page.keyboard.press('Enter');
+  await expect(toggle).not.toHaveAttribute('aria-checked', before);
+
+  const after = await active(page);
+  expect(after?.label).toBe('Toggle Lite Background');
+  expect(after?.tag).toBe('BUTTON');
+  expect(after?.onScreen).toBe(true);
+});
+
+test('creates a watchlist and cancels deleting it without losing focus', async ({ page }) => {
+  await boot(page, { path: '/watchlists' });
+  await expect.poll(async () => (await active(page))?.id).toBe('watchlist-search');
+
+  await page.keyboard.press('ArrowUp');
+  await pressUntil(page, 'ArrowRight', (current) => current?.id === 'watchlist-new', 12);
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.id).toBe('watchlist-new-name');
+  await page.keyboard.type('Anime Night');
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.id).toBe('watchlist-import');
+  await pressUntil(page, 'ArrowDown', (current) => current?.id === 'watchlist-delete', 6);
+
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.text).toBe('Cancel');
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await active(page))?.id).toBe('watchlist-delete');
+  expect(await page.getByRole('dialog').count()).toBe(0);
 });

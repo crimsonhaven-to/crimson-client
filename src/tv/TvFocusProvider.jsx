@@ -75,6 +75,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
   const pressedRef = useRef(new Set());
   const detachedRef = useRef(null);
   const activeRef = useRef(null);
+  const stopgapRef = useRef(null);
   const neighborsRef = useRef({ prev: null, next: null, parent: null, rect: null });
   const selfFocusRef = useRef(false);
   const locationRef = useRef(location);
@@ -96,6 +97,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
     selfFocusRef.current = false;
     if (ok) {
       activeRef.current = element;
+      if (stopgapRef.current !== element) stopgapRef.current = null;
       neighborsRef.current = rememberNeighbors(element);
       const row = closestRow(element);
       if (row) rowMemory.remember(row, element);
@@ -123,14 +125,21 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
       const active = document.activeElement;
       if (!active || active === document.body || !scope.contains(active)) {
         const stopgap = defaultInScope(scope);
-        if (stopgap) focusFromEngine(stopgap);
+        if (stopgap) {
+          focusFromEngine(stopgap);
+          if (!pending.element) stopgapRef.current = stopgap;
+        }
       }
     }
     if (Date.now() >= pending.deadline) {
       const scopes = pending.element ? [pending.element] : [pageScope(), document];
       for (const scope of scopes) {
         const fallback = defaultInScope(scope, { onScreenOnly: true });
-        if (fallback) { focusFromEngine(fallback); break; }
+        if (fallback) {
+          focusFromEngine(fallback);
+          if (!pending.element && scope !== pageScope()) stopgapRef.current = fallback;
+          break;
+        }
       }
       clearPending();
     }
@@ -156,7 +165,10 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
   }, [clearPending, focusTimeout, runPending]);
 
   const recoverFocus = useCallback(() => {
-    const scope = topLayer()?.element ?? document;
+    const layer = topLayer();
+    // A page change replaces the whole page scope at once, so its own default is a
+    // better landing spot than the first control in the document frame.
+    const scope = layer?.element ?? pageScope();
     const { prev, next, parent, rect } = neighborsRef.current;
     let target = null;
     for (const candidate of [next, prev]) {
@@ -164,9 +176,10 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
     }
     if (!target && parent?.isConnected && rect) target = nearestIn(parent, rect);
     if (!target) target = defaultInScope(scope);
-    if (!target) target = defaultInScope(pageScope(), { onScreenOnly: true });
-    activeRef.current = target;
-    if (target) focusFromEngine(target);
+    // The replacement content can still be loading. Keep the detached element as
+    // the marker so the next DOM change retries instead of settling on the navbar.
+    if (!target) return;
+    focusFromEngine(target);
   }, [focusFromEngine, topLayer]);
 
   const handleMutations = useCallback(() => {
@@ -175,6 +188,15 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
       return;
     }
     const active = activeRef.current;
+    // A page whose content arrived after the focus timeout still gets its own
+    // default once it exists, unless the user has already moved away.
+    if (stopgapRef.current && stopgapRef.current === active && active.isConnected) {
+      const pageDefault = defaultInScope(pageScope());
+      if (pageDefault && pageDefault !== active) {
+        focusFromEngine(pageDefault);
+        return;
+      }
+    }
     if (!active || active.isConnected) return;
     if (recoveryTimerRef.current) return;
     recoveryTimerRef.current = setTimeout(() => {
@@ -182,10 +204,11 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
       if (activeRef.current !== active || active.isConnected) return;
       recoverFocus();
     }, 0);
-  }, [recoverFocus, runPending]);
+  }, [focusFromEngine, recoverFocus, runPending]);
 
   const moveFocus = useCallback((direction) => {
     clearPending();
+    stopgapRef.current = null;
     const layer = topLayer();
     const scope = layer?.element ?? document;
     let current = document.activeElement;
@@ -311,6 +334,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
     const id = tvId(element);
     if (key && id) routeMemoryRef.current.set(key, id);
     if (selfFocusRef.current) return;
+    stopgapRef.current = null;
     detachedRef.current = null;
     clearPending();
   }, [clearPending, rowMemory]);
@@ -403,6 +427,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
       routeMemory.clear();
       rowMemory.clear();
       activeRef.current = null;
+      stopgapRef.current = null;
       detachedRef.current = null;
     };
   }, [enabled, clearPending, rowMemory]);

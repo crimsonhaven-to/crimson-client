@@ -79,11 +79,11 @@ function Detail() {
   );
 }
 
-function Delayed() {
+function Delayed({ delay = 60 }) {
   const [ready, setReady] = useState(false);
   useLayout();
   useEffect(() => {
-    const timer = setTimeout(() => setReady(true), 60);
+    const timer = setTimeout(() => setReady(true), delay);
     return () => clearTimeout(timer);
   }, []);
   return (
@@ -175,6 +175,12 @@ describe('TvFocusProvider', () => {
     await mount(app(<Route path="/" element={<Delayed />} />));
     await waitFor(() => activeId() === 'logo');
     await waitFor(() => activeId() === 'play');
+  });
+
+  it('lands on a page default that arrives after the focus timeout', async () => {
+    await mount(app(<Route path="/" element={<Delayed delay={300} />} />));
+    await waitFor(() => activeId() === 'logo');
+    await waitFor(() => activeId() === 'play', 1000);
   });
 
   it('does not steal focus when the user already moved while content loaded', async () => {

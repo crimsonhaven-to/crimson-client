@@ -8,7 +8,8 @@ export function useAccount() {
   const [profile, setProfile] = useState(null);
   const [continueWatching, setContinueWatching] = useState([]);
   const [recentlyWatched, setRecentlyWatched] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [pendingLoads, setPendingLoads] = useState(0);
+  const loading = pendingLoads > 0;
 
   const sessionToken = useSessionToken();
 
@@ -27,7 +28,7 @@ export function useAccount() {
 
   const fetchContinueWatching = useCallback(async () => {
     if (!sessionToken) return;
-    setLoading(true);
+    setPendingLoads((count) => count + 1);
     try {
       const res = await apiFetch(`/account/continue-watching`);
       if (res.ok) {
@@ -37,13 +38,13 @@ export function useAccount() {
     } catch (e) {
       console.error("Continue watching fetch error:", e);
     } finally {
-      setLoading(false);
+      setPendingLoads((count) => count - 1);
     }
   }, [sessionToken]);
 
   const fetchRecent = useCallback(async () => {
     if (!sessionToken) return;
-    setLoading(true);
+    setPendingLoads((count) => count + 1);
     try {
       // The server caps at 100; the History page filters over all of it.
       const res = await apiFetch(`/account/recent?limit=100`);
@@ -54,7 +55,7 @@ export function useAccount() {
     } catch (e) {
       console.error("Recent fetch error:", e);
     } finally {
-      setLoading(false);
+      setPendingLoads((count) => count - 1);
     }
   }, [sessionToken]);
 
