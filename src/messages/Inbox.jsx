@@ -5,17 +5,17 @@ import Avatar from '../Avatar';
 import { formatWhen, otherMembers, preview, roomTitle } from './format';
 import { PopupsHint } from './MessagePopupsCard';
 
-export default function Inbox({ rooms, me, activeId, onNewChat, onDirectory }) {
+export default function Inbox({ rooms, me, activeId, onNewChat, onDirectory, defaultFocus = false }) {
   return (
     <div className="h-full flex flex-col bg-crimson-950/30 border border-crimson-900/40 rounded-3xl overflow-hidden">
-      <div className="flex items-center justify-between px-5 py-4 border-b border-crimson-900/40 flex-shrink-0">
+      <div data-tv-row="inbox-header" className="flex items-center justify-between px-5 py-4 border-b border-crimson-900/40 flex-shrink-0">
         <h1 className="text-[11px] font-black uppercase tracking-widest text-crimson-400">Messages</h1>
         <div className="flex items-center gap-1">
-          <button onClick={onDirectory} title="Members" aria-label="Members"
+          <button onClick={onDirectory} title="Members" aria-label="Members" data-tv-id="inbox-members"
             className="p-2 rounded-xl text-crimson-400 hover:text-crimson-100 hover:bg-crimson-900/40 transition-colors">
             <Users className="w-5 h-5" />
           </button>
-          <button onClick={onNewChat} title="New chat" aria-label="New chat"
+          <button onClick={onNewChat} title="New chat" aria-label="New chat" data-tv-id="inbox-new-chat"
             className="p-2 rounded-xl text-crimson-400 hover:text-crimson-100 hover:bg-crimson-900/40 transition-colors">
             <MessageCirclePlus className="w-5 h-5" />
           </button>
@@ -26,19 +26,21 @@ export default function Inbox({ rooms, me, activeId, onNewChat, onDirectory }) {
         <div className="p-6 text-center text-sm text-crimson-400 space-y-3">
           <p>No chats yet.</p>
           <div className="flex justify-center gap-5">
-            <button onClick={onDirectory} className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
+            <button onClick={onDirectory} data-tv-id="inbox-empty-members" className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
               Browse members
             </button>
-            <button onClick={onNewChat} className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
+            <button onClick={onNewChat} data-tv-id="inbox-empty-new-chat" className="text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
               Start one
             </button>
           </div>
         </div>
       ) : (
         <ul className="flex-grow overflow-y-auto overscroll-contain p-2 space-y-1">
-          {rooms.map((room) => (
+          {rooms.map((room, i) => (
             <li key={room.id}>
               <Link to={`/messages/${room.id}`}
+                data-tv-id={`room-${room.id}`}
+                data-tv-default={defaultFocus && i === 0 ? '' : undefined}
                 className={`flex items-center gap-3 p-3 rounded-2xl transition-colors ${
                   String(room.id) === String(activeId) ? 'bg-crimson-500/15' : 'hover:bg-crimson-900/30'
                 }`}>

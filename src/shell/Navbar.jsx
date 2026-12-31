@@ -10,6 +10,7 @@ import { forgetListens } from '../music/listens';
 import { forgetVideoDownloads } from '../offline/queue';
 import { close as closeMusic } from '../music/player';
 import { backgroundChecks } from '../messages/systemNotifications';
+import { useLumiStatus } from '../lumi/hooks';
 import { useNavLinks } from './navLinks';
 import UnreadBadge from './UnreadBadge';
 import { useTvEnabled, useTvLayer } from '../tv';
@@ -19,11 +20,12 @@ export default function Navbar({ musicEnabled }) {
   const menu = useRef(null);
   const menuPanel = useRef(null);
   const tv = useTvEnabled();
+  const lumiStatus = useLumiStatus(tv);
   const { logout } = useAuth();
   const { health } = useHealthStatus();
   const profile = useProfile();
   const isAdmin = !!profile?.is_admin;
-  const { browseLinks, personalLinks, isCurrent } = useNavLinks(musicEnabled);
+  const { browseLinks, personalLinks, isCurrent } = useNavLinks(musicEnabled, { lumiEnabled: tv && !!lumiStatus?.available });
   const navigate = useNavigate();
   const { pathname } = useLocation();
 

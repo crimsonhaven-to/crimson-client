@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { delayStub, resetStub, setContinueWatching } from './support/stub';
+import { delayStub, resetStub, setChat, setContinueWatching, setE2ee } from './support/stub';
 import { active, boot, pressUntil, repeatKey } from './support/tv';
 
 const SEARCH = { label: 'Search all titles' };
@@ -520,4 +520,88 @@ test('runs the TV welcome tour with arrows, Enter on Next, CTA navigation and Es
   await expect(dialog).toHaveCount(0);
   await expect.poll(() => new URL(page.url()).pathname).toBe('/settings');
   await expect(page.getByRole('heading', { name: /Your Preferences/i })).toBeVisible();
+});
+
+test('reaches Lumi chat from TV home, sends a prompt and keeps composer focus', async ({ page }, testInfo) => {
+  const token = `lumi-${testInfo.project.name}-${Date.now()}`;
+  await setChat(token, { available: true, greetings: ['What shall we watch tonight?'] });
+  try {
+    await boot(page, { session: token });
+    await expect(page.locator('[data-tv-id="home-lumi"]')).toBeVisible();
+    await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+
+    await pressUntil(page, 'ArrowDown', (current) => current?.id === 'home-lumi', 6);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/chat');
+
+    await expect.poll(async () => (await active(page))?.id).toBe('lumi-input');
+    expect((await active(page))?.onScreen).toBe(true);
+
+    await page.keyboard.type('Recommend an anime');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Recommend an anime', { exact: true })).toBeVisible();
+    await expect(page.getByText('Lumi heard: Recommend an anime', { exact: true })).toBeVisible();
+    await expect(page.locator('[data-tv-id="lumi-input"]')).toHaveValue('');
+    await expect.poll(async () => (await active(page))?.id).toBe('lumi-input');
+    expect((await active(page))?.onScreen).toBe(true);
+  } finally {
+    await setChat(token, { available: false });
+  }
+});
+
+test('opens Messages on TV, sends an encrypted reply and restores room focus on Back', async ({ page }, testInfo) => {
+  const token = `messages-${testInfo.project.name}-${Date.now()}`;
+  await setE2ee(token, true);
+  try {
+    await boot(page, { path: '/messages', session: token });
+    await expect(page.getByText('Unlock your messages')).toBeVisible();
+
+    await page.evaluate(async () => {
+      const kp = await crypto.subtle.generateKey({ name: 'X25519' }, false, ['deriveBits']);
+      const db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open('crimson-e2ee', 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains('keys')) req.result.createObjectStore('keys');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      try {
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('keys', 'readwrite');
+          tx.objectStore('keys').put({ keyId: 'stub-key', privateKey: kp.privateKey }, 'device');
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } finally {
+        db.close();
+      }
+    });
+
+    await page.reload();
+    await expect.poll(async () => (await active(page))?.id).toBe('room-1');
+    expect((await active(page))?.onScreen).toBe(true);
+
+    await page.keyboard.press('Enter');
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/messages/1');
+    await expect.poll(async () => (await active(page))?.id).toBe('message-input');
+    expect((await active(page))?.onScreen).toBe(true);
+
+    await page.keyboard.type('Hello from TV');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Hello from TV')).toBeVisible();
+    await expect(page.locator('[data-tv-id="message-input"]')).toHaveValue('');
+    await expect.poll(async () => (await active(page))?.id).toBe('message-input');
+    expect((await active(page))?.onScreen).toBe(true);
+
+    await page.keyboard.press('Escape');
+    await expect.poll(() => active(page)).toBeNull();
+
+    await page.keyboard.press('Escape');
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/messages');
+    await expect.poll(async () => (await active(page))?.id).toBe('room-1');
+    expect((await active(page))?.onScreen).toBe(true);
+  } finally {
+    await setE2ee(token, false);
+  }
 });

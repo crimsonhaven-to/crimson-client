@@ -15,6 +15,7 @@ import { continueWatchingHref, toTvContinueCards } from './continueWatching';
 import { useProfile } from '../account/profile';
 import { useTitle } from '../useTitle';
 import { useTvEnabled } from '../tv';
+import { useLumiStatus } from '../lumi/hooks';
 import ContentRow from './ContentRow';
 import Notices from './Notices';
 import { useCompanionNudge } from '../sources/companion';
@@ -47,6 +48,7 @@ export default function LandingPage() {
   const [apiError, setApiError] = useState(null);
 
   const tv = useTvEnabled();
+  const lumiStatus = useLumiStatus(tv);
   const { items: rawContinueWatching } = useContinueWatching(tv);
   const continueItems = useMemo(() => toTvContinueCards(rawContinueWatching), [rawContinueWatching]);
   const { trendingAnimes, trendLoading } = useTrendingAnime();
@@ -100,6 +102,18 @@ export default function LandingPage() {
             crimson<span className="text-crimson-500 font-light">haven</span>
           </h1>
           <TitleSearch onSelect={openOverview} />
+          {tv && lumiStatus?.available && (
+            <div className="mt-4">
+              <Link
+                to="/chat"
+                data-tv-id="home-lumi"
+                className="inline-flex items-center gap-2 px-4 py-2.5 bg-crimson-950/70 border border-crimson-700/60 hover:bg-crimson-900/50 text-crimson-100 rounded-2xl text-xs font-black uppercase tracking-widest transition-colors"
+              >
+                <Sparkles className="w-4 h-4 text-crimson-500" />
+                Ask Lumi
+              </Link>
+            </div>
+          )}
         </div>
       </div>
       <div className="px-4 md:px-0 pt-4"><Notices /></div>

@@ -20,3 +20,19 @@ export async function setContinueWatching(items, token) {
   });
 }
 
+export async function setChat(token, { available = true, greetings = [] } = {}) {
+  await fetch(`${STUB}/__stub/chat`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ token, available, greetings }),
+  });
+}
+
+export async function setE2ee(token, enabled = true) {
+  await fetch(`${STUB}/__stub/e2ee`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ token, enabled }),
+  });
+}
+

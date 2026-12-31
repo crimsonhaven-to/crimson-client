@@ -35,6 +35,7 @@ const pages = [
   ['/calendar', 'Checking the airing calendar', 'Counting down to the next episode'],
   ['/wrapped', 'Revisiting Crimson Wrapped'],
   ['/messages/:roomId?', 'Checking messages'],
+  ['/chat', 'Chatting with Lumi'],
   ['/account', 'Managing account settings'],
   ['/pair', 'Pairing a TV'],
   ['/settings', 'Adjusting preferences'],

@@ -157,8 +157,7 @@ export default function Thread({ room, me, onRead, onSent, onOpenSettings }) {
     }
   };
 
-  const send = async (e) => {
-    e.preventDefault();
+  const send = async () => {
     const text = draft.trim();
     if (!text || sending) return;
     setSending(true);
@@ -176,12 +175,24 @@ export default function Thread({ room, me, onRead, onSent, onOpenSettings }) {
     }
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    send();
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent?.isComposing) {
+      e.preventDefault();
+      send();
+    }
+  };
+
   const [other] = room.kind === 'direct' ? otherMembers(room, me) : [];
 
   return (
     <div className="h-full flex flex-col bg-crimson-950/30 border border-crimson-900/40 rounded-3xl overflow-hidden">
-      <div className="flex items-center gap-3 px-3 sm:px-5 py-3 border-b border-crimson-900/40 flex-shrink-0">
-        <Link to="/messages" aria-label="All chats"
+      <div data-tv-row="thread-header" className="flex items-center gap-3 px-3 sm:px-5 py-3 border-b border-crimson-900/40 flex-shrink-0">
+        <Link to="/messages" aria-label="All chats" data-tv-id="thread-back"
           className="lg:hidden p-2 rounded-xl text-crimson-400 hover:text-crimson-100 hover:bg-crimson-900/40">
           <ArrowLeft className="w-5 h-5" />
         </Link>
@@ -193,7 +204,7 @@ export default function Thread({ room, me, onRead, onSent, onOpenSettings }) {
             {roomSubtitle(room, me)}
           </p>
         </div>
-        <button onClick={onOpenSettings} title="Chat settings" aria-label="Chat settings"
+        <button onClick={onOpenSettings} title="Chat settings" aria-label="Chat settings" data-tv-id="thread-settings"
           className="ml-auto p-2 rounded-xl text-crimson-400 hover:text-crimson-100 hover:bg-crimson-900/40 transition-colors">
           <Settings2 className="w-5 h-5" />
         </button>
@@ -246,17 +257,20 @@ export default function Thread({ room, me, onRead, onSent, onOpenSettings }) {
       </div>
 
       {error && <p className="px-5 pb-2 text-xs font-bold text-amber-400">{error}</p>}
-      <form onSubmit={send} className="flex items-center gap-2 px-3 sm:px-4 py-3 border-t border-crimson-900/40 flex-shrink-0">
+      <form onSubmit={handleSubmit} data-tv-row="composer" className="flex items-center gap-2 px-3 sm:px-4 py-3 border-t border-crimson-900/40 flex-shrink-0">
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
           placeholder="Encrypted message"
           maxLength={2000}
           aria-label="Message"
           enterKeyHint="send"
+          data-tv-id="message-input"
+          data-tv-default=""
           className="flex-grow min-w-0 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 rounded-2xl text-crimson-50 placeholder-crimson-400 text-base sm:text-sm font-medium focus:outline-none focus:border-crimson-500 transition-all"
         />
-        <button type="submit" disabled={sending || !draft.trim()} aria-label="Send"
+        <button type="submit" disabled={sending || !draft.trim()} aria-label="Send" data-tv-id="message-send"
           className="p-3 bg-crimson-600 hover:bg-crimson-500 text-white rounded-2xl transition-all disabled:opacity-40 disabled:hover:bg-crimson-600">
           {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
         </button>
