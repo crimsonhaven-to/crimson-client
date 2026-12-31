@@ -22,6 +22,7 @@ import MiniPlayer from './music/MiniPlayer';
 import MessageNotifier from './messages/MessageNotifier';
 import TabBar from './shell/TabBar';
 import { useTvEnabled } from './tv';
+import { TvUpdateProvider } from './tv/TvUpdateProvider';
 import { isWatchRoute } from './tv/routes';
 // Authenticated pages are lazy so the login wall doesn't ship them or hls.js.
 const AnimeHub = lazy(() => import('./anime/AnimeHub'));
@@ -108,6 +109,7 @@ function App() {
   }
 
   return (
+    <TvUpdateProvider>
     <div className={`${bleed ? 'tv-bleed' : tv ? 'tv-frame' : ''} min-h-screen pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-clip`}>
       {showTour && !tv && pathname !== '/pair' && (
         <Suspense fallback={null}>
@@ -190,6 +192,7 @@ function App() {
 
       {!tv && <TabBar musicEnabled={musicEnabled} />}
     </div>
+    </TvUpdateProvider>
   );
 }
 

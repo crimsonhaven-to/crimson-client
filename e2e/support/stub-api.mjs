@@ -128,7 +128,9 @@ async function route(req, res, url) {
 
   if (path === '/__stub/ping') return send(res, 200, { ok: true });
   if (path === '/__stub/reset') {
-    state = { favorites: initialFavorites(), recent: initialRecent(), delays: {}, hits: [], devices: new Map() };
+    // Both TV projects pair at once in parallel, so resetting one test must not drop the other's pending device.
+    const devices = state.devices;
+    state = { favorites: initialFavorites(), recent: initialRecent(), delays: {}, hits: [], devices };
     return send(res, 200, { ok: true });
   }
   if (path === '/__stub/delay') {
@@ -187,6 +189,7 @@ async function route(req, res, url) {
     state.recent = state.recent.filter((item) => item.item_key !== params.get('item_key'));
     return send(res, 200, { success: true });
   }
+  if (path === '/app/release') return send(res, 404, { success: false, error: 'No release configured' });
   if (path === '/changelog') return send(res, 200, { entries: [] });
   if (path === '/auth/email/login' && req.method === 'POST') {
     await readBody(req);
