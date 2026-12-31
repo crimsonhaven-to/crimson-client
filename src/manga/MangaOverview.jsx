@@ -32,6 +32,7 @@ function ChapterRow({ anilistId, chapter, active }) {
   return (
     <Link
       to={`/read/${anilistId}/${encodeURIComponent(chapter.id)}`}
+      data-tv-id={`chapter-${chapter.id}`}
       className={`flex items-center justify-between gap-3 px-4 py-3 rounded-xl border transition-all group ${
         active
           ? 'bg-crimson-600/20 border-crimson-500/50'
@@ -171,6 +172,7 @@ const MangaOverview = () => {
               {resumeChapter ? (
                 <Link
                   to={`/read/${anilistId}/${encodeURIComponent(resumeChapter.id)}`}
+                  data-tv-default=""
                   className="inline-flex items-center gap-3 font-black uppercase tracking-[0.2em] text-xs px-7 py-4 rounded-2xl bg-crimson-600 border border-crimson-400 text-white shadow-[0_15px_30px_rgba(255,0,60,0.3)] hover:bg-crimson-500 transition-all active:scale-95"
                 >
                   <PlayCircle className="w-4 h-4" />
@@ -179,6 +181,7 @@ const MangaOverview = () => {
               ) : firstChapter ? (
                 <Link
                   to={`/read/${anilistId}/${encodeURIComponent(firstChapter.id)}`}
+                  data-tv-default=""
                   className="inline-flex items-center gap-3 font-black uppercase tracking-[0.2em] text-xs px-7 py-4 rounded-2xl bg-crimson-600 border border-crimson-400 text-white shadow-[0_15px_30px_rgba(255,0,60,0.3)] hover:bg-crimson-500 transition-all active:scale-95"
                 >
                   <BookOpen className="w-4 h-4" /> Start Reading
@@ -208,7 +211,7 @@ const MangaOverview = () => {
           </div>
 
           {sources && sources.length > 1 && (
-            <div className="flex flex-wrap gap-2 mb-5">
+            <div data-tv-row="sources" className="flex flex-wrap gap-2 mb-5">
               {sources.map((s) => {
                 const on = s.sourceId === (activeSource?.sourceId);
                 return (
@@ -238,7 +241,7 @@ const MangaOverview = () => {
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div data-tv-row="cards" className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {chapters.map((ch, i) => (
                 <ChapterRow
                   key={ch.id}

@@ -14,6 +14,7 @@ import {
   backgroundChecks, onNotificationOpen, setAppBadge, showSystemNotification,
 } from './systemNotifications';
 import { refreshUnread, useUnreadCount } from './unread';
+import { useTvMode } from '../tv/mode';
 
 // Background tabs throttle timers to about once a minute anyway.
 const CHECK_MS = 30000;
@@ -24,6 +25,7 @@ const inFront = () => document.visibilityState === 'visible' && document.hasFocu
 
 export default function MessageNotifier() {
   const handle = useProfile()?.handle;
+  const tv = useTvMode();
   const prefs = useNotifyPrefs();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -34,11 +36,11 @@ export default function MessageNotifier() {
   const latest = useRef({ prefs, pathname });
   useEffect(() => { latest.current = { prefs, pathname }; });
 
-  useEffect(() => { setAppBadge(unread); }, [unread]);
-  useEffect(() => onNotificationOpen((route) => navigate(route)), [navigate]);
+  useEffect(() => { if (!tv) setAppBadge(unread); }, [tv, unread]);
+  useEffect(() => (tv ? undefined : onNotificationOpen((route) => navigate(route))), [tv, navigate]);
 
   useEffect(() => {
-    if (!handle) return undefined;
+    if (!handle || tv) return undefined;
     let after = null;
     let live = true;
 
@@ -81,12 +83,12 @@ export default function MessageNotifier() {
       live = false;
       clearInterval(timer);
     };
-  }, [handle]);
+  }, [handle, tv]);
 
   // Android keeps checking every 15 minutes while the app is closed. Minting a
   // token replaces the last one, so doing it on every start is safe.
   useEffect(() => {
-    if (!handle || !backgroundChecks.supported()) return undefined;
+    if (!handle || tv || !backgroundChecks.supported()) return undefined;
     if (!prefs.enabled) {
       backgroundChecks.stop().catch(() => {});
       return undefined;
@@ -98,7 +100,7 @@ export default function MessageNotifier() {
       if (live) await backgroundChecks.start(token, await backgroundChecks.sync(newest), prefs.previews);
     })().catch(() => {});
     return () => { live = false; };
-  }, [handle, prefs.enabled, prefs.previews]);
+  }, [handle, tv, prefs.enabled, prefs.previews]);
 
   useEffect(() => {
     if (!toasts.length) return undefined;
@@ -109,7 +111,7 @@ export default function MessageNotifier() {
 
   const dismiss = (tag) => setToasts((prev) => prev.filter((t) => t.tag !== tag));
 
-  if (!toasts.length) return null;
+  if (tv || !toasts.length) return null;
   return (
     <div className="fixed top-[calc(5rem+env(safe-area-inset-top))] right-4 z-[70] w-[min(22rem,calc(100%-2rem))] space-y-2" aria-live="polite">
       {toasts.map((t) => (

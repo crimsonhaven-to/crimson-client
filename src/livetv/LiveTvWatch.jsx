@@ -16,6 +16,7 @@ import { API_BASE_URL } from '../api/config';
 import { useLiveTvChannel } from './hooks';
 import PlayerFrame from '../watch/PlayerFrame';
 import { useTitle } from '../useTitle';
+import { usePlayerHistory } from '../tv/playerHistory';
 import {
   hasExtension, extensionEnabled, installLiveRules, clearLiveRules,
   makeExtensionLoader, resolveProxyUrl,
@@ -72,6 +73,7 @@ function toSource(stream, channelName) {
 
 export default function LiveTvWatch() {
   const { channelId } = useParams();
+  usePlayerHistory('/live');
   const { channel, loading, error } = useLiveTvChannel(channelId);
   const [activeIdx, setActiveIdx] = useState(0);
   const [attemptIdx, setAttemptIdx] = useState(0);

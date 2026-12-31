@@ -138,13 +138,15 @@ function AnimeArchive({ toggle, notice }) {
         <ArchiveError error={error} />
       ) : (
         <div className="space-y-20 pb-24 pt-2">
-          {grouped.length > 0 ? grouped.map(group => (
+          {grouped.length > 0 ? grouped.map((group, gi) => (
             <div key={group.name} className="space-y-8">
               <SectionHeader title={group.name} count={`${group.animes.length} Entries`} />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-3">
-                {group.animes.map(anime => (
+              <div data-tv-row="cards" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-3">
+                {group.animes.map((anime, i) => (
                   <button
                     key={anime.anilist_id}
+                    data-tv-id={`anime-${anime.anilist_id}`}
+                    data-tv-default={gi === 0 && i === 0 ? '' : undefined}
                     onClick={() => navigate(archiveRouteFor(anime))}
                     className="flex items-center justify-between group p-3.5 hover:bg-crimson-900/10 rounded-2xl transition-all border border-transparent hover:border-crimson-900/30 text-left"
                   >

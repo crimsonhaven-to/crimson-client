@@ -27,14 +27,19 @@ import SubtitleMenu from './player/SubtitleMenu';
 import DownloadButton from './player/DownloadButton';
 import PlayerEpisodeList from './player/PlayerEpisodeList';
 import { preferNativeHls } from './player/playbackMode';
+import { focusElement, useTvEnabled, useTvKeyHandler, useTvLayer } from '../tv';
 
 // `mediaKey` identifies the episode `src` belongs to. Capture endpoints can serve
 // every episode from the SAME url, so reloading on `src` alone would keep the old
 // episode's position.
 export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitles = [], poster = '', title = '', presenceState, downloadName = '', autoPlay = true, startAt = 0, onProgress, onNext, hasNext = false, nextLabel = '', skipTimes = null, sources = [], activeSourceIdx = -1, onSelectSource, onReportBroken, episodePicker = null, live = false, onFatalError = null, hlsLoader = null, canDownload = true, fullscreenTarget = null }) {
   const wrapRef = useRef(null);
+  const settingsRef = useRef(null);
   const videoRef = useRef(null);
   const hlsRef = useRef(null);
+  const readoutTimerRef = useRef(null);
+  const seekHoldRef = useRef({ dir: 0, count: 0, at: 0 });
+  const wasPlayingRef = useRef(false);
   // Refs so the []-dep event listeners see the latest values without re-subscribing.
   // seekedRef limits the resume seek to once per source, so it never fights a scrubbing user.
   const startAtRef = useRef(startAt);
@@ -68,8 +73,12 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   // Sources, Quality and Subtitles live inside the player so none of them need leaving fullscreen.
   const [showSettings, setShowSettings] = useState(false);
   const [showEpisodes, setShowEpisodes] = useState(false);
+  const [controlsFocused, setControlsFocused] = useState(false);
+  const [tvReadout, setTvReadout] = useState(false);
   // -1 = off. Indexes both `tracks` and the <track> elements in DOM order.
   const [subtitleIdx, setSubtitleIdx] = useState(-1);
+
+  const tv = useTvEnabled();
 
   useMediaActivity('watch', playing && !error && presenceState ? title : null, presenceState);
 
@@ -287,7 +296,11 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   // that render the player standalone keep fullscreening their own wrapper. The
   // video ref still rides along for the iPhone-only <video> fullscreen path.
   const { fullscreen, toggleFullscreen } = useFullscreen(fullscreenTarget ?? wrapRef, videoRef);
-  const { controlsVisible, setControlsVisible, revealControls } = useAutoHideControls(videoRef);
+  const { controlsVisible, setControlsVisible, revealControls } = useAutoHideControls(videoRef, tv && controlsFocused);
+
+  // An open menu keeps the controls up, or a touch viewer's menu fades away under their thumb.
+  const chromeVisible = controlsVisible || showSettings || (!tv && !playing);
+  const hasSettings = sources.length > 1 || levels.length > 1 || tracks.length > 0;
 
   // Capture phase so Esc closes the overlay before the browser exits fullscreen.
   // Only bound while open so it never shadows Esc otherwise.
@@ -328,15 +341,19 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     revealControls();
   }, [skipTimes, duration, cancelAutoNext, revealControls]);
 
-  const togglePlay = useCallback(() => {
+  const togglePlayCore = useCallback(() => {
     const v = videoRef.current;
     if (!v) return;
     cancelAutoNext(); // the viewer took over, so don't yank them to the next episode
     if (v.paused) v.play().catch(() => {}); else v.pause();
-    revealControls();
-  }, [revealControls, cancelAutoNext]);
+  }, [cancelAutoNext]);
 
-  const skip = useCallback((delta) => {
+  const togglePlay = useCallback(() => {
+    togglePlayCore();
+    revealControls();
+  }, [togglePlayCore, revealControls]);
+
+  const skip = useCallback((delta, { reveal = true } = {}) => {
     const v = videoRef.current;
     if (!v || live) return;
     cancelAutoNext();
@@ -344,7 +361,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     const target = v.currentTime + delta;
     v.currentTime = dur ? Math.min(dur, Math.max(0, target)) : Math.max(0, target);
     setCurrent(v.currentTime);
-    revealControls();
+    if (reveal) revealControls();
   }, [duration, revealControls, cancelAutoNext, live]);
 
   // On touch a tap toggles the controls instead of pausing, which is jarring on a
@@ -414,17 +431,127 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     src, mediaKey, type, downloadName, title, onError: setError,
   });
 
-  usePlayerShortcuts(videoRef, { togglePlay, skip, changeVolume, toggleFullscreen, toggleMute, togglePip, revealControls });
+  usePlayerShortcuts(videoRef, { togglePlay, skip, changeVolume, toggleFullscreen, toggleMute, togglePip, revealControls }, { enabled: !tv });
 
-  // An open menu keeps the controls up, or a touch viewer's menu fades away under their thumb.
-  const chromeVisible = controlsVisible || !playing || showSettings;
-  const hasSettings = sources.length > 1 || levels.length > 1 || tracks.length > 0;
+  useEffect(() => {
+    if (!tv) return;
+    if (playing && !wasPlayingRef.current && controlsVisible) revealControls();
+    wasPlayingRef.current = playing;
+  }, [playing, tv, controlsVisible, revealControls]);
+
+  useEffect(() => () => clearTimeout(readoutTimerRef.current), []);
+
+  const showTvReadout = useCallback(() => {
+    setTvReadout(true);
+    if (readoutTimerRef.current) clearTimeout(readoutTimerRef.current);
+    readoutTimerRef.current = setTimeout(() => setTvReadout(false), 1500);
+  }, []);
+
+  const hideTvControls = useCallback(() => {
+    setControlsVisible(false);
+    setTvReadout(false);
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && wrapRef.current?.contains(active)) active.blur();
+  }, [setControlsVisible]);
+
+  const focusPlay = useCallback(() => {
+    requestAnimationFrame(() => {
+      const scope = wrapRef.current;
+      if (!scope) return;
+      const target = [...scope.querySelectorAll('[data-tv-id="player-play"]')]
+        .find((el) => el.getBoundingClientRect().width > 0 && !el.disabled);
+      if (target) focusElement(target);
+    });
+  }, []);
+
+  useTvLayer(settingsRef, {
+    active: hasSettings && showSettings && !error,
+    onClose: () => setShowSettings(false),
+  });
+
+  // Media keys work even while a player menu has the layer.
+  useTvKeyHandler((event) => {
+    const key = event.key;
+    if (key !== 'MediaPlayPause' && key !== 'MediaRewind' && key !== 'MediaFastForward') return false;
+    if (event.repeat) return true;
+    if (key === 'MediaPlayPause') {
+      if (chromeVisible) togglePlay();
+      else {
+        togglePlayCore();
+        setControlsVisible(false);
+        setTvReadout(false);
+      }
+      return true;
+    }
+    if (live) return true;
+    const delta = (key === 'MediaRewind' ? -1 : 1) * SKIP_SECONDS;
+    if (chromeVisible) skip(delta);
+    else {
+      skip(delta, { reveal: false });
+      showTvReadout();
+    }
+    return true;
+  }, { enabled: tv, layers: true });
+
+  useTvKeyHandler((event) => {
+    const key = event.key;
+    if (!chromeVisible) {
+      if (key === 'ArrowLeft' || key === 'ArrowRight') {
+        const dir = key === 'ArrowLeft' ? -1 : 1;
+        if (event.repeat) {
+          const hold = seekHoldRef.current;
+          if (hold.dir !== dir) {
+            hold.dir = dir;
+            hold.count = 1;
+            hold.at = performance.now();
+          }
+          hold.count += 1;
+          const fast = hold.count >= 3 || performance.now() - hold.at >= 700;
+          skip(dir * (fast ? SKIP_SECONDS * 3 : SKIP_SECONDS), { reveal: false });
+        } else {
+          seekHoldRef.current = { dir, count: 1, at: performance.now() };
+          skip(dir * SKIP_SECONDS, { reveal: false });
+        }
+        showTvReadout();
+        return true;
+      }
+      if (key === 'ArrowUp') {
+        if (event.repeat) return true;
+        revealControls();
+        setTvReadout(false);
+        focusPlay();
+        return true;
+      }
+      if (key === 'Enter') {
+        if (event.repeat) return true;
+        togglePlayCore();
+        setControlsVisible(false);
+        setTvReadout(false);
+        return true;
+      }
+      return false;
+    }
+
+    if (!wrapRef.current?.contains(document.activeElement)) return false;
+    if (key === 'Escape') {
+      hideTvControls();
+      return true;
+    }
+    if (document.activeElement?.dataset?.tvId === 'player-seek') {
+      if (key === 'ArrowLeft') { skip(-SKIP_SECONDS); return true; }
+      if (key === 'ArrowRight') { skip(SKIP_SECONDS); return true; }
+      if (key === 'ArrowUp' || key === 'ArrowDown') { focusPlay(); return true; }
+    }
+    return false;
+  }, { enabled: tv });
 
   return (
     <div
       ref={wrapRef}
       onMouseMove={revealControls}
       onMouseLeave={() => playing && setControlsVisible(false)}
+      onFocusCapture={() => { if (tv) setControlsFocused(true); }}
+      onBlurCapture={(e) => { if (tv && !e.currentTarget.contains(e.relatedTarget)) setControlsFocused(false); }}
       // A size container, so the controls fit the player's own width (a phone's
       // upright player is far narrower than its screen).
       className="absolute inset-0 [container-type:size] bg-black overflow-hidden select-none"
@@ -455,19 +582,27 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
 
       {loading && !error && <BufferingSpinner />}
 
-      {!playing && !loading && !error && countdown === null && (
+      {!playing && !loading && !error && countdown === null && (!tv || controlsVisible) && (
         <div className="@max-lg:hidden pointer-coarse:hidden">
           <BigPlayButton onPlay={togglePlay} />
         </div>
       )}
 
-      {!loading && !error && countdown === null && (
+      {!tv && !loading && !error && countdown === null && (
         <CenterControls playing={playing} live={live} visible={chromeVisible} onTogglePlay={togglePlay} onSkip={skip} />
       )}
 
       <PlayerTitle title={title} visible={chromeVisible} />
 
       {error && <PlaybackError message={error} onRetry={retry} />}
+
+      {tv && !chromeVisible && tvReadout && !live && !error && (
+        <div data-tv-readout className="absolute inset-x-0 bottom-[7%] z-30 flex justify-center pointer-events-none">
+          <div className="px-4 py-1.5 rounded-xl bg-crimson-950/85 border border-crimson-500/30 backdrop-blur-md">
+            <TimeReadout live={live} current={current} duration={duration} />
+          </div>
+        </div>
+      )}
 
       {!error && countdown === null && (inOpRange || inEdRange) && (
         <SkipSegmentButton
@@ -482,26 +617,28 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
 
       {!error && (
         <div
+          data-player-controls
           onClick={(e) => e.stopPropagation()}
+          inert={!chromeVisible}
           // Only the controls take taps; the gradient above them leaves the picture
           // tappable. The safe-area paddings matter once the player fills a phone.
           className={`absolute bottom-0 inset-x-0 px-3 @lg:px-6 pb-1 @lg:pb-4 pt-12 @lg:pt-20 phone-landscape:pl-[max(1.5rem,env(safe-area-inset-left))] phone-landscape:pr-[max(1.5rem,env(safe-area-inset-right))] phone-landscape:pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-crimson-950 via-crimson-950/70 to-transparent pointer-events-none transition-opacity duration-500 ${chromeVisible ? 'opacity-100 [&>*]:pointer-events-auto' : 'opacity-0'}`}
         >
-          {!live && <SeekBar current={current} duration={duration} buffered={buffered} seekTo={seekTo} />}
+          {!live && <div data-tv-row={tv ? 'player-seek' : undefined}><SeekBar current={current} duration={duration} buffered={buffered} seekTo={seekTo} focusable={tv} /></div>}
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 text-crimson-100">
-            <div className="@max-lg:hidden pointer-coarse:hidden flex items-center gap-0.5 sm:gap-1 rounded-2xl bg-crimson-950/40 border border-white/5 p-1 backdrop-blur-sm">
-              <button onClick={togglePlay} className="grid place-items-center w-10 h-10 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white shadow-[0_0_18px_rgba(255,0,60,0.45)] transition-all active:scale-90" aria-label={playing ? 'Pause' : 'Play'}>
+          <div data-tv-row="player-controls" className="flex items-center gap-1.5 sm:gap-2.5 text-crimson-100">
+            <div className={`${tv ? 'flex' : '@max-lg:hidden pointer-coarse:hidden flex'} items-center gap-0.5 sm:gap-1 rounded-2xl bg-crimson-950/40 border border-white/5 p-1 backdrop-blur-sm`}>
+              <button data-tv-id="player-play" onClick={togglePlay} className="grid place-items-center w-10 h-10 rounded-xl bg-crimson-600 hover:bg-crimson-500 text-white shadow-[0_0_18px_rgba(255,0,60,0.45)] transition-all active:scale-90" aria-label={playing ? 'Pause' : 'Play'}>
                 {playing ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current translate-x-px" />}
               </button>
 
               {!live && (
                 <>
-                  <button onClick={() => skip(-SKIP_SECONDS)} className="relative p-2 rounded-xl hover:bg-crimson-500/20 hover:text-white transition-all active:scale-90" aria-label={`Back ${SKIP_SECONDS} seconds`}>
+                  <button data-tv-id="player-back-10" onClick={() => skip(-SKIP_SECONDS)} className="relative p-2 rounded-xl hover:bg-crimson-500/20 hover:text-white transition-all active:scale-90" aria-label={`Back ${SKIP_SECONDS} seconds`}>
                     <RotateCcw className="w-5 h-5" />
                     <span className="absolute inset-0 grid place-items-center text-[11px] font-black tabular-nums pointer-events-none">{SKIP_SECONDS}</span>
                   </button>
-                  <button onClick={() => skip(SKIP_SECONDS)} className="relative p-2 rounded-xl hover:bg-crimson-500/20 hover:text-white transition-all active:scale-90" aria-label={`Forward ${SKIP_SECONDS} seconds`}>
+                  <button data-tv-id="player-forward-10" onClick={() => skip(SKIP_SECONDS)} className="relative p-2 rounded-xl hover:bg-crimson-500/20 hover:text-white transition-all active:scale-90" aria-label={`Forward ${SKIP_SECONDS} seconds`}>
                     <RotateCw className="w-5 h-5" />
                     <span className="absolute inset-0 grid place-items-center text-[11px] font-black tabular-nums pointer-events-none">{SKIP_SECONDS}</span>
                   </button>
@@ -509,7 +646,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
               )}
             </div>
 
-            <VolumeControl muted={muted} volume={volume} onToggleMute={toggleMute} onChangeVolume={changeVolume} />
+            {!tv && <VolumeControl muted={muted} volume={volume} onToggleMute={toggleMute} onChangeVolume={changeVolume} />}
 
             <TimeReadout live={live} current={current} duration={duration} />
 
@@ -517,6 +654,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
 
             {onNext && (
               <button
+                data-tv-id="player-auto-next"
                 onClick={toggleAutoNext}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl bg-crimson-950/40 border transition-all active:scale-95 hover:text-white ${
                   autoNext ? 'border-crimson-500/60 text-crimson-50' : 'border-white/5 hover:border-crimson-500/50'
@@ -534,9 +672,10 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
 
             {episodePicker && (
               <button
+                data-tv-id="player-episodes"
                 onClick={() => { setShowSettings(false); revealControls(); setShowEpisodes((s) => !s); }}
                 // An upright phone lists the episodes on the page right below the player.
-                className={`@max-lg:hidden flex items-center gap-2 px-3 py-2 rounded-xl bg-crimson-950/40 border transition-all active:scale-95 hover:text-white ${
+                className={`${tv ? 'flex' : '@max-lg:hidden flex'} items-center gap-2 px-3 py-2 rounded-xl bg-crimson-950/40 border transition-all active:scale-95 hover:text-white ${
                   showEpisodes ? 'border-crimson-500/60 text-crimson-50' : 'border-white/5 hover:border-crimson-500/50'
                 }`}
                 aria-label="Episodes"
@@ -550,6 +689,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
 
             {hasSettings && (
               <button
+                data-tv-id="player-settings"
                 onClick={() => { setShowEpisodes(false); setShowSettings((s) => !s); revealControls(); }}
                 className={`flex items-center gap-2 px-3 py-2 rounded-xl bg-crimson-950/40 border transition-all active:scale-95 hover:text-white ${
                   showSettings ? 'border-crimson-500/60 text-crimson-50' : 'border-white/5 hover:border-crimson-500/50'
@@ -562,6 +702,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
               </button>
             )}
 
+            {!tv && (
             <div className="flex items-center gap-0.5 rounded-2xl bg-crimson-950/40 border border-white/5 p-1 backdrop-blur-sm">
               {/* An endless live stream never finishes saving. */}
               {/* A small player leaves saving to the page's own button, unless a save is under way. */}
@@ -587,6 +728,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
                 {fullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
               </button>
             </div>
+            )}
           </div>
         </div>
       )}
@@ -594,7 +736,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
       {hasSettings && showSettings && !error && (
         // Above the control bar; a small player has no room for a popup, so there
         // the menu covers the player, as the episode list does.
-        <div className="cp-rise absolute bottom-24 right-4 sm:right-6 phone-landscape:right-[max(1.5rem,env(safe-area-inset-right))] w-72 max-h-[calc(100%-7.5rem)] @max-lg:inset-0 @max-lg:w-auto @max-lg:max-h-none @max-lg:rounded-none @max-lg:border-0 overflow-y-auto no-scrollbar rounded-2xl bg-crimson-950/95 border border-crimson-500/20 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.7)] z-50 divide-y divide-white/5">
+        <div ref={settingsRef} className="cp-rise absolute bottom-24 right-4 sm:right-6 phone-landscape:right-[max(1.5rem,env(safe-area-inset-right))] w-72 max-h-[calc(100%-7.5rem)] @max-lg:inset-0 @max-lg:w-auto @max-lg:max-h-none @max-lg:rounded-none @max-lg:border-0 overflow-y-auto no-scrollbar rounded-2xl bg-crimson-950/95 border border-crimson-500/20 backdrop-blur-2xl shadow-[0_20px_60px_rgba(0,0,0,0.7)] z-50 divide-y divide-white/5">
           <div className="hidden @max-lg:flex sticky top-0 z-10 items-center justify-between px-4 py-3 bg-crimson-950">
             <span className="text-[11px] font-black uppercase tracking-[0.2em] text-crimson-400">Settings</span>
             <button onClick={() => setShowSettings(false)} className="p-1.5 rounded-lg text-crimson-300 hover:text-white" aria-label="Close settings">

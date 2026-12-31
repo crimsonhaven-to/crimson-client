@@ -77,11 +77,16 @@ export const EmptyState = ({
 );
 
 // `poster` is used as-is (absolute URLs); pass a posterSrc()-resolved value for relative local art.
-export function PosterCard({ item, onSelect, showKind = true }) {
+export function PosterCard({ item, onSelect, showKind = true, defaultFocus = false }) {
   const rating = typeof item.vote_average === 'number' && item.vote_average > 0
     ? item.vote_average.toFixed(1) : null;
   return (
-    <button onClick={() => onSelect(item)} data-tv-id={tvItemId(item) ?? undefined} className="poster group text-left flex flex-col gap-2.5 w-full min-w-0">
+    <button
+      onClick={() => onSelect(item)}
+      data-tv-id={tvItemId(item) ?? undefined}
+      data-tv-default={defaultFocus ? '' : undefined}
+      className="poster group text-left flex flex-col gap-2.5 w-full min-w-0"
+    >
       <div className="poster-art relative w-full aspect-[2/3] overflow-hidden bg-crimson-900/20 border border-[var(--edge)] transition-colors group-hover:border-crimson-500">
         {item.poster ? (
           <img
@@ -132,13 +137,14 @@ export function PosterCard({ item, onSelect, showKind = true }) {
 // Inside a single-kind hub the per-tile kind badge is redundant noise, so it's off by default.
 export function PosterGrid({ items, onSelect, showKind = false }) {
   return (
-    <div className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-5">
+    <div data-tv-row="cards" className="grid grid-cols-2 min-[380px]:grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-5">
       {items.map((item, i) => (
         <PosterCard
           key={`${item.kind}-${item.tmdb_id ?? item.anilist_id ?? item.id}-${i}`}
           item={item}
           onSelect={onSelect}
           showKind={showKind}
+          defaultFocus={i === 0}
         />
       ))}
     </div>
@@ -149,7 +155,7 @@ export function PosterGrid({ items, onSelect, showKind = false }) {
 export function ChipRow({ icon, label, options, value, onChange, all = true, allLabel = 'All' }) {
   if (!options || options.length === 0) return null;
   return (
-    <div className="flex sm:flex-wrap items-center gap-2 overflow-x-auto py-1 px-1 [scrollbar-width:thin]">
+    <div data-tv-row="chips" className="flex sm:flex-wrap items-center gap-2 overflow-x-auto py-1 px-1 [scrollbar-width:thin]">
       {label && (
         <span className="text-[11px] font-black uppercase tracking-[0.2em] text-crimson-400 mr-2 flex items-center gap-1.5">
           {icon || <Filter className="w-3.5 h-3.5" />} {label}
@@ -207,6 +213,7 @@ export function HubShell({
               <input
                 type="text"
                 placeholder={searchPlaceholder}
+                aria-label="Search this hub"
                 value={search}
                 onChange={(e) => onSearch(e.target.value)}
                 className="w-full bg-[var(--canvas)] border border-[var(--edge)] py-4 pl-14 pr-6 text-crimson-50 placeholder:text-[var(--muted)] focus:outline-none focus:border-crimson-500 focus:shadow-[0_0_30px_rgba(255,0,60,0.1)] transition-all font-bold tracking-wide backdrop-blur-md text-base"
@@ -306,7 +313,7 @@ export function PaginatedBrowseHub({
 // `options`: [{ value, label, icon }].
 export function ViewToggle({ options, value, onChange }) {
   return (
-    <div className="inline-flex items-center gap-1.5 p-1 border border-[var(--edge)]">
+    <div data-tv-row="view-toggle" className="inline-flex items-center gap-1.5 p-1 border border-[var(--edge)]">
       {options.map((o) => (
         <button
           key={o.value}

@@ -6,6 +6,7 @@ const EpisodeCard = ({ ep, active = false, onSelect }) => {
   return (
     <button
       onClick={onSelect}
+      data-tv-id={`episode-${ep.episode_number}`}
       className={`group flex gap-3 sm:gap-4 text-left p-2.5 sm:p-3 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
         active
           ? 'bg-crimson-600/15 border-crimson-500/60 shadow-[0_0_25px_rgba(255,0,60,0.15)]'

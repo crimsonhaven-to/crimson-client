@@ -1,8 +1,12 @@
+import { useRef } from 'react';
 import { Calendar, Film, ListVideo, Play, X } from 'lucide-react';
+import { useTvLayer } from '../../tv';
 
 export default function PlayerEpisodeList({ picker, title, onClose }) {
+  const rootRef = useRef(null);
+  useTvLayer(rootRef, { onClose });
   return (
-    <div className="cp-rise absolute inset-0 z-[60] flex flex-col bg-gradient-to-b from-crimson-950/95 via-crimson-950/90 to-black/95 backdrop-blur-2xl">
+    <div ref={rootRef} className="cp-rise absolute inset-0 z-[60] flex flex-col bg-gradient-to-b from-crimson-950/95 via-crimson-950/90 to-black/95 backdrop-blur-2xl">
       <div className="flex items-center gap-3 px-4 sm:px-8 pt-5 pb-4 shrink-0 border-b border-crimson-500/15 bg-crimson-950/40">
         <div className="grid place-items-center w-9 h-9 rounded-xl bg-crimson-500/10 border border-crimson-500/25 text-crimson-400 shrink-0">
           <ListVideo className="w-5 h-5" />
@@ -21,7 +25,7 @@ export default function PlayerEpisodeList({ picker, title, onClose }) {
       </div>
 
       {picker.seasons.length > 1 && (
-        <div className="flex items-center gap-2 px-4 sm:px-8 py-3 shrink-0 overflow-x-auto no-scrollbar border-b border-white/5">
+        <div data-tv-row="player-seasons" className="flex items-center gap-2 px-4 sm:px-8 py-3 shrink-0 overflow-x-auto no-scrollbar border-b border-white/5">
           <span className="text-[11px] font-black uppercase tracking-[0.2em] text-crimson-400 whitespace-nowrap pr-1">Archives</span>
           {picker.seasons.map((s) => {
             const active = picker.expandedSeason === s.season_number;
@@ -44,19 +48,21 @@ export default function PlayerEpisodeList({ picker, title, onClose }) {
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 sm:px-8 py-5 space-y-2.5">
+      <div data-tv-row="player-episodes" className="flex-1 overflow-y-auto no-scrollbar px-4 sm:px-8 py-5 space-y-2.5">
         {picker.episodesLoading ? (
           [1, 2, 3, 4].map((n) => (
             <div key={n} className="h-24 rounded-2xl bg-crimson-950/40 border border-crimson-900/30 animate-pulse" />
           ))
         ) : picker.episodes.length > 0 ? (
-          picker.episodes.map((ep) => {
+          picker.episodes.map((ep, index) => {
             const isNow = picker.expandedSeason === picker.currentSeason
               && ep.episode_number === picker.currentEpisode;
             const hasTitle = ep.title && ep.title !== `Episode ${ep.episode_number}`;
             return (
               <button
                 key={ep.episode_number}
+                data-tv-id={`player-episode-${ep.episode_number}`}
+                data-tv-default={index === 0 ? '' : undefined}
                 onClick={() => { picker.onSelectEpisode(picker.expandedSeason, ep.episode_number); onClose(); }}
                 className={`group w-full flex gap-3 sm:gap-4 text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-300 ${
                   isNow

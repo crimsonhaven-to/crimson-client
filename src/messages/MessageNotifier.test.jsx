@@ -89,6 +89,17 @@ describe('MessageNotifier', () => {
     expect(host.textContent).toBe('');
   });
 
+  it('does not poll or notify on a TV', async () => {
+    localStorage.setItem('crimson:tv', '1');
+    setNotifyPrefs({ enabled: true });
+    await render();
+    await nextCheck();
+    expect(api.newMessages).not.toHaveBeenCalled();
+    expect(system.showSystemNotification).not.toHaveBeenCalled();
+    expect(system.backgroundChecks.start).not.toHaveBeenCalled();
+    expect(host.textContent).toBe('');
+  });
+
   it('shares the last shown id with the Android background check', async () => {
     system.backgroundChecks.sync.mockImplementation((id) => Promise.resolve(Math.max(id, 9)));
     vi.spyOn(document, 'hasFocus').mockReturnValue(false);

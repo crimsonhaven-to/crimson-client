@@ -1,6 +1,8 @@
 // Minimal fake of the backend routes the browser tests touch. State lives in
 // memory and resets through /__stub/reset between runs.
 import { createServer } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const PORT = Number(process.env.STUB_PORT || 5199);
 
@@ -90,9 +92,39 @@ const matchFavorite = (row, params) => {
   return false;
 };
 
+const testVideo = readFileSync(fileURLToPath(new URL('./test-video.webm', import.meta.url)));
+
 async function route(req, res, url) {
   const path = url.pathname;
   const params = url.searchParams;
+
+  if (path === '/test-video.webm') {
+    const range = req.headers.range;
+    const match = range && /bytes=(\d+)-(\d*)/.exec(range);
+    if (match) {
+      const start = Number(match[1]);
+      const end = match[2] ? Math.min(Number(match[2]), testVideo.length - 1) : testVideo.length - 1;
+      const chunk = testVideo.subarray(start, end + 1);
+      res.writeHead(206, { ...CORS, 'Content-Type': 'video/webm', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${testVideo.length}`, 'Content-Length': chunk.length });
+      res.end(chunk);
+      return;
+    }
+    res.writeHead(200, { ...CORS, 'Content-Type': 'video/webm', 'Accept-Ranges': 'bytes', 'Content-Length': testVideo.length });
+    res.end(testVideo);
+    return;
+  }
+  if (path.startsWith('/watch/')) {
+    const origin = `http://127.0.0.1:${PORT}`;
+    const lines = [
+      { type: 'meta', title: 'Anime 04' },
+      { type: 'stream', source: 'Stub', streamType: 'video', language: 'sub', url: `${origin}/test-video.webm` },
+      { type: 'stream', source: 'Stub Backup', streamType: 'video', language: 'sub', url: `${origin}/test-video.webm` },
+      { type: 'done' },
+    ].map((line) => JSON.stringify(line)).join('\n') + '\n';
+    res.writeHead(200, { ...CORS, 'Content-Type': 'application/x-ndjson' });
+    res.end(lines);
+    return;
+  }
 
   if (path === '/__stub/ping') return send(res, 200, { ok: true });
   if (path === '/__stub/reset') {
@@ -156,6 +188,55 @@ async function route(req, res, url) {
     return send(res, 200, { success: true });
   }
   if (path === '/changelog') return send(res, 200, { entries: [] });
+  if (path === '/auth/email/login' && req.method === 'POST') {
+    await readBody(req);
+    return send(res, 200, { session_token: 'stub-email-token' });
+  }
+  if (path.startsWith('/search/')) {
+    const key = path.slice('/search/'.length);
+    const pool = fixtures[key === 'shows' ? 'shows' : key] || [];
+    const terms = (params.get('query_name') || '').toLowerCase().split(/\s+/).filter(Boolean);
+    const suggestions = pool.filter((item) => terms.every((term) => item.title.toLowerCase().includes(term))).slice(0, 8);
+    return send(res, 200, { suggestions });
+  }
+  if (path.startsWith('/seasons/')) {
+    const anilistId = Number(path.slice('/seasons/'.length));
+    const i = anilistId - 1000;
+    return send(res, 200, {
+      success: true,
+      title: `Anime ${String(i).padStart(2, '0')}`,
+      total_seasons: 1,
+      extras: [],
+      seasons: [{ anilist_id: anilistId, season_number: 1, tmdb_id: 5000 + i, tmdb_season: 1, episode_count: 4 }],
+    });
+  }
+  if (path.startsWith('/overview/')) {
+    const anilistId = Number(path.slice('/overview/'.length));
+    const i = anilistId - 1000;
+    return send(res, 200, {
+      anilist_id: anilistId,
+      title: `Anime ${String(i).padStart(2, '0')}`,
+      description: 'A stub synopsis for keyboard tests.',
+      poster: '',
+      backdrop: '',
+      status: 'FINISHED',
+      genres: ['Action'],
+      total_seasons: 1,
+      seasons: [{ season_number: 1, tmdb_id: 5000 + i, tmdb_season: 1, episode_count: 4 }],
+      extras: [],
+    });
+  }
+  if (path.startsWith('/info/')) {
+    const tmdbId = Number(path.slice('/info/'.length));
+    return send(res, 200, {
+      episodes_list: Array.from({ length: 4 }, (_, index) => ({
+        episode_number: index + 1,
+        title: `Episode ${index + 1}`,
+        overview: `Stub episode ${index + 1} of ${tmdbId}.`,
+        air_date: '2026-12-01',
+      })),
+    });
+  }
 
   console.error(`[stub] unmatched ${req.method} ${url.pathname}${url.search}`);
   return send(res, 200, { success: true });

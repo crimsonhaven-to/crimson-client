@@ -1,5 +1,5 @@
-export async function boot(page, { tv = true, path = '/' } = {}) {
-  await page.addInitScript(() => localStorage.setItem('crimson_session', 'stub-token'));
+export async function boot(page, { tv = true, path = '/', session = true } = {}) {
+  if (session) await page.addInitScript(() => localStorage.setItem('crimson_session', 'stub-token'));
   const query = tv ? `${path}${path.includes('?') ? '&' : '?'}tv=1` : path;
   await page.goto(query);
 }

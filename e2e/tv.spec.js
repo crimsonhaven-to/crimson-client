@@ -153,3 +153,72 @@ test('removes a card and recovers focus next to its old spot', async ({ page }) 
   expect(after?.inRow).toBe(true);
   expect(after?.onScreen).toBe(true);
 });
+
+test('signs in by keyboard from a fresh start without opening the tour', async ({ page }) => {
+  await boot(page, { session: false });
+  await expect.poll(async () => (await active(page))?.label).toBe('Email address');
+
+  await page.keyboard.type('raymond@example.com');
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(async () => (await active(page))?.label).toBe('Password');
+  await page.keyboard.type('correct horse battery');
+  await page.keyboard.press('ArrowDown');
+
+  const submit = await active(page);
+  expect(submit.tag).toBe('BUTTON');
+  expect(submit.text).toContain('Sign In');
+  await page.keyboard.press('Enter');
+
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  expect(await page.getByRole('dialog').count()).toBe(0);
+});
+
+test('edits a query in the middle, chooses a suggestion and reaches Play', async ({ page }) => {
+  await boot(page);
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  await waitForCards(page);
+
+  await page.keyboard.type('anme');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.type('i');
+  await expect.poll(() => page.getByRole('combobox').inputValue()).toBe('anime');
+
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  const chosen = page.getByRole('option', { selected: true });
+  await expect(chosen).toContainText('Anime 04');
+  await page.keyboard.press('Enter');
+
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/anime/1004');
+  await expect.poll(async () => (await active(page))?.id).toBe('play');
+  expect((await active(page)).text).toContain('Start Watching');
+
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/watch/1004/1/1');
+});
+
+test('Back from an overview returns to the scrolled row and its card', async ({ page }) => {
+  await boot(page);
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  await waitForCards(page);
+
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  const card = await active(page);
+  expect(card.id).toMatch(/^anime-50\d\d$/);
+  expect(card).toMatchObject({ row: 'cards', inRow: true, onScreen: true });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).pathname).toMatch(/^\/anime\/\d+$/);
+  await page.keyboard.press('Escape');
+
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect.poll(async () => (await active(page))?.id).toBe(card.id);
+  expect(await active(page)).toMatchObject({ row: 'cards', inRow: true, onScreen: true });
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+});

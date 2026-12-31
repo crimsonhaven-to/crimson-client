@@ -9,10 +9,12 @@ import WatchView from '../watch/WatchView';
 import { overviewSeasonUrl } from '../watch/seasonParam';
 import SaveOffline from '../offline/SaveOffline';
 import { episodeTitle, episodesFrom } from '../offline/items';
+import { useTvEnabled } from '../tv';
 
 export default function AnimeWatch() {
   const { anilistId, season = '1', episode = '1' } = useParams();
   const navigate = useNavigate();
+  const tv = useTvEnabled();
   const progressTimerRef = useRef(null);
   const playbackRef = useRef(null);
   // A re-mounted player (source switch) resumes here rather than at the load-time saved position.
@@ -132,14 +134,14 @@ export default function AnimeWatch() {
   const handleEpisodeChange = (newEpisode) => {
     markEpisodeAdvance(currentSeason, newEpisode);
     setCurrentEpisode(newEpisode);
-    navigate(`/watch/${anilistId}/${currentSeason}/${newEpisode}`);
+    navigate(`/watch/${anilistId}/${currentSeason}/${newEpisode}`, { replace: tv });
   };
 
   const handleSelectEpisode = (newSeason, newEpisode) => {
     markEpisodeAdvance(newSeason, newEpisode);
     setCurrentSeason(newSeason);
     setCurrentEpisode(newEpisode);
-    navigate(`/watch/${anilistId}/${newSeason}/${newEpisode}`);
+    navigate(`/watch/${anilistId}/${newSeason}/${newEpisode}`, { replace: tv });
   };
 
   return (

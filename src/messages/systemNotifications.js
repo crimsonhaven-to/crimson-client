@@ -2,10 +2,13 @@
 // window.CrimsonNative.notifications, a browser through the Notification API.
 // A click lands in onOpen's callback with the route to show.
 
+import { isTvMode } from '../tv/mode';
+
 const ICON = '/icons/android-chrome-192x192.png';
 const nativeApi = () => window.CrimsonNative?.notifications;
 
 export function systemNotificationsSupported() {
+  if (isTvMode()) return false;
   return Boolean(nativeApi()) || 'Notification' in window;
 }
 

@@ -11,6 +11,8 @@ import { getState, nextKept, useVideoDownloads } from './store';
 import { servesFiles } from '../deviceCache';
 import { fileKey, playlistKey, read, subtitleKey } from './videoStore';
 import PlayerFrame from '../watch/PlayerFrame';
+import { useTvEnabled } from '../tv';
+import { usePlayerHistory } from '../tv/playerHistory';
 
 const CrimsonPlayer = lazy(() => import('../watch/CrimsonPlayer'));
 
@@ -80,6 +82,8 @@ export default function OfflineWatch() {
 
 function OfflineCopy({ id }) {
   const navigate = useNavigate();
+  const tv = useTvEnabled();
+  usePlayerHistory('/downloads');
   const { entries } = useVideoDownloads();
   const entry = entries[id];
   const next = nextKept(entries, id);
@@ -134,7 +138,7 @@ function OfflineCopy({ id }) {
               presenceState={mediaDetail ? `Offline · ${mediaDetail}` : 'Offline movie'}
               startAt={startAt}
               onProgress={onProgress}
-              onNext={next ? () => navigate(`/downloads/watch/${next.id}`) : undefined}
+              onNext={next ? () => navigate(`/downloads/watch/${next.id}`, { replace: tv }) : undefined}
               hasNext={!!next}
               nextLabel={next ? itemLabel(next) : ''}
               canDownload={false}

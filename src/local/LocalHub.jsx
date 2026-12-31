@@ -33,7 +33,7 @@ function LocalBrowseView({ searchTerm, navigate }) {
 
   return (
     <div className="space-y-6 pb-24">
-      <div className="flex items-center gap-1.5 flex-wrap text-[11px] font-black uppercase tracking-widest">
+      <div data-tv-row="crumbs" className="flex items-center gap-1.5 flex-wrap text-[11px] font-black uppercase tracking-widest">
         <button onClick={() => setTrail([])} className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all ${trail.length === 0 ? 'bg-crimson-600/20 border-crimson-500/40 text-crimson-200' : 'bg-crimson-950/40 border-crimson-900/50 text-crimson-500 hover:text-crimson-300'}`}>
           <Home className="w-3.5 h-3.5" /> Local
         </button>
@@ -53,8 +53,8 @@ function LocalBrowseView({ searchTerm, navigate }) {
       {entries.length === 0 ? (
         <EmptyState />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
-          {entries.map((e) => {
+        <div data-tv-row="cards" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
+          {entries.map((e, i) => {
             const isTitle = e.type === 'title';
             const isFolder = e.type === 'folder';
             const poster = isTitle ? posterSrc(e.poster) : null;
@@ -66,6 +66,8 @@ function LocalBrowseView({ searchTerm, navigate }) {
             return (
               <button
                 key={e.id}
+                data-tv-id={`local-${e.id}`}
+                data-tv-default={i === 0 ? '' : undefined}
                 onClick={onClick}
                 className="flex items-center gap-4 group p-3 hover:bg-crimson-900/10 rounded-2xl transition-all border border-transparent hover:border-crimson-900/30 text-left"
               >
@@ -141,7 +143,7 @@ export default function LocalHub() {
   }, [filtered]);
 
   const ModeToggle = (
-    <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-crimson-950/40 border border-crimson-900/50 backdrop-blur-md">
+    <div data-tv-row="view-toggle" className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-crimson-950/40 border border-crimson-900/50 backdrop-blur-md">
       <button onClick={() => setMode('library')}
         className={`px-4 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all flex items-center gap-2 ${mode === 'library' ? 'bg-crimson-600 text-white' : 'text-crimson-400 hover:text-crimson-200'}`}>
         <LayoutGrid className="w-3.5 h-3.5" /> Library
@@ -188,15 +190,17 @@ export default function LocalHub() {
         <ArchiveError error={error} />
       ) : (
         <div className="space-y-20 pb-24 pt-2">
-          {grouped.length > 0 ? grouped.map(group => (
+          {grouped.length > 0 ? grouped.map((group, gi) => (
             <div key={group.name} className="space-y-8">
               <SectionHeader title={group.name} icon={<HardDrive className="w-5 h-5" />} count={`${group.items.length} Titles`} />
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
-                {group.items.map(it => {
+              <div data-tv-row="cards" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-3">
+                {group.items.map((it, i) => {
                   const poster = posterSrc(it.poster);
                   return (
                     <button
                       key={it.id}
+                      data-tv-id={`local-${it.id}`}
+                      data-tv-default={gi === 0 && i === 0 ? '' : undefined}
                       onClick={() => navigate(`/local/${it.id}`)}
                       className="flex items-center gap-4 group p-3 hover:bg-crimson-900/10 rounded-2xl transition-all border border-transparent hover:border-crimson-900/30 text-left"
                     >

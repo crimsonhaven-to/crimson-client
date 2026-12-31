@@ -15,6 +15,7 @@ import EpisodePicker from './EpisodePicker';
 import SourcePicker from './SourcePicker';
 import PlayerFrame from './PlayerFrame';
 import { useCompanionNudge } from '../sources/companion';
+import { usePlayerHistory } from '../tv/playerHistory';
 
 const CrimsonPlayer = lazy(() => import('./CrimsonPlayer'));
 
@@ -38,6 +39,8 @@ const WatchView = ({
   backUrl,
   isMovie = false,
 }) => {
+  usePlayerHistory(backUrl);
+
   // Memoized because it feeds an effect's deps, which would otherwise re-run every render.
   const episodesList = useMemo(() => metadata?.episodes_list || [], [metadata]);
   const currentEpisodeData = episodesList.find(e => e.episode_number === currentEpisode);

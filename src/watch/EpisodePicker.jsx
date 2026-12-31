@@ -11,7 +11,7 @@ const EpisodePicker = ({
     {seasons.length > 1 && (
       <div className="p-4 sm:p-5 bg-crimson-950/30 border border-crimson-900/30 rounded-3xl flex items-center gap-4 overflow-x-auto no-scrollbar backdrop-blur-sm">
         <span className="text-[11px] font-black uppercase text-crimson-400 tracking-[0.2em] whitespace-nowrap pl-2">Archives</span>
-        <div className="flex gap-2">
+        <div data-tv-row="seasons" className="flex gap-2">
           {seasons.map((season) => {
             const active = expandedSeason === season.season_number;
             const playing = currentSeason === season.season_number;
@@ -57,7 +57,7 @@ const EpisodePicker = ({
           ))}
         </div>
       ) : episodes.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div data-tv-row="episodes" className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {episodes.map((ep) => (
             <EpisodeCard
               key={ep.episode_number}
