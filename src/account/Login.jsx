@@ -162,7 +162,7 @@ const LoginWall = () => {
           <h3 className="text-lg font-black text-crimson-50 uppercase tracking-tighter text-center">Reset Password</h3>
           <Field icon={Mail}>
             <input type="email" required aria-label="Email address" placeholder="Email address" value={email}
-              onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" />
+              onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" data-tv-default />
           </Field>
           {error && <Banner kind="err" text={error} />}
           {notice && <Banner kind="ok" text={notice} />}
@@ -260,7 +260,7 @@ const LoginWall = () => {
       <form onSubmit={isRegister ? handleRegister : handleLogin} className="space-y-5">
         <Field icon={Mail}>
           <input type="email" required aria-label="Email address" placeholder="Email address" value={email}
-            onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" />
+            onChange={(e) => setEmail(e.target.value)} className={inputCls} autoComplete="email" data-tv-default />
         </Field>
 
         <Field icon={Lock}>

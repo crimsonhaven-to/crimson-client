@@ -104,6 +104,30 @@ describe('spatial navigation with fixed rectangles', () => {
     expect(navigate({ direction: 'up', scope: scope2, current: above.firstChild, memory: createRowMemory() }).dataset.tvId).toBe('logo');
   });
 
+  it('moves through the lines of a wrapped grid before leaving it', () => {
+    document.body.innerHTML = '<div id="scope"></div>';
+    const scope2 = document.getElementById('scope');
+    const grid = document.createElement('div');
+    grid.dataset.tvRow = 'cards';
+    card(grid, 'g00', 0, 0);
+    card(grid, 'g01', 120, 0);
+    card(grid, 'g10', 0, 180);
+    card(grid, 'g11', 120, 180);
+    const below = document.createElement('div');
+    below.dataset.tvRow = 'cards';
+    card(below, 'below-0', 0, 420);
+    card(below, 'below-1', 120, 420);
+    scope2.append(grid, below);
+
+    const memory = createRowMemory();
+    const secondLine = navigate({ direction: 'down', scope: scope2, current: grid.children[1], memory });
+    expect(secondLine.dataset.tvId).toBe('g11');
+    const nextRow = navigate({ direction: 'down', scope: scope2, current: secondLine, memory });
+    expect(nextRow.dataset.tvId).toBe('below-1');
+    const back = navigate({ direction: 'up', scope: scope2, current: nextRow, memory });
+    expect(back.dataset.tvId).toBe('g11');
+  });
+
   it('collects only rows with eligible controls', () => {
     const empty = document.createElement('div');
     empty.dataset.tvRow = 'cards';

@@ -205,6 +205,8 @@ const OverviewView = ({
                     </div>
                     <button
                       onClick={() => (isMovie ? onPlay() : onPlayEpisode(resumeSeason || currentSeason, resume.episode_number))}
+                      data-tv-id="resume"
+                      data-tv-default=""
                       className="shrink-0 inline-flex items-center gap-2 bg-crimson-500 hover:bg-crimson-400 text-white font-black uppercase tracking-[0.15em] text-[11px] px-5 py-3 rounded-xl transition-all shadow-[0_10px_20px_rgba(255,0,60,0.3)] active:scale-95"
                     >
                       <Play className="w-3.5 h-3.5 fill-white" />
@@ -219,6 +221,8 @@ const OverviewView = ({
                   {(currentSeason || isMovie) && (
                     <button
                       onClick={() => (isMovie ? onPlay() : onPlayEpisode(currentSeason, 1))}
+                      data-tv-id="play"
+                      data-tv-default={resume ? undefined : ''}
                       className="action inline-flex items-center gap-3 px-8 py-4"
                     >
                       <Play className="w-4 h-4 fill-white" />
@@ -245,7 +249,7 @@ const OverviewView = ({
               <span className="text-[11px] font-black uppercase text-crimson-500 tracking-[0.2em] whitespace-nowrap">Archives</span>
               <div className="h-px flex-grow bg-gradient-to-r from-crimson-900/50 to-transparent"></div>
             </div>
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
+            <div data-tv-row="seasons" className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2">
               {seasons.map((s) => (
                 <button
                   key={s.season_number}
@@ -285,7 +289,7 @@ const OverviewView = ({
               ))}
             </div>
           ) : episodes.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div data-tv-row="episodes" className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {episodes.map((ep) => (
                 <EpisodeCard
                   key={ep.episode_number}
@@ -312,10 +316,11 @@ const OverviewView = ({
               </h3>
               <div className="h-px bg-gradient-to-r from-crimson-900/50 to-transparent flex-grow" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div data-tv-row="extras" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {extras.map((x) => (
                 <button
                   key={x.anilist_id}
+                  data-tv-id={`extra-${x.anilist_id}`}
                   onClick={() => onPlayExtra(x)}
                   className="flex items-center justify-between gap-4 p-4 rounded-2xl border border-crimson-900/40 bg-crimson-950/30 backdrop-blur-md hover:bg-crimson-900/20 hover:border-crimson-500/50 hover:shadow-[0_8px_20px_rgba(255,0,60,0.1)] transition-all group"
                 >

@@ -11,9 +11,12 @@ import {
 const COUNTRY_CHIP_LIMIT = 14;
 
 // Logos are landscape and often transparent: object-contain on padding, never a cropped cover.
-function ChannelCard({ channel, onSelect }) {
+function ChannelCard({ channel, onSelect, defaultFocus = false }) {
   return (
-    <button onClick={() => onSelect(channel)} className="group text-left flex flex-col gap-2.5 w-full focus:outline-none">
+    <button
+      onClick={() => onSelect(channel)}
+      data-tv-id={`live-${channel.id}`}
+      data-tv-default={defaultFocus ? '' : undefined} className="group text-left flex flex-col gap-2.5 w-full focus:outline-none">
       <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-crimson-900/10 border border-crimson-900/40 transition-[border-color,box-shadow,transform] duration-500 group-hover:border-crimson-500/50 group-hover:shadow-[0_18px_40px_rgba(255,0,60,0.28)] group-hover:-translate-y-1">
         {channel.logo ? (
           <img
@@ -141,11 +144,12 @@ export default function LiveTvHub() {
             title="Airwaves" icon={<Tv className="w-5 h-5 text-crimson-500" />}
             count={`${channels.length} of ${total.toLocaleString()} channels`}
           />
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
-            {channels.map((ch) => (
+          <div data-tv-row="cards" className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 sm:gap-6">
+            {channels.map((ch, i) => (
               <ChannelCard
                 key={ch.id}
                 channel={ch}
+                defaultFocus={i === 0}
                 onSelect={(c) => navigate(`/watch-live/${encodeURIComponent(c.id)}`)}
               />
             ))}

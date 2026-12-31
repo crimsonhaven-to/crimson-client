@@ -21,7 +21,7 @@ export default function PlayerEpisodeList({ picker, title, onClose }) {
       </div>
 
       {picker.seasons.length > 1 && (
-        <div className="flex items-center gap-2 px-4 sm:px-8 py-3 shrink-0 overflow-x-auto no-scrollbar border-b border-white/5">
+        <div data-tv-row="player-seasons" className="flex items-center gap-2 px-4 sm:px-8 py-3 shrink-0 overflow-x-auto no-scrollbar border-b border-white/5">
           <span className="text-[11px] font-black uppercase tracking-[0.2em] text-crimson-400 whitespace-nowrap pr-1">Archives</span>
           {picker.seasons.map((s) => {
             const active = picker.expandedSeason === s.season_number;
@@ -44,7 +44,7 @@ export default function PlayerEpisodeList({ picker, title, onClose }) {
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto no-scrollbar px-4 sm:px-8 py-5 space-y-2.5">
+      <div data-tv-row="player-episodes" className="flex-1 overflow-y-auto no-scrollbar px-4 sm:px-8 py-5 space-y-2.5">
         {picker.episodesLoading ? (
           [1, 2, 3, 4].map((n) => (
             <div key={n} className="h-24 rounded-2xl bg-crimson-950/40 border border-crimson-900/30 animate-pulse" />
@@ -57,6 +57,7 @@ export default function PlayerEpisodeList({ picker, title, onClose }) {
             return (
               <button
                 key={ep.episode_number}
+                data-tv-id={`player-episode-${ep.episode_number}`}
                 onClick={() => { picker.onSelectEpisode(picker.expandedSeason, ep.episode_number); onClose(); }}
                 className={`group w-full flex gap-3 sm:gap-4 text-left p-2.5 sm:p-3 rounded-2xl border transition-all duration-300 ${
                   isNow

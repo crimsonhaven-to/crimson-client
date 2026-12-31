@@ -156,6 +156,44 @@ async function route(req, res, url) {
     return send(res, 200, { success: true });
   }
   if (path === '/changelog') return send(res, 200, { entries: [] });
+  if (path === '/auth/email/login' && req.method === 'POST') {
+    await readBody(req);
+    return send(res, 200, { session_token: 'stub-email-token' });
+  }
+  if (path.startsWith('/search/')) {
+    const key = path.slice('/search/'.length);
+    const pool = fixtures[key === 'shows' ? 'shows' : key] || [];
+    const terms = (params.get('query_name') || '').toLowerCase().split(/\s+/).filter(Boolean);
+    const suggestions = pool.filter((item) => terms.every((term) => item.title.toLowerCase().includes(term))).slice(0, 8);
+    return send(res, 200, { suggestions });
+  }
+  if (path.startsWith('/overview/')) {
+    const anilistId = Number(path.slice('/overview/'.length));
+    const i = anilistId - 1000;
+    return send(res, 200, {
+      anilist_id: anilistId,
+      title: `Anime ${String(i).padStart(2, '0')}`,
+      description: 'A stub synopsis for keyboard tests.',
+      poster: '',
+      backdrop: '',
+      status: 'FINISHED',
+      genres: ['Action'],
+      total_seasons: 1,
+      seasons: [{ season_number: 1, tmdb_id: 5000 + i, tmdb_season: 1, episode_count: 4 }],
+      extras: [],
+    });
+  }
+  if (path.startsWith('/info/')) {
+    const tmdbId = Number(path.slice('/info/'.length));
+    return send(res, 200, {
+      episodes_list: Array.from({ length: 4 }, (_, index) => ({
+        episode_number: index + 1,
+        title: `Episode ${index + 1}`,
+        overview: `Stub episode ${index + 1} of ${tmdbId}.`,
+        air_date: '2026-12-01',
+      })),
+    });
+  }
 
   console.error(`[stub] unmatched ${req.method} ${url.pathname}${url.search}`);
   return send(res, 200, { success: true });

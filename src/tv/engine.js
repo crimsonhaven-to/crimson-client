@@ -156,6 +156,21 @@ function pickRowByDistance(current, rows, direction, viewport, memory) {
   return winner.entry.element;
 }
 
+// A marked row can hold several visual lines, such as a poster grid or wrapped
+// chips. Controls on the same line overlap vertically; the first control that
+// starts below the previous line's bottom proves the row wraps.
+function rowHasMultipleLines(row) {
+  const rects = rowControls(row).map(rectOf).filter(Boolean).sort((a, b) => a.top - b.top || a.left - b.left);
+  if (rects.length < 2) return false;
+  let lineBottom = rects[0].bottom;
+  for (let i = 1; i < rects.length; i += 1) {
+    const rect = rects[i];
+    if (rect.top >= lineBottom - 1) return true;
+    if (rect.bottom > lineBottom) lineBottom = rect.bottom;
+  }
+  return false;
+}
+
 export function navigate({ direction, scope, current, memory, viewport }) {
   if (!scope || !current || !axisOf(direction)) return null;
   const row = closestRow(current);
@@ -166,6 +181,11 @@ export function navigate({ direction, scope, current, memory, viewport }) {
     return pickBest(current, controls, direction) ?? rankCandidates(current, controls, direction)[0]?.element ?? null;
   }
   if (row) {
+    if (isVertical(direction) && rowHasMultipleLines(row)) {
+      const controls = rowControls(row).filter(element => element !== current && scope.contains(element));
+      const within = rankCandidates(current, controls, direction)[0]?.element;
+      if (within) return within;
+    }
     const neighbour = pickNeighbourRow(current, scope, direction, viewportOf(viewport), memory);
     if (neighbour) return neighbour;
   }
