@@ -22,6 +22,8 @@ export const musicApi = {
   importCsv: (name, csv) => call('/music/playlists/csv', { json: { name, csv } }),
   createPlaylist: (name) => call('/music/playlists/local', { json: { name } }),
   addSong: (playlistId, result) => call(`/music/playlists/${playlistId}/tracks`, { json: result }),
+  addLibrarySongs: (playlistId, trackIds) =>
+    call(`/music/playlists/${playlistId}/library-tracks`, { json: { track_ids: trackIds } }),
   addYoutubePlaylist: (playlistId, url, limit) =>
     call(`/music/playlists/${playlistId}/youtube`, { json: youtubeBody(url, limit) }),
   removeSong: (playlistId, trackId) =>

@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
-  ArrowLeft, ArrowDownToLine, CopyPlus, Pause, Play, Plus, RefreshCw, Shuffle, Trash2, WifiOff, X,
+  ArrowLeft, ArrowDownToLine, CopyPlus, FolderPlus, Pause, Play, Plus, RefreshCw, Shuffle, Trash2, WifiOff, X,
 } from 'lucide-react';
 
 import { musicApi, useMusicPlaylist } from './hooks';
 import { Cover } from './Cover';
 import AddSongsDialog from './AddSongsDialog';
+import AddToPlaylistDialog from './AddToPlaylistDialog';
 import CoverEditor from './CoverEditor';
 import DownloadButton from './DownloadButton';
 import NewPlaylistDialog from './NewPlaylistDialog';
@@ -40,6 +41,7 @@ export default function MusicPlaylist() {
   const [reviewing, setReviewing] = useState(null);
   // A playlist that was just created opens straight into the song search.
   const [adding, setAdding] = useState(!!location.state?.addSongs);
+  const [tracksToAdd, setTracksToAdd] = useState(null);
   const [copying, setCopying] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(null);
@@ -64,7 +66,7 @@ export default function MusicPlaylist() {
 
   const isPlayable = (t) => t.status === 'ready' && (!offline || downloads.stored.has(t.id));
   const readyCount = tracks.filter(isPlayable).length;
-  // Play, shuffle and queue all act on what the filter leaves.
+  // Play, shuffle, queue and add to playlist all act on what the filter leaves.
   const shown = filterTracks(tracks, filter);
   const ready = shown.filter(isPlayable);
   const source = { name: playlist.name, path: `/music/playlist/${playlist.id}` };
@@ -143,6 +145,13 @@ export default function MusicPlaylist() {
             </button>
             <QueueButton tracks={ready} source={source} label="Queue" data-tv-id="playlist-queue"
               className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40" />
+            {!offline && (
+              <button data-tv-id="playlist-add-to" disabled={!shown.length} onClick={() => setTracksToAdd(shown)}
+                title={`Add ${shown.length} ${shown.length === 1 ? 'song' : 'songs'} to a playlist of your own`}
+                className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40">
+                <FolderPlus className="w-4 h-4" /> Add to playlist
+              </button>
+            )}
             {own && (
               <button data-tv-id="playlist-add-songs" onClick={() => setAdding(true)}
                 className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest">
@@ -238,6 +247,13 @@ export default function MusicPlaylist() {
                 <QueueButton tracks={[track]} source={source} data-tv-id={`track-queue-${track.id}`}
                   className="p-1.5 rounded-lg text-crimson-400 hover:text-white hover:bg-crimson-900/40 flex-shrink-0" />
               )}
+              {!offline && (
+                <button data-tv-id={`track-add-to-${track.id}`} onClick={() => setTracksToAdd([track])}
+                  aria-label={`Add ${track.title} to a playlist`} title="Add to playlist"
+                  className="p-1.5 rounded-lg text-crimson-400 hover:text-white hover:bg-crimson-900/40 flex-shrink-0">
+                  <FolderPlus className="w-4 h-4" />
+                </button>
+              )}
               <StatusCell
                 track={track}
                 onReview={() => setReviewing(track)}
@@ -257,6 +273,10 @@ export default function MusicPlaylist() {
       </ol>
 
       {copying && <NewPlaylistDialog from={playlist} onClose={() => setCopying(false)} />}
+
+      {tracksToAdd && (
+        <AddToPlaylistDialog tracks={tracksToAdd} fromId={playlist.id} onClose={() => setTracksToAdd(null)} />
+      )}
 
       {adding && (
         <AddSongsDialog playlist={playlist} onClose={closeAdding} onAdded={reload} />

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Link2, Loader2, Plus, Search, X } from 'lucide-react';
 
+import { addedSummary } from './addedSummary';
 import { musicApi } from './hooks';
 import SearchResult from './SearchResult';
 import Sheet from './Sheet';
@@ -11,14 +12,6 @@ import {
   isGeneratedYoutubeLink,
   parseYoutubeLimit,
 } from './youtubeLink';
-
-function formatYoutubeSummary(addedCount, totalCount) {
-  const already = Math.max(0, (totalCount ?? addedCount) - addedCount);
-  const noun = addedCount === 1 ? 'song' : 'songs';
-  return already > 0
-    ? `Added ${addedCount} ${noun} (${already} already here).`
-    : `Added ${addedCount} ${noun}.`;
-}
 
 export default function AddSongsDialog({ playlist, onClose, onAdded }) {
   const [query, setQuery] = useState('');
@@ -81,7 +74,7 @@ export default function AddSongsDialog({ playlist, onClose, onAdded }) {
     setYtNotice(null);
     try {
       const response = await musicApi.addYoutubePlaylist(playlist.id, trimmed, limit);
-      setYtNotice(formatYoutubeSummary(response.added ?? 0, response.total));
+      setYtNotice(addedSummary(response.added ?? 0, response.total));
       setYtLink('');
       onAdded();
     } catch (err) {
