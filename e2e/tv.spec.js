@@ -518,7 +518,7 @@ test('runs the TV welcome tour with arrows, Enter on Next, CTA navigation and Es
   await page.keyboard.press('Enter');
 
   await expect(dialog).toHaveCount(0);
-  await expect.poll(() => new URL(page.url()).pathname).toBe('/settings');
+  await expect(page).toHaveURL(/\/settings$/);
   await expect(page.getByRole('heading', { name: /Your Preferences/i })).toBeVisible();
 });
 
