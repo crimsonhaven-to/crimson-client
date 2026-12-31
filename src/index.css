@@ -346,6 +346,10 @@ html[data-tv] :focus-visible {
   outline-offset: 3px;
 }
 
+html[data-tv] :focus {
+  scroll-margin: 2rem;
+}
+
 html[data-tv] .poster-art {
   transition: transform .18s ease-out;
 }
