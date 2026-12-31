@@ -12,10 +12,13 @@ import { close as closeMusic } from '../music/player';
 import { backgroundChecks } from '../messages/systemNotifications';
 import { useNavLinks } from './navLinks';
 import UnreadBadge from './UnreadBadge';
+import { useTvEnabled, useTvLayer } from '../tv';
 
 export default function Navbar({ musicEnabled }) {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const menu = useRef(null);
+  const menuPanel = useRef(null);
+  const tv = useTvEnabled();
   const { logout } = useAuth();
   const { health } = useHealthStatus();
   const profile = useProfile();
@@ -24,13 +27,17 @@ export default function Navbar({ musicEnabled }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  useTvLayer(menuPanel, { onClose: () => setUserMenuOpen(false), active: userMenuOpen });
+
   useEffect(() => {
     if (!userMenuOpen) return;
     const outside = event => {
       if (!menu.current?.contains(event.target)) setUserMenuOpen(false);
     };
     const escape = event => {
-      if (event.key === 'Escape') setUserMenuOpen(false);
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      setUserMenuOpen(false);
     };
     document.addEventListener('pointerdown', outside);
     document.addEventListener('keydown', escape);
@@ -57,7 +64,7 @@ export default function Navbar({ musicEnabled }) {
   const navLinkClass = 'nav-link flex items-center gap-1.5 px-2 xl:px-2.5 h-full';
 
   return (
-    <nav className={`${pathname.startsWith('/read/') ? 'relative' : 'sticky top-0'} z-50 pt-[env(safe-area-inset-top)] px-4 sm:px-6 border-b border-[var(--edge)] bg-[var(--canvas)]`}>
+    <nav data-tv-row="nav" className={`${pathname.startsWith('/read/') ? 'relative' : 'sticky top-0'} z-50 pt-[env(safe-area-inset-top)] px-4 sm:px-6 border-b border-[var(--edge)] bg-[var(--canvas)]`}>
       <span key={pathname} className="nav-sweep" aria-hidden="true" />
       <div className="max-w-7xl mx-auto flex items-center justify-between h-14 md:h-17">
         <Link to="/" className="flex items-center space-x-2 cursor-pointer group" onClick={() => setUserMenuOpen(false)}>
@@ -69,7 +76,7 @@ export default function Navbar({ musicEnabled }) {
         <div className="hidden md:flex h-full font-display text-xs uppercase tracking-wider items-center">
           {browseLinks.map(link => (
             <Link key={link.to} to={link.to} title={link.label} aria-label={link.label} aria-current={isCurrent(link.to) ? "page" : undefined} className={navLinkClass}>
-              <link.icon className="w-4 h-4" /> <span className="hidden xl:inline">{link.label}</span>
+              <link.icon className="w-4 h-4" /> <span className={tv ? 'inline' : 'hidden xl:inline'}>{link.label}</span>
             </Link>
           ))}
           <span className="w-px h-5 mx-1 lg:mx-3 bg-[var(--edge)]" />
@@ -77,13 +84,14 @@ export default function Navbar({ musicEnabled }) {
             <Link key={link.to} to={link.to} title={link.label} aria-label={link.badge ? `${link.label} (${link.badge} unread)` : link.label}
               aria-current={isCurrent(link.to) ? "page" : undefined} className={navLinkClass}>
               <link.icon className="w-4 h-4" />
+              {tv && <span>{link.label}</span>}
               {link.badge > 0 && <UnreadBadge count={link.badge} className="absolute top-2 -right-0.5" />}
             </Link>
           ))}
         </div>
 
         <div className="flex items-center gap-3">
-          {health && (
+          {health && !tv && (
             <div className="hidden 2xl:flex items-center gap-2 px-3 py-1.5 bg-crimson-950/40 border border-crimson-900/60 rounded-xl">
               <div className={`w-2 h-2 rounded-full ${['healthy', 'ok'].includes(health.status) ? 'bg-green-500' : 'bg-crimson-600'} animate-pulse`}></div>
               <span className="text-[11px] font-black text-crimson-400 uppercase tracking-widest">{health?.mode || 'ONLINE'}</span>
@@ -102,7 +110,7 @@ export default function Navbar({ musicEnabled }) {
             </button>
 
             {userMenuOpen && (
-              <div className="cp-rise absolute top-full right-0 mt-2 w-64 max-h-[calc(100dvh-5rem-var(--tab-bar)-env(safe-area-inset-top))] overflow-y-auto bg-[var(--canvas)] border border-[var(--edge)] shadow-2xl z-50">
+              <div ref={menuPanel} className="cp-rise absolute top-full right-0 mt-2 w-64 max-h-[calc(100dvh-5rem-var(--tab-bar)-env(safe-area-inset-top))] overflow-y-auto bg-[var(--canvas)] border border-[var(--edge)] shadow-2xl z-50">
                 <div className="p-4 border-b border-crimson-900/20 bg-crimson-600/5">
                   <p className="text-xs font-black text-crimson-400 uppercase tracking-widest mb-1">Session</p>
                   <p className="text-crimson-50 font-bold truncate">{profile?.username || 'Sanctuary Dweller'}</p>

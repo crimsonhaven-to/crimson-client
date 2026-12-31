@@ -198,7 +198,7 @@ const RecentlyWatchedPage = () => {
                 <span className="text-[11px] font-black text-crimson-400 tabular-nums">{group.items.length}</span>
                 <div className="flex-1 h-px bg-gradient-to-r from-crimson-900/50 to-transparent"></div>
               </div>
-              <div className={view === 'list' ? 'space-y-3' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8'}>
+              <div data-tv-row="history" className={view === 'list' ? 'space-y-3' : 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8'}>
                 {group.items.map((item, idx) => (
                   <HistoryCard
                     key={`${item.anilist_id ?? item.tmdb_id ?? item.local_id}-${item.season_number}-${item.episode_number}-${idx}`}

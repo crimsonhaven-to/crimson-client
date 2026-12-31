@@ -1,0 +1,155 @@
+import { expect, test } from '@playwright/test';
+
+import { delayStub, resetStub } from './support/stub';
+import { active, boot, pressUntil, repeatKey } from './support/tv';
+
+const SEARCH = { label: 'Search all titles' };
+
+const waitForCards = async (page) => {
+  await expect(page.locator('[data-tv-id^="anime-60"]').first()).toBeVisible();
+  await expect(page.locator('[data-tv-id^="anime-50"]').first()).toBeVisible();
+};
+
+test.beforeEach(async () => {
+  await resetStub();
+});
+
+test('holds arrows in bounds, crosses rows and restores the remembered column', async ({ page }) => {
+  await boot(page);
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  await waitForCards(page);
+
+  await page.keyboard.press('ArrowDown');
+  const first = await active(page);
+  expect(first.id).toMatch(/^anime-60\d\d$/);
+  expect(first).toMatchObject({ row: 'cards', inRow: true, onScreen: true });
+
+  await repeatKey(page, 'ArrowRight', 30);
+  expect(await active(page)).toMatchObject({ id: 'anime-6012', row: 'cards', inRow: true, onScreen: true });
+  await page.keyboard.press('ArrowRight');
+  expect((await active(page)).id).toBe('anime-6012');
+
+  await repeatKey(page, 'ArrowLeft', 30);
+  expect(await active(page)).toMatchObject({ id: 'anime-6001', row: 'cards', inRow: true, onScreen: true });
+  await page.keyboard.press('ArrowLeft');
+  expect((await active(page)).id).toBe('anime-6001');
+
+  const visited = [];
+  for (let i = 0; i < 4; i += 1) {
+    await page.keyboard.press('ArrowDown');
+    const current = await active(page);
+    expect(current).toMatchObject({ row: 'cards', inRow: true, onScreen: true });
+    visited.push(current.id);
+  }
+  expect(visited.map(id => id.split('-')[0])).toEqual(['anime', 'show', 'movie', 'manga']);
+  expect(new Set(visited).size).toBe(4);
+
+  for (const id of [...visited].reverse().slice(1)) {
+    await page.keyboard.press('ArrowUp');
+    expect(await active(page)).toMatchObject({ id, row: 'cards', inRow: true, onScreen: true });
+  }
+  await page.keyboard.press('ArrowUp');
+  expect(await active(page)).toMatchObject({ id: 'anime-6001', row: 'cards' });
+
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  await page.keyboard.press('ArrowUp');
+  expect((await active(page)).row).toBe('nav');
+});
+
+test('delayed content never steals focus after the user moved', async ({ page }) => {
+  await delayStub({ '/recommendations': 1500, '/trending': 1500, '/trending/shows': 1500, '/trending/movies': 1500, '/trending/manga': 1500 });
+  await boot(page);
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+
+  await page.keyboard.press('ArrowUp');
+  const parked = await active(page);
+  expect(parked.row).toBe('nav');
+
+  await expect(page.locator('[data-tv-id="anime-6001"]')).toBeVisible({ timeout: 5000 });
+  await page.waitForTimeout(300);
+  expect(await active(page)).toEqual(parked);
+});
+
+test('closes a layer on Escape and restores its opener', async ({ page }) => {
+  await boot(page);
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+
+  await page.keyboard.press('ArrowUp');
+  await pressUntil(page, 'ArrowRight', (current) => current.label === 'Account menu');
+  await page.keyboard.press('Enter');
+
+  await expect.poll(async () => (await active(page))?.text).toContain('Profile');
+  const insideMenu = async () => page.evaluate(() => !!document.activeElement?.closest('.cp-rise'));
+  expect(await insideMenu()).toBe(true);
+
+  for (const key of ['ArrowDown', 'ArrowDown', 'ArrowRight', 'ArrowLeft', 'ArrowUp']) {
+    await page.keyboard.press(key);
+    expect(await insideMenu()).toBe(true);
+  }
+
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await active(page))?.label).toBe('Account menu');
+  expect(await page.locator('.cp-rise').count()).toBe(0);
+
+  await page.keyboard.press('Escape');
+  expect(new URL(page.url()).pathname).toBe('/');
+  expect((await active(page))?.label).toBe('Account menu');
+});
+
+test('returns home on Back from a pushed route and restores the card', async ({ page }) => {
+  await boot(page);
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  await waitForCards(page);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  const card = await active(page);
+  expect(card.id).toMatch(/^anime-60\d\d$/);
+  const anilistId = Number(card.id.split('-')[1]) - 3000;
+
+  await page.keyboard.press('Enter');
+  await expect.poll(() => new URL(page.url()).pathname).toBe(`/anime/${anilistId}`);
+
+  await page.keyboard.press('Escape');
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  await expect.poll(async () => (await active(page))?.id).toBe(card.id);
+});
+
+test('reload with tv=0 brings back the ordinary layout without spatial focus', async ({ page }) => {
+  await boot(page);
+  await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-tv'))).toBe(true);
+
+  await page.goto('/?tv=0');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => document.documentElement.hasAttribute('data-tv'))).toBe(false);
+  await expect(page.locator('footer')).toBeVisible();
+
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowRight');
+  expect(await active(page)).toBeNull();
+});
+
+test('removes a card and recovers focus next to its old spot', async ({ page }) => {
+  await boot(page, { path: '/recently-watched' });
+  await expect(page.getByLabel('Remove from history')).toHaveCount(3);
+
+  await page.keyboard.press('ArrowDown');
+  if ((await active(page))?.label !== 'Remove from history') {
+    await pressUntil(page, 'ArrowRight', (current) => current?.label === 'Remove from history', 8);
+  }
+
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.text).toBe('Cancel');
+  await page.keyboard.press('ArrowRight');
+  expect((await active(page))?.text).toBe('Remove');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByLabel('Remove from history')).toHaveCount(2);
+  const after = await active(page);
+  expect(after?.tag).toBe('BUTTON');
+  expect(after?.row).toBe('history');
+  expect(after?.inRow).toBe(true);
+  expect(after?.onScreen).toBe(true);
+});

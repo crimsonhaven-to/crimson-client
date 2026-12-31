@@ -8,6 +8,10 @@ export default defineConfig([
   // vendor/ is crimson-sources, linted in its own repository.
   globalIgnores(['dist', 'vendor']),
   {
+    files: ['playwright.config.js', 'e2e/**/*.{js,mjs}', 'src/tv/*.test.js', 'src/tv/*.test.jsx'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['**/*.{js,jsx}'],
     extends: [
       js.configs.recommended,

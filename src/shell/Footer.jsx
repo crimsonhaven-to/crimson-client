@@ -4,7 +4,7 @@ import { SOCIAL_LINKS } from '../info/socialLinks';
 
 export default function Footer() {
   return (
-    <footer className="w-full border-t border-[var(--edge)] bg-[var(--canvas)] py-10 px-4 sm:px-6 z-10 relative">
+    <footer className="site-footer w-full border-t border-[var(--edge)] bg-[var(--canvas)] py-10 px-4 sm:px-6 z-10 relative">
       <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
         <div className="col-span-2">
           <span className="text-xl sm:text-2xl font-black tracking-tighter text-crimson-500">

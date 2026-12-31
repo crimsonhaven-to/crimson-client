@@ -1,13 +1,17 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
+import { useTvLayer } from '../tv';
 
 export default function Dialog({ icon: Icon, title, subtitle, onClose, children }) {
   const titleId = useId();
+  const panelRef = useRef(null);
+  useTvLayer(panelRef, { onClose });
   return (
     <div
       className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
+        ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

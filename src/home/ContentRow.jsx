@@ -33,7 +33,7 @@ export default function ContentRow({ icon, title, accent, subtitle, items, loadi
           </div>
         )}
       </div>
-      <div className="poster-track" ref={track}>
+      <div className="poster-track" data-tv-row="cards" ref={track}>
         {loading ? Array.from({ length: 6 }, (_, i) => (
           <div key={i} className="aspect-[2/3] bg-crimson-900/50 motion-safe:animate-pulse" />
         )) : items.map((item, i) => (
