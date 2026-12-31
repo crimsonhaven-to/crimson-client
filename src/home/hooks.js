@@ -35,6 +35,25 @@ export function useRecommendations(limit = 24) {
   return { recommendations, basedOn, loading };
 }
 
+export function useContinueWatching(enabled = false) {
+  const sessionToken = useSessionToken();
+  const [loaded, setLoaded] = useState({ token: null, items: [] });
+
+  useEffect(() => {
+    if (!enabled || !sessionToken) return undefined;
+    let cancelled = false;
+    apiFetch('/account/continue-watching')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data) setLoaded({ token: sessionToken, items: data.items || [] });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [enabled, sessionToken]);
+
+  return { items: enabled && sessionToken && loaded.token === sessionToken ? loaded.items : [] };
+}
+
 const catalogues = [
   ['local', 'local'],
   ['anime', 'anime'],

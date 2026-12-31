@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Film, AlertTriangle, ChevronRight, X, Sparkles, Flame, Tv, Puzzle, BookOpen } from 'lucide-react';
+import { Film, AlertTriangle, ChevronRight, X, Sparkles, Flame, Tv, Puzzle, BookOpen, Play } from 'lucide-react';
 import { useTheme, themedAsset } from '../account/theme';
 import Halo from '../shell/Halo';
 import TitleSearch from './TitleSearch';
@@ -10,9 +10,11 @@ import { useTrendingAnime } from '../anime/hooks';
 import { useTrendingShows } from '../shows/hooks';
 import { useTrendingMovies } from '../movies/hooks';
 import { useTrendingManga } from '../manga/hooks';
-import { useRecommendations } from './hooks';
+import { useContinueWatching, useRecommendations } from './hooks';
+import { continueWatchingHref, toContinueCard } from './continueWatching';
 import { useProfile } from '../account/profile';
 import { useTitle } from '../useTitle';
+import { useTvEnabled } from '../tv';
 import ContentRow from './ContentRow';
 import Notices from './Notices';
 import { useCompanionNudge } from '../sources/companion';
@@ -44,6 +46,9 @@ export default function LandingPage() {
   const portrait = themedAsset(theme === 'catgirl' ? 'lumi_nobackground' : 'secret_sideways', theme);
   const [apiError, setApiError] = useState(null);
 
+  const tv = useTvEnabled();
+  const { items: rawContinueWatching } = useContinueWatching(tv);
+  const continueItems = useMemo(() => rawContinueWatching.map(toContinueCard), [rawContinueWatching]);
   const { trendingAnimes, trendLoading } = useTrendingAnime();
   const { trendingShows, trendLoading: showsLoading } = useTrendingShows();
   const { trendingMovies, trendLoading: moviesLoading } = useTrendingMovies();
@@ -66,6 +71,12 @@ export default function LandingPage() {
     } else {
       setApiError('Selection failed: missing identifier.');
     }
+  };
+
+  const openContinue = (item) => {
+    const href = continueWatchingHref(item);
+    if (href) navigate(href);
+    else openOverview(item);
   };
 
   const recsTitle = displayName ? 'Recommended for You,' : 'Recommended for';
@@ -94,6 +105,17 @@ export default function LandingPage() {
       <div className="px-4 md:px-0 pt-4"><Notices /></div>
       <PlaybackNotice />
       {apiError && <p role="alert" className="py-4 text-crimson-400">{apiError}</p>}
+
+      {tv && continueItems.length > 0 && (
+        <ContentRow
+          icon={<Play className="w-6 h-6" />}
+          title="Continue"
+          accent="Watching"
+          items={continueItems}
+          loading={false}
+          onSelect={openContinue}
+        />
+      )}
 
       {(recsLoading || recommendations.length > 0) && (
         <ContentRow

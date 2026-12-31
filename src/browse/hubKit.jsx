@@ -121,9 +121,14 @@ export function PosterCard({ item, onSelect, showKind = true, defaultFocus = fal
           </div>
         </div>
 
-        {item.year && (
+        {(item.episodeLabel || item.year) && (
           <span className="absolute bottom-2 left-2.5 text-xs font-mono text-white tracking-wide">
-            {item.year}
+            {item.episodeLabel || item.year}
+          </span>
+        )}
+        {typeof item.progress === 'number' && item.progress > 0 && (
+          <span className="absolute bottom-0 left-0 right-0 h-1 bg-crimson-950/80">
+            <span className="block h-full bg-crimson-500" style={{ width: `${item.progress}%` }} />
           </span>
         )}
       </div>

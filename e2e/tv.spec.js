@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { delayStub, resetStub } from './support/stub';
+import { delayStub, resetStub, setContinueWatching } from './support/stub';
 import { active, boot, pressUntil, repeatKey } from './support/tv';
 
 const SEARCH = { label: 'Search all titles' };
@@ -292,4 +292,65 @@ test('creates a watchlist and cancels deleting it without losing focus', async (
   await page.keyboard.press('Escape');
   await expect.poll(async () => (await active(page))?.id).toBe('watchlist-delete');
   expect(await page.getByRole('dialog').count()).toBe(0);
+});
+
+test('puts Continue Watching first on TV home and hides it in plain browser mode', async ({ page }, testInfo) => {
+  const token = `cw-${testInfo.project.name}-${Date.now()}`;
+  const seeded = [
+    {
+      item_key: 'anime:1004:1:2',
+      anilist_id: 1004,
+      tmdb_id: 5004,
+      media_type: 'anime',
+      season_number: 1,
+      episode_number: 2,
+      title: 'Anime 04',
+      poster: '',
+      position_seconds: 420,
+      duration_seconds: 1440,
+    },
+    {
+      item_key: 'movie:8001',
+      tmdb_id: 8001,
+      media_type: 'movie',
+      title: 'Movie 01',
+      poster: '',
+      position_seconds: 1200,
+      duration_seconds: 5400,
+    },
+  ];
+  await setContinueWatching(seeded, token);
+  try {
+    await boot(page, { session: token });
+    await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
+    await expect(page.locator('[data-tv-id="continue-anime:1004:1:2"]')).toBeVisible();
+    await waitForCards(page);
+
+    const headings = await page.locator('section h2').allTextContents();
+    expect(headings[0]).toContain('Continue Watching');
+    expect(headings[1]).toContain('Recommended');
+
+    await page.keyboard.press('ArrowDown');
+    const landed = await active(page);
+    expect(landed.id).toMatch(/^continue-/);
+    expect(landed).toMatchObject({ row: 'cards', inRow: true, onScreen: true });
+    if (landed.id !== 'continue-anime:1004:1:2') {
+      await page.keyboard.press('ArrowLeft');
+    }
+    expect(await active(page)).toMatchObject({
+      id: 'continue-anime:1004:1:2',
+      row: 'cards',
+      inRow: true,
+      onScreen: true,
+    });
+
+    await page.keyboard.press('Enter');
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/watch/1004/1/2');
+
+    await page.goto('/?tv=0');
+    await expect(page.locator('footer')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Continue Watching/i })).toHaveCount(0);
+  } finally {
+    await setContinueWatching(null, token);
+  }
 });
