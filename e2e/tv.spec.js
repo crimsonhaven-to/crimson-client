@@ -192,8 +192,8 @@ test('pairs a TV through /pair after a signed-out phone logs in', async ({ page,
     await phone.goto(`/pair?code=${encodeURIComponent(code)}`);
     await expect(phone.getByLabel('Email address')).toBeVisible();
     await phone.getByLabel('Email address').fill('raymond@example.com');
-    await phone.getByLabel('Password').fill('correct horse battery');
-    await phone.getByRole('button', { name: 'Sign In' }).click();
+    await phone.getByLabel('Password', { exact: true }).fill('correct horse battery');
+    await phone.locator('form').getByRole('button', { name: 'Sign In' }).click();
 
     await expect.poll(() => new URL(phone.url()).pathname).toBe('/pair');
     await expect(phone.locator('#pair-code')).toHaveValue(code);
