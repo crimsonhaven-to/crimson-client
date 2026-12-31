@@ -157,6 +157,9 @@ test('removes a card and recovers focus next to its old spot', async ({ page }) 
 
 test('signs in by keyboard from a fresh start without opening the tour', async ({ page }) => {
   await boot(page, { session: false });
+  await expect(page.locator('svg[role="img"]')).toBeVisible();
+  await expect.poll(async () => (await active(page))?.id).toBe('pair-email-fallback');
+  await page.keyboard.press('Enter');
   await expect.poll(async () => (await active(page))?.label).toBe('Email address');
 
   await page.keyboard.type('raymond@example.com');
@@ -173,6 +176,35 @@ test('signs in by keyboard from a fresh start without opening the tour', async (
   await expect.poll(() => new URL(page.url()).pathname).toBe('/');
   await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
   expect(await page.getByRole('dialog').count()).toBe(0);
+});
+
+test('pairs a TV through /pair after a signed-out phone logs in', async ({ page, browser }) => {
+  await boot(page, { session: false });
+  await expect(page.locator('svg[role="img"]')).toBeVisible();
+  const codeBox = page.locator('[aria-label^="Pairing code "]');
+  await expect(codeBox).toBeVisible();
+  const code = (await codeBox.textContent()).trim();
+  expect(code).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}$/);
+
+  const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const phone = await phoneContext.newPage();
+  try {
+    await phone.goto(`/pair?code=${encodeURIComponent(code)}`);
+    await expect(phone.getByLabel('Email address')).toBeVisible();
+    await phone.getByLabel('Email address').fill('raymond@example.com');
+    await phone.getByLabel('Password').fill('correct horse battery');
+    await phone.getByRole('button', { name: 'Sign In' }).click();
+
+    await expect.poll(() => new URL(phone.url()).pathname).toBe('/pair');
+    await expect(phone.locator('#pair-code')).toHaveValue(code);
+    await phone.getByRole('button', { name: 'Pair TV' }).click();
+    await expect(phone.getByText('TV paired')).toBeVisible();
+  } finally {
+    await phoneContext.close();
+  }
+
+  await expect.poll(() => new URL(page.url()).pathname, { timeout: 10_000 }).toBe('/');
+  await expect.poll(async () => (await active(page))?.label, { timeout: 10_000 }).toBe(SEARCH.label);
 });
 
 test('edits a query in the middle, chooses a suggestion and reaches Play', async ({ page }) => {

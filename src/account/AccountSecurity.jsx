@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   MonitorSmartphone, ShieldAlert, Download, Trash2, LogOut, Loader2, Check,
-  AlertTriangle, History,
+  AlertTriangle, History, Tv,
 } from 'lucide-react';
 import { useSessions, useSecurityEvents, downloadAccountExport, deleteAccount } from './security';
 import { useAuth } from './useAuth';
@@ -301,8 +302,24 @@ const DeleteCard = ({ hasEmail }) => {
   );
 };
 
+const PairTvCard = () => (
+  <Card
+    icon={Tv}
+    title="Pair a TV"
+    blurb="Enter the code shown on your Android TV to sign it in to this account without typing your password on a remote."
+  >
+    <Link
+      to="/pair"
+      className="w-full py-4 rounded-2xl bg-crimson-950/40 border border-crimson-900/60 text-crimson-300 hover:text-white hover:border-crimson-600 text-[11px] font-black uppercase tracking-widest transition-all active:scale-95 flex items-center justify-center gap-3"
+    >
+      <Tv className="w-4 h-4" /> Pair a TV
+    </Link>
+  </Card>
+);
+
 const AccountSecurity = ({ hasEmail }) => (
   <div className="space-y-8">
+    <PairTvCard />
     <SessionsCard />
     <ActivityCard />
     <ExportCard />

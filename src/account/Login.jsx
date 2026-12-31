@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Mail, Lock, KeyRound, LogIn, UserPlus, RefreshCw, AlertCircle,
-  CheckCircle2, MailCheck, ArrowLeft, Ticket, Eye, EyeOff, Key, Copy,
+  CheckCircle2, MailCheck, ArrowLeft, Ticket, Eye, EyeOff, Key, Copy, Tv,
 } from 'lucide-react';
 import Halo from '../shell/Halo';
 import { useThemedAsset } from './theme';
@@ -10,6 +10,9 @@ import './login.css';
 import { useAuth } from './useAuth';
 import { useTitle } from '../useTitle';
 import { usePublicConfig } from '../api/client';
+import { useTvEnabled } from '../tv';
+import TvPairing from './TvPairing';
+import { postLoginDestination } from './pairing';
 
 function Field({ icon: Icon, children }) {
   return (
@@ -31,7 +34,12 @@ const LoginWall = () => {
     loading, error, setError,
   } = useAuth();
   const navigate = useNavigate();
-  useTitle('Enter the Haven');
+  const location = useLocation();
+  const tv = useTvEnabled();
+  const afterLogin = postLoginDestination(location);
+  const returningToPair = location.pathname === '/pair';
+  const [useEmailOnTv, setUseEmailOnTv] = useState(() => returningToPair);
+  useTitle(tv && !useEmailOnTv ? 'Pair This TV' : 'Enter the Haven');
   // Demo instances bypass the invite gate server-side, so the invite field goes entirely.
   const { demo_mode: demoMode } = usePublicConfig();
 
@@ -60,7 +68,7 @@ const LoginWall = () => {
   const handleLogin = async (e) => {
     e.preventDefault();
     const res = await emailLogin(email.trim(), password);
-    if (res.ok) navigate('/');
+    if (res.ok) navigate(afterLogin);
     else if (res.needsVerification) setAwaitingVerify(true);
   };
 
@@ -76,7 +84,7 @@ const LoginWall = () => {
       // Demo auto-verifies + returns a session: land straight in the app instead of
       // the "check your inbox" interstitial.
       if (res.session || res.requiresVerification === false) {
-        navigate('/');
+        navigate(afterLogin);
       } else {
         setAwaitingVerify(true);
         setNotice(res.message || 'Account created. Check your email to verify.');
@@ -102,7 +110,7 @@ const LoginWall = () => {
 
   const handleMnemonicLogin = async (e) => {
     e.preventDefault();
-    if (await login(mnemonic.trim())) navigate('/');
+    if (await login(mnemonic.trim())) navigate(afterLogin);
   };
 
   const handleGenerateIdentity = async () => {
@@ -113,7 +121,7 @@ const LoginWall = () => {
 
   const handleMnemonicRegister = async (e) => {
     e.preventDefault();
-    if (await registerMnemonic(genMnemonic.trim(), invite.trim())) navigate('/');
+    if (await registerMnemonic(genMnemonic.trim(), invite.trim())) navigate(afterLogin);
   };
 
   const copyMnemonic = () => {
@@ -123,6 +131,17 @@ const LoginWall = () => {
   };
 
   const busy = loading || pending;
+
+  if (tv && !useEmailOnTv) {
+    return (
+      <TvPairing
+        onUseEmail={() => {
+          setError && setError(null);
+          setUseEmailOnTv(true);
+        }}
+      />
+    );
+  }
 
   if (awaitingVerify) {
     return (
@@ -190,6 +209,12 @@ const LoginWall = () => {
           </button>
         ))}
       </div>
+
+      {returningToPair && (
+        <div className="mb-6">
+          <Banner kind="ok" text="Sign in to confirm pairing your TV." />
+        </div>
+      )}
 
       {demoMode && (
         <div className="mb-6">
@@ -302,11 +327,26 @@ const LoginWall = () => {
       </form>
       )}
 
-      {mode === 'login' && (
-        <div className="mt-8 text-center text-[11px] font-black uppercase tracking-[0.2em]">
-          <button onClick={() => switchMode('forgot')} className="text-crimson-400 hover:text-crimson-200 transition-colors">
-            Forgot password?
-          </button>
+      {(mode === 'login' || tv) && (
+        <div className="mt-8 flex flex-col items-center gap-4 text-center text-[11px] font-black uppercase tracking-[0.2em]">
+          {mode === 'login' && (
+            <button type="button" onClick={() => switchMode('forgot')} className="text-crimson-400 hover:text-crimson-200 transition-colors">
+              Forgot password?
+            </button>
+          )}
+          {tv && (
+            <button
+              type="button"
+              onClick={() => {
+                setError && setError(null);
+                setUseEmailOnTv(false);
+              }}
+              data-tv-id="login-pair-back"
+              className="inline-flex items-center justify-center gap-2 text-crimson-300 hover:text-white transition-colors"
+            >
+              <Tv className="w-3.5 h-3.5" /> Pair with a phone instead
+            </button>
+          )}
         </div>
       )}
     </Shell>
