@@ -6,7 +6,7 @@ import { queueTracks } from './player';
 const CONFIRM_MS = 1500;
 
 // One song as a small icon on its row, or a whole list as a labelled button.
-export default function QueueButton({ tracks, source = null, label = null, className = '' }) {
+export default function QueueButton({ tracks, source = null, label = null, className = '', ...rest }) {
   const [queued, setQueued] = useState(false);
 
   useEffect(() => {
@@ -21,6 +21,7 @@ export default function QueueButton({ tracks, source = null, label = null, class
 
   return (
     <button
+      {...rest}
       disabled={!playable.length}
       onClick={() => setQueued(queueTracks(playable, source) > 0)}
       aria-label={label ? undefined : title}

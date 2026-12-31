@@ -16,13 +16,14 @@ const WatchlistTabs = ({ lists, collageByList, activeList, onSwitch, onCreate, o
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div data-tv-row="watchlist-tabs" className="flex flex-wrap items-center gap-2.5">
       {lists.map((l) => {
         const active = l.name === activeList;
         const posters = collageByList[l.name] || [];
         return (
           <button
             key={l.name}
+            data-tv-id={`watchlist-tab-${l.name}`}
             onClick={() => onSwitch(l.name)}
             className={`group relative overflow-hidden inline-flex items-center gap-2 px-4 py-2 rounded-xl border text-xs font-black uppercase tracking-widest transition-all active:scale-95 ${
               active
@@ -54,6 +55,7 @@ const WatchlistTabs = ({ lists, collageByList, activeList, onSwitch, onCreate, o
             <ListPlus className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-crimson-400 pointer-events-none" />
             <input
               autoFocus
+              data-tv-id="watchlist-new-name"
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               onBlur={() => { if (!newName.trim()) setCreating(false); }}
@@ -62,13 +64,14 @@ const WatchlistTabs = ({ lists, collageByList, activeList, onSwitch, onCreate, o
               className="w-40 pl-8 pr-2 py-2 text-xs font-bold bg-crimson-950/60 border border-crimson-900/60 rounded-xl text-crimson-50 placeholder-crimson-400 focus:outline-none focus:border-crimson-600 transition-colors"
             />
           </div>
-          <button type="submit" disabled={!newName.trim()} aria-label="Create list"
+          <button type="submit" data-tv-id="watchlist-create" disabled={!newName.trim()} aria-label="Create list"
             className="p-2 rounded-xl bg-crimson-600 text-white hover:bg-crimson-500 disabled:opacity-40 transition-all active:scale-95">
             <Plus className="w-4 h-4" strokeWidth={3} />
           </button>
         </form>
       ) : (
         <button
+          data-tv-id="watchlist-new"
           onClick={() => setCreating(true)}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-crimson-800/70 text-crimson-500 text-xs font-black uppercase tracking-widest hover:text-white hover:border-crimson-600 transition-all active:scale-95"
         >
@@ -79,6 +82,7 @@ const WatchlistTabs = ({ lists, collageByList, activeList, onSwitch, onCreate, o
 
       {activeList !== DEFAULT_LIST && activeList !== ALL_LIST && (
         <button
+          data-tv-id="watchlist-delete"
           onClick={() => onDelete(activeList)}
           className="ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-crimson-900/60 text-crimson-400 text-[11px] font-black uppercase tracking-widest hover:text-white hover:border-crimson-500 hover:bg-crimson-900/30 transition-all active:scale-95"
         >

@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Download, Upload, ChevronDown } from 'lucide-react';
+import { useTvLayer } from '../tv';
 
 // The import result goes out through onImportMessage because the page shows it as a
 // banner below this row, not inside it.
@@ -11,8 +12,13 @@ const WatchlistTransfer = ({ exportWatchlists, importWatchlists, canExport, onIm
   const [importing, setImporting] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const importRef = useRef(null);
+  const importMenuRef = useRef(null);
+  const exportMenuRef = useRef(null);
   const fileRef = useRef(null);
   const importModeRef = useRef('merge');
+
+  useTvLayer(importMenuRef, { active: importOpen, onClose: () => setImportOpen(false) });
+  useTvLayer(exportMenuRef, { active: exportOpen, onClose: () => setExportOpen(false) });
 
   useEffect(() => {
     if (!exportOpen && !importOpen) return;
@@ -60,9 +66,10 @@ const WatchlistTransfer = ({ exportWatchlists, importWatchlists, canExport, onIm
 
   return (
     <>
-      <div className="flex items-center gap-2.5 shrink-0">
+      <div data-tv-row="watchlist-transfer" className="flex items-center gap-2.5 shrink-0">
         <div ref={importRef} className="relative">
           <button
+            data-tv-id="watchlist-import"
             onClick={() => setImportOpen(o => !o)}
             disabled={importing}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-crimson-900/60 bg-crimson-950/40 text-crimson-300 text-xs font-black uppercase tracking-widest hover:text-white hover:border-crimson-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
@@ -73,7 +80,7 @@ const WatchlistTransfer = ({ exportWatchlists, importWatchlists, canExport, onIm
           </button>
 
           {importOpen && (
-            <div className="absolute right-0 mt-2 w-52 z-20 rounded-xl border border-crimson-900/60 bg-crimson-950 shadow-2xl overflow-hidden">
+            <div ref={importMenuRef} className="absolute right-0 mt-2 w-52 z-20 rounded-xl border border-crimson-900/60 bg-crimson-950 shadow-2xl overflow-hidden">
               <button
                 onClick={() => handlePickImport('merge')}
                 className="w-full flex items-center justify-between px-4 py-3 text-left text-xs font-bold text-crimson-200 hover:bg-crimson-900/50 hover:text-white transition-colors"
@@ -94,6 +101,7 @@ const WatchlistTransfer = ({ exportWatchlists, importWatchlists, canExport, onIm
 
         <div ref={exportRef} className="relative">
           <button
+            data-tv-id="watchlist-export"
             onClick={() => setExportOpen(o => !o)}
             disabled={exporting || !canExport}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-crimson-900/60 bg-crimson-950/40 text-crimson-300 text-xs font-black uppercase tracking-widest hover:text-white hover:border-crimson-600 disabled:opacity-40 disabled:cursor-not-allowed transition-all active:scale-95"
@@ -104,7 +112,7 @@ const WatchlistTransfer = ({ exportWatchlists, importWatchlists, canExport, onIm
           </button>
 
           {exportOpen && (
-            <div className="absolute right-0 mt-2 w-44 z-20 rounded-xl border border-crimson-900/60 bg-crimson-950 shadow-2xl overflow-hidden">
+            <div ref={exportMenuRef} className="absolute right-0 mt-2 w-44 z-20 rounded-xl border border-crimson-900/60 bg-crimson-950 shadow-2xl overflow-hidden">
               <button
                 onClick={() => handleExport('csv')}
                 className="w-full flex items-center justify-between px-4 py-3 text-left text-xs font-bold text-crimson-200 hover:bg-crimson-900/50 hover:text-white transition-colors"

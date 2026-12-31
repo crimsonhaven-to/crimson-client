@@ -30,6 +30,7 @@ const MoviesHub = lazy(() => import('./movies/MoviesHub'));
 const MangaHub = lazy(() => import('./manga/MangaHub'));
 const LocalHub = lazy(() => import('./local/LocalHub'));
 const AccountPage = lazy(() => import('./account/Account'));
+const PairDevicePage = lazy(() => import('./account/PairDevice'));
 const SettingsPage = lazy(() => import('./settings/UserSettings'));
 const WelcomeTour = lazy(() => import('./shell/WelcomeTour'));
 const WatchlistsPage = lazy(() => import('./library/Watchlists'));
@@ -108,7 +109,7 @@ function App() {
 
   return (
     <div className={`${bleed ? 'tv-bleed' : tv ? 'tv-frame' : ''} min-h-screen pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] bg-crimson-950 text-crimson-100 font-sans selection:bg-crimson-500 selection:text-white flex flex-col justify-between relative overflow-x-clip`}>
-      {showTour && !tv && (
+      {showTour && !tv && pathname !== '/pair' && (
         <Suspense fallback={null}>
           <WelcomeTour musicEnabled={musicEnabled} onClose={() => setShowTour(false)} />
         </Suspense>
@@ -148,6 +149,7 @@ function App() {
           {/* Legacy path: keep old Catalogue bookmarks working. */}
           <Route path="/catalogue" element={<Navigate to="/anime" replace />} />
           <Route path="/account" element={<AccountPage />} />
+          <Route path="/pair" element={<PairDevicePage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="/admin" element={<AdminPage />} />
           <Route path="/watchlists" element={<WatchlistsPage />} />

@@ -96,14 +96,14 @@ function viewportOf(viewport) {
   return { left: 0, top: 0, right: viewport.width, bottom: viewport.height };
 }
 
-function pickBest(current, candidates, direction) {
+function pickBest(current, candidates, direction, options) {
   if (!candidates.length) return null;
   const currentRect = rectOf(current);
   const same = candidates.filter(candidate => sameBand(currentRect, rectOf(candidate), axisOf(direction)));
   // Left and right never leave a row of cards for a different line.
   if (!same.length && !isVertical(direction)) return null;
   const pool = same.length ? same : candidates;
-  return rankCandidates(current, pool, direction)[0]?.element ?? null;
+  return rankCandidates(current, pool, direction, options)[0]?.element ?? null;
 }
 
 // Vertical movement walks the rows in document order, which is their layout
@@ -177,8 +177,10 @@ export function navigate({ direction, scope, current, memory, viewport }) {
   if (row && !isVertical(direction)) {
     const controls = rowControls(row).filter(element => element !== current && scope.contains(element));
     // A card can stack its actions on different heights, so a row may have no
-    // same-line neighbour even though it has a next control.
-    return pickBest(current, controls, direction) ?? rankCandidates(current, controls, direction)[0]?.element ?? null;
+    // same-line neighbour even though it has a next control. Actions can also sit
+    // on top of the card button, so overlap is allowed within a row.
+    return pickBest(current, controls, direction, { allowOverlap: true })
+      ?? rankCandidates(current, controls, direction)[0]?.element ?? null;
   }
   if (row) {
     if (isVertical(direction) && rowHasMultipleLines(row)) {

@@ -39,7 +39,7 @@ function Notice({ children }) {
 
 function AllTitlesTile({ total, ready, subtitle }) {
   return (
-    <Link to="/music/all-titles" className="group space-y-3">
+    <Link to="/music/all-titles" data-tv-id="music-all-titles" className="group space-y-3">
       <div className="relative">
         <div className="w-full aspect-square rounded-2xl shadow-xl border border-crimson-700/50 bg-gradient-to-br from-crimson-900/80 via-crimson-950 to-crimson-950 flex flex-col items-center justify-center gap-2.5 group-hover:scale-[1.02] group-hover:border-crimson-500/70 transition-all">
           <span className="w-14 h-14 rounded-2xl bg-crimson-600/20 border border-crimson-500/40 text-crimson-300 flex items-center justify-center">
@@ -67,7 +67,7 @@ function PlaylistTile({ playlist, downloaded }) {
   const total = playlist.track_count + playlist.removed_count;
   const pending = total - playlist.ready_count - playlist.review_count - playlist.problem_count;
   return (
-    <Link to={`/music/playlist/${playlist.id}`} className="group space-y-3">
+    <Link to={`/music/playlist/${playlist.id}`} data-tv-id={`music-playlist-${playlist.id}`} className="group space-y-3">
       <div className="relative">
         <Cover src={playlist.cover_url} className="w-full aspect-square rounded-2xl shadow-xl group-hover:scale-[1.02] transition-transform" />
         <span className="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-crimson-600 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg">
@@ -93,7 +93,7 @@ function PlaylistTile({ playlist, downloaded }) {
 
 function NewPlaylistTile({ onClick }) {
   return (
-    <button onClick={onClick} className="group space-y-3 text-left">
+    <button onClick={onClick} data-tv-id="music-new-playlist" className="group space-y-3 text-left">
       <span className="w-full aspect-square rounded-2xl border-2 border-dashed border-crimson-900/60 group-hover:border-crimson-500 bg-crimson-950/30 flex items-center justify-center transition-colors">
         <span className="w-12 h-12 rounded-full bg-crimson-600 group-hover:bg-crimson-500 text-white flex items-center justify-center shadow-lg">
           <Plus className="w-6 h-6" />
@@ -119,14 +119,14 @@ function OfflineHub({ downloads }) {
       {saved.length === 0 ? (
         <p className="text-crimson-500 text-sm">Nothing is downloaded to this device yet. Once you are back online, open a playlist and press Download.</p>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+        <div data-tv-row="music-offline-tiles" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
           <AllTitlesTile
             total={offlineTracks.length}
             ready={storedCount}
             subtitle={`${storedCount} songs on this device`}
           />
           {saved.map(({ playlist, tracks }) => (
-            <Link key={playlist.id} to={`/music/playlist/${playlist.id}`} className="group space-y-3">
+            <Link key={playlist.id} to={`/music/playlist/${playlist.id}`} data-tv-id={`music-playlist-${playlist.id}`} className="group space-y-3">
               <Cover src={playlist.cover_url} className="w-full aspect-square rounded-2xl shadow-xl group-hover:scale-[1.02] transition-transform" />
               <div className="min-w-0">
                 <p className="text-sm font-bold text-crimson-50 truncate group-hover:text-crimson-300">{playlist.name}</p>
@@ -174,7 +174,7 @@ export default function MusicHub() {
 
       <DjCard />
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+      <div data-tv-row="music-tiles" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
         <AllTitlesTile
           total={counts.active ?? (counts.ready || 0)}
           ready={counts.active_ready ?? (counts.ready || 0)}
@@ -188,7 +188,7 @@ export default function MusicHub() {
         {playlists.map((p) => <PlaylistTile key={p.id} playlist={p} downloaded={isDownloaded(p.id, downloads)} />)}
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6 items-start">
+      <div data-tv-row="music-settings" className="grid lg:grid-cols-2 gap-6 items-start">
         <SpotifyCard status={s} onChanged={refresh} />
         <ImportPanel connected={s.spotify.connected} />
         <DeviceCard />

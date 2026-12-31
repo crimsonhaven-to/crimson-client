@@ -55,6 +55,17 @@ describe('spatial navigation with fixed rectangles', () => {
     expect(navigate({ direction: 'right', scope, current: rows[0].children[3], memory: createRowMemory() })).toBeNull();
   });
 
+  it('moves to an action overlaid on the same card and back', () => {
+    document.body.innerHTML = '<div id="row" data-tv-row="cards"></div>';
+    const row = document.getElementById('row');
+    const main = card(row, 'main', 0, 200);
+    place(main, 0, 200, 300, 150);
+    const action = card(row, 'remove', 260, 210);
+    place(action, 260, 210, 30, 30);
+    expect(navigate({ direction: 'right', scope: row, current: main, memory: createRowMemory() })).toBe(action);
+    expect(navigate({ direction: 'left', scope: row, current: action, memory: createRowMemory() })).toBe(main);
+  });
+
   it('goes down to the nearest row and back up', () => {
     const memory = createRowMemory();
     const down = navigate({ direction: 'down', scope, current: rows[0].children[2], memory });

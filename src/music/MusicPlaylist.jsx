@@ -106,7 +106,7 @@ export default function MusicPlaylist() {
 
   return (
     <div className="max-w-6xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-10">
-      <Link to="/music" className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
+      <Link to="/music" data-tv-row="playlist-back" data-tv-id="music-back" className="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-crimson-500 hover:text-crimson-300">
         <ArrowLeft className="w-4 h-4" /> Your music
       </Link>
 
@@ -122,8 +122,10 @@ export default function MusicPlaylist() {
             {readyCount} of {tracks.length} on the share · {formatTime(totalMs / 1000)}
             {playlist.last_error && <span className="text-amber-400"> · last sync failed: {playlist.last_error}</span>}
           </p>
-          <div className="flex flex-wrap items-center gap-2 pt-2">
+          <div data-tv-row="playlist-actions" className="flex flex-wrap items-center gap-2 pt-2">
             <button
+              data-tv-default
+              data-tv-id="playlist-play"
               disabled={!ready.length}
               onClick={() => (isThisPlaylist ? toggle() : playTracks(ready, 0, source, { shuffle: false }))}
               className="flex items-center gap-2 px-5 py-3 bg-crimson-600 hover:bg-crimson-500 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40"
@@ -132,23 +134,24 @@ export default function MusicPlaylist() {
               {isThisPlaylist && player.playing ? 'Pause' : 'Play'}
             </button>
             <button
+              data-tv-id="playlist-shuffle"
               disabled={!ready.length}
               onClick={() => playTracks(ready, Math.floor(Math.random() * ready.length), source, { shuffle: true })}
               className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40"
             >
               <Shuffle className="w-4 h-4" /> Shuffle
             </button>
-            <QueueButton tracks={ready} source={source} label="Queue"
+            <QueueButton tracks={ready} source={source} label="Queue" data-tv-id="playlist-queue"
               className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest disabled:opacity-40" />
             {own && (
-              <button onClick={() => setAdding(true)}
+              <button data-tv-id="playlist-add-songs" onClick={() => setAdding(true)}
                 className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest">
                 <Plus className="w-4 h-4" /> Add songs
               </button>
             )}
             {!offline && <DownloadButton playlist={playlist} tracks={tracks} />}
             {!offline && (
-              <button onClick={() => setCopying(true)} title={own ? 'Duplicate this playlist' : 'Make a copy you can edit'}
+              <button data-tv-id="playlist-copy" onClick={() => setCopying(true)} title={own ? 'Duplicate this playlist' : 'Make a copy you can edit'}
                 className="flex items-center gap-2 px-4 py-3 bg-crimson-950/60 border border-crimson-900/60 hover:border-crimson-600 text-crimson-200 rounded-2xl text-[11px] font-black uppercase tracking-widest">
                 <CopyPlus className="w-4 h-4" /> {own ? 'Duplicate' : 'Copy to edit'}
               </button>
@@ -160,7 +163,7 @@ export default function MusicPlaylist() {
                   <RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} /> Sync now
                 </button>
                 <label className="flex items-center gap-2 px-3 text-[11px] font-black uppercase tracking-widest text-crimson-500 cursor-pointer select-none">
-                  <input type="checkbox" className="accent-crimson-600" checked={playlist.sync_enabled} disabled={busy}
+                  <input type="checkbox" data-tv-id="playlist-keep-sync" className="accent-crimson-600" checked={playlist.sync_enabled} disabled={busy}
                     onChange={(e) => run(() => musicApi.setSync(playlist.id, e.target.checked))} />
                   Keep in sync
                 </label>
@@ -185,7 +188,7 @@ export default function MusicPlaylist() {
       {own && tracks.length === 0 && (
         <div className="py-16 text-center space-y-4 border-t border-crimson-900/30">
           <p className="text-crimson-500 text-sm">No songs yet.</p>
-          <button onClick={() => setAdding(true)}
+          <button data-tv-row="playlist-empty-add" data-tv-id="playlist-add-songs-empty" onClick={() => setAdding(true)}
             className="inline-flex items-center gap-2 px-5 py-3 bg-crimson-600 hover:bg-crimson-500 text-white rounded-2xl text-[11px] font-black uppercase tracking-widest">
             <Plus className="w-4 h-4" /> Add songs
           </button>
@@ -202,8 +205,9 @@ export default function MusicPlaylist() {
           const isCurrent = playing?.id === track.id;
           const playable = isPlayable(track);
           return (
-            <li key={track.id} className={`flex items-center gap-3 py-2.5 px-2 rounded-xl ${isCurrent ? 'bg-crimson-600/10' : ''} ${track.removed_upstream ? 'opacity-70' : ''}`}>
+            <li key={track.id} data-tv-row="track" className={`flex items-center gap-3 py-2.5 px-2 rounded-xl ${isCurrent ? 'bg-crimson-600/10' : ''} ${track.removed_upstream ? 'opacity-70' : ''}`}>
               <button
+                data-tv-id={`track-${track.id}`}
                 disabled={!playable}
                 onClick={() => (isCurrent ? toggle() : playTracks(ready, ready.indexOf(track), source))}
                 className="flex items-center gap-3 min-w-0 flex-grow text-left disabled:cursor-default group"
@@ -231,7 +235,7 @@ export default function MusicPlaylist() {
                 )}
               </button>
               {playable && (
-                <QueueButton tracks={[track]} source={source}
+                <QueueButton tracks={[track]} source={source} data-tv-id={`track-queue-${track.id}`}
                   className="p-1.5 rounded-lg text-crimson-400 hover:text-white hover:bg-crimson-900/40 flex-shrink-0" />
               )}
               <StatusCell
@@ -240,7 +244,7 @@ export default function MusicPlaylist() {
                 onRetry={() => run(() => musicApi.retry(track.id))}
               />
               {own && (
-                <button disabled={busy} onClick={() => run(() => musicApi.removeSong(playlist.id, track.id))}
+                <button data-tv-id={`track-remove-${track.id}`} disabled={busy} onClick={() => run(() => musicApi.removeSong(playlist.id, track.id))}
                   aria-label={`Remove ${track.title}`} title="Remove from playlist"
                   className="p-1.5 rounded-lg text-crimson-400 hover:text-crimson-300 hover:bg-crimson-900/40 disabled:opacity-40 flex-shrink-0">
                   <X className="w-4 h-4" />

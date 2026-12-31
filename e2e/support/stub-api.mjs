@@ -57,7 +57,7 @@ const recentItem = (i) => ({
 
 const initialRecent = () => range(3, recentItem);
 
-let state = { favorites: initialFavorites(), recent: initialRecent(), delays: {}, hits: [] };
+let state = { favorites: initialFavorites(), recent: initialRecent(), delays: {}, hits: [], devices: new Map() };
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -128,7 +128,7 @@ async function route(req, res, url) {
 
   if (path === '/__stub/ping') return send(res, 200, { ok: true });
   if (path === '/__stub/reset') {
-    state = { favorites: initialFavorites(), recent: initialRecent(), delays: {}, hits: [] };
+    state = { favorites: initialFavorites(), recent: initialRecent(), delays: {}, hits: [], devices: new Map() };
     return send(res, 200, { ok: true });
   }
   if (path === '/__stub/delay') {
@@ -191,6 +191,49 @@ async function route(req, res, url) {
   if (path === '/auth/email/login' && req.method === 'POST') {
     await readBody(req);
     return send(res, 200, { session_token: 'stub-email-token' });
+  }
+  if (path === '/auth/device/start' && req.method === 'POST') {
+    await readBody(req);
+    const id = state.devices.size + 1;
+    const deviceCode = `stub-device-${id}`;
+    const userCode = `PAIR-${String(1000 + id)}`;
+    state.devices.set(deviceCode, { deviceCode, userCode, status: 'pending' });
+    return send(res, 200, {
+      device_code: deviceCode,
+      user_code: userCode,
+      expires_in: 600,
+      interval: 3,
+      verification_uri: 'http://127.0.0.1:5173/pair',
+      verification_uri_complete: `http://127.0.0.1:5173/pair?code=${userCode}`,
+    });
+  }
+  if (path === '/auth/device/token' && req.method === 'POST') {
+    const body = await readBody(req);
+    const entry = state.devices.get(body.device_code);
+    if (!entry || entry.status === 'expired' || entry.status === 'used') {
+      return send(res, 410, { success: false, error: 'Pairing code expired' });
+    }
+    if (entry.status === 'approved') {
+      entry.status = 'used';
+      return send(res, 200, {
+        status: 'approved',
+        session_token: 'stub-paired-token',
+        expires_at: '2027-01-01T00:00:00Z',
+        user: { user_id: 1, label: 'raymond', email: 'raymond@example.com', public_key: null, username: 'raymond' },
+      });
+    }
+    return send(res, 200, { status: 'pending' });
+  }
+  if (path === '/auth/device/approve' && req.method === 'POST') {
+    if (!req.headers.authorization) {
+      return send(res, 401, { success: false, error: 'Unauthorized' });
+    }
+    const body = await readBody(req);
+    const entry = [...state.devices.values()].find((item) => item.userCode === body.user_code);
+    if (!entry) return send(res, 404, { success: false, error: 'Pairing code not found' });
+    if (entry.status !== 'pending') return send(res, 409, { success: false, error: 'Code already used' });
+    entry.status = 'approved';
+    return send(res, 200, { status: 'approved' });
   }
   if (path.startsWith('/search/')) {
     const key = path.slice('/search/'.length);

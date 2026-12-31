@@ -61,7 +61,7 @@ export function isAligned(first, second, axis) {
 // Returns every candidate lying in the direction, best first: aligned before
 // diagonal, then the score (axis distance plus twice the sideways drift), then
 // document order for exact ties.
-export function rankCandidates(current, candidates, direction) {
+export function rankCandidates(current, candidates, direction, { allowOverlap = false } = {}) {
   const dir = DIRECTIONS[direction];
   const currentRect = rectOf(current);
   if (!dir || !currentRect) return [];
@@ -77,7 +77,7 @@ export function rankCandidates(current, candidates, direction) {
     const distance = dir.sign > 0
       ? span(rect, dir.axis)[0] - span(currentRect, dir.axis)[1]
       : span(currentRect, dir.axis)[0] - span(rect, dir.axis)[1];
-    if (distance < -ALIGN_TOLERANCE) { index += 1; continue; }
+    if (!allowOverlap && distance < -ALIGN_TOLERANCE) { index += 1; continue; }
     const gap = Math.max(distance, 0);
     const drift = Math.abs(candidateCenter[dir.perpendicular] - currentCenter[dir.perpendicular]);
     ranked.push({

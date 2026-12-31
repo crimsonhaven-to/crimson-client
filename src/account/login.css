@@ -138,3 +138,43 @@
   .gate { display: block; max-width: 30rem; padding-block: 1rem; }
   .gate-art { display: none; }
 }
+
+.gate-pair {
+  width: min(100%, 54rem);
+  margin: auto;
+  padding: 1rem min(3%, 2rem);
+}
+
+.gate-pair-panel {
+  grid-column: auto;
+  padding: clamp(1.25rem, 2.8vw, 2.5rem);
+}
+
+.gate-pair-panel h1 {
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+}
+
+.gate-pair-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  align-items: center;
+}
+
+.gate-pair-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gate-pair-qr-box {
+  width: clamp(9.5rem, 22vw, 14rem);
+  height: clamp(9.5rem, 22vw, 14rem);
+  background: #ffffff;
+}
+
+@media (max-width: 38rem) {
+  .gate-pair-grid {
+    grid-template-columns: 1fr;
+  }
+}

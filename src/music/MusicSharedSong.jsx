@@ -65,7 +65,7 @@ export default function MusicSharedSong() {
           {track.album && <>{track.album} · </>}{formatTime(track.duration_ms / 1000)}
         </p>
       </div>
-      <div className="flex items-center justify-center gap-4">
+      <div data-tv-row="shared-actions" className="flex items-center justify-center gap-4">
         <button onClick={press} aria-label={isPlaying && player.playing ? 'Pause' : 'Play'}
           className="w-16 h-16 rounded-full bg-crimson-600 hover:bg-crimson-500 text-white flex items-center justify-center shadow-[0_10px_30px_rgba(255,0,60,0.35)] transition-all">
           {isPlaying && player.playing ? <Pause className="w-7 h-7" fill="currentColor" />

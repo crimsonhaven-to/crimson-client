@@ -385,3 +385,21 @@ html[data-tv] .mini-player {
   border-radius: 16px;
   overflow: hidden;
 }
+
+/* Focus stands in for hover so controls that only appear on hover are reachable with a remote. */
+html[data-tv] .group:focus-within [class*="group-hover:opacity-100"] {
+  opacity: 1;
+}
+
+html[data-tv] .group:focus-within [class*="group-hover:scale-110"] {
+  transform: scale(1.1);
+}
+
+/* Manual reorder has no drag gesture on a remote, so these buttons exist only there. */
+.tv-reorder {
+  display: none;
+}
+
+html[data-tv] .tv-reorder {
+  display: inline-flex;
+}

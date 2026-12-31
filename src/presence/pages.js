@@ -36,6 +36,7 @@ const pages = [
   ['/wrapped', 'Revisiting Crimson Wrapped'],
   ['/messages/:roomId?', 'Checking messages'],
   ['/account', 'Managing account settings'],
+  ['/pair', 'Pairing a TV'],
   ['/settings', 'Adjusting preferences'],
   ['/admin', 'Visiting the Admin Sanctum'],
   ['/about', 'Reading about Crimson Haven'],

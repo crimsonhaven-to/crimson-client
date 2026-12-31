@@ -11,11 +11,13 @@ const KIND_LABELS = {
   deb: 'Debian, Ubuntu (.deb)',
   rpm: 'Fedora, openSUSE (.rpm)',
   dmg: 'macOS (.dmg)',
-  apk: 'Android (.apk)',
+  apk: 'Android phone (.apk)',
+  androidtv: 'Android TV (.apk)',
 };
 
 function platformOfThisDevice() {
   const ua = navigator.userAgent;
+  if (/Android.*(TV|AFT)|GoogleTV/i.test(ua)) return 'androidtv';
   if (/Android/i.test(ua)) return 'android';
   if (/Windows/i.test(ua)) return 'windows';
   if (/Mac OS X|Macintosh/i.test(ua)) return 'macos';
@@ -48,7 +50,7 @@ export default function DesktopAppCard() {
           <h3 className="display-heading text-lg text-crimson-50">The App</h3>
         </div>
         <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
-          Version {release.version}, for desktop and Android. Every source works without the browser extension,
+          Version {release.version}, for desktop, Android and Android TV. Every source works without the browser extension,
           and downloads become real files that are never evicted. The desktop app updates itself and needs no
           Discord helper.
         </p>
@@ -65,7 +67,7 @@ export default function DesktopAppCard() {
               }`}
             >
               <Download className="w-4 h-4 flex-shrink-0" />
-              <span className="flex-grow">{KIND_LABELS[file.kind] || file.name}</span>
+              <span className="flex-grow">{KIND_LABELS[file.platform] || KIND_LABELS[file.kind] || file.name}</span>
               {file.size > 0 && <span className="opacity-70">{formatBytes(file.size)}</span>}
             </a>
           </li>
@@ -73,7 +75,7 @@ export default function DesktopAppCard() {
       </ul>
       <p className="relative z-10 text-[11px] text-crimson-400 leading-relaxed font-medium max-w-md">
         The app is not code signed. Windows may warn on first start: choose <em>More info</em>, then{' '}
-        <em>Run anyway</em>. On Android, allow installing from your browser when asked.
+        <em>Run anyway</em>. On Android, allow installing from your browser when asked. On Android TV, install the TV APK and start it from the TV launcher.
       </p>
     </div>
   );

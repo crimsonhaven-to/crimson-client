@@ -31,7 +31,7 @@ export default function CoverEditor({ playlist, className = '', onChanged, onErr
   };
 
   return (
-    <div className={`relative group flex-shrink-0 ${className}`}>
+    <div data-tv-row="playlist-cover" className={`relative group flex-shrink-0 ${className}`}>
       <Cover src={playlist.cover_url} className="w-full h-full rounded-3xl shadow-2xl" />
       <button
         type="button"
