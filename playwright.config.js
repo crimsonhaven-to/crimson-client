@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: './e2e',
   timeout: 30_000,
   expect: { timeout: 7_000 },
+  // Two workers leave enough CPU for the stub, Vite and video playback on CI.
+  workers: 2,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
