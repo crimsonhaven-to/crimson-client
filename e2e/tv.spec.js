@@ -354,3 +354,89 @@ test('puts Continue Watching first on TV home and hides it in plain browser mode
     await setContinueWatching(null, token);
   }
 });
+
+test('shows version, backend and storage in TV settings and confirms before clearing downloads', async ({ page }) => {
+  await page.route('**/config', (route) => route.fulfill({
+    json: { demo_mode: false, music_enabled: false, desktop_app: true },
+  }));
+  await page.route('**/app/release', (route) => route.fulfill({
+    json: {
+      version: '0.5.0',
+      files: [{ platform: 'linux', kind: 'appimage', name: 'app.AppImage', url: '/app/download/app.AppImage', size: 1024 }],
+    },
+  }));
+  await page.addInitScript(() => {
+    window.CrimsonNative = {
+      platform: 'androidtv',
+      contractVersion: 2,
+      appVersion: '0.4.26',
+      apiBaseUrl: 'http://127.0.0.1:5199',
+      backends: { manage: () => {} },
+      tv: { exit: async () => {} },
+    };
+    localStorage.setItem('crimson:video-downloads', JSON.stringify({
+      'anime:1001:1:1': {
+        id: 'anime:1001:1:1',
+        titleKey: 'anime:1001',
+        titleName: 'Anime 01',
+        href: '/anime/1001',
+        kind: 'episode',
+        season: 1,
+        episode: 1,
+        status: 'done',
+        bytes: 50 * 1024 * 1024,
+        addedAt: 1,
+      },
+    }));
+    localStorage.setItem('crimson:music-downloads', JSON.stringify({
+      '42': {
+        playlist: { id: 42, name: 'Night Drive' },
+        tracks: [{ id: 1, title: 'Track 1', status: 'ready', stream_url: '/song/1' }],
+      },
+    }));
+  });
+
+  await boot(page, { path: '/settings' });
+  await expect(page.getByText('Android TV App')).toBeVisible();
+  await expect(page.getByText('Installed version 0.4.26')).toBeVisible();
+  await expect(page.getByText('Your Haven')).toBeVisible();
+  await expect(page.getByText('The App', { exact: true })).toHaveCount(0);
+  await expect(page.getByTestId('tv-storage-videos')).toContainText('1 item (50.0 MB)');
+  await expect(page.getByTestId('tv-storage-music')).toContainText('1 playlist');
+
+  await pressUntil(page, 'ArrowDown', (current) => current?.id === 'tv-storage-clear-videos', 30);
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('dialog')).toContainText('Clear Video Downloads?');
+  await expect.poll(async () => (await active(page))?.id).toBe('confirm-cancel');
+  await page.keyboard.press('ArrowDown');
+  expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect.poll(async () => (await active(page))?.id).toBe('tv-storage-clear-videos');
+  await expect(page.getByTestId('tv-storage-videos')).toContainText('1 item (50.0 MB)');
+
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.id).toBe('confirm-cancel');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(async () => (await active(page))?.id).toBe('confirm-accept');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('tv-storage-videos')).toContainText('None saved');
+  expect(await page.evaluate(() => localStorage.getItem('crimson:video-downloads'))).toBe('{}');
+  await expect.poll(async () => (await active(page))?.id).toBe('tv-storage-clear-music');
+
+  await page.keyboard.press('Enter');
+  await expect.poll(async () => (await active(page))?.id).toBe('confirm-cancel');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByTestId('tv-storage-music')).toContainText('None saved');
+  expect(await page.evaluate(() => localStorage.getItem('crimson:music-downloads'))).toBe('{}');
+  const settled = await active(page);
+  expect(settled).not.toBeNull();
+  expect(settled.onScreen).toBe(true);
+});

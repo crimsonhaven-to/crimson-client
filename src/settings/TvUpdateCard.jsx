@@ -1,15 +1,36 @@
 import { AlertTriangle, CheckCircle2, Download, Loader2, RefreshCw } from 'lucide-react';
 
+import { useTvEnabled } from '../tv';
 import { useTvUpdate } from '../tv/TvUpdateContext';
 
 const ACTIVE_STATES = new Set(['starting', 'downloading', 'verifying', 'installing']);
 
 export default function TvUpdateCard() {
+  const tv = useTvEnabled();
   const update = useTvUpdate();
-  if (!update.enabled) return null;
+  const appVersion = update.appVersion || (typeof window !== 'undefined' ? String(window.CrimsonNative?.appVersion ?? '') : '');
+
+  if (!tv) return null;
+  if (!update.enabled && !appVersion) return null;
+
+  if (!update.enabled) {
+    return (
+      <div className="preference-panel space-y-4 relative overflow-hidden">
+        <div className="space-y-3 relative z-10">
+          <div className="flex items-center gap-3 text-crimson-500">
+            <RefreshCw className="w-6 h-6" />
+            <h3 className="display-heading text-lg text-crimson-50">Android TV App</h3>
+          </div>
+          <p className="text-xs text-crimson-400 font-medium leading-relaxed max-w-md">
+            Installed version <span className="text-crimson-300 font-bold">{appVersion}</span>. In-app updates are not
+            available on this build.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const {
-    appVersion,
     checking,
     checkError,
     checkedAt,

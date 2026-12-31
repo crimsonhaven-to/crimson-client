@@ -4,6 +4,7 @@ import { Download, MonitorDown } from 'lucide-react';
 import { API_BASE_URL } from '../api/config';
 import { apiFetch, usePublicConfig } from '../api/client';
 import { formatBytes } from '../formatBytes';
+import { useTvEnabled } from '../tv';
 
 const KIND_LABELS = {
   installer: 'Windows installer',
@@ -28,17 +29,18 @@ function platformOfThisDevice() {
 // Members only: the installers come through the backend, which signs each
 // link for a day, so they never sit anywhere public.
 export default function DesktopAppCard() {
+  const tv = useTvEnabled();
   const { desktop_app: offered } = usePublicConfig();
   const [release, setRelease] = useState(null);
 
   useEffect(() => {
-    if (!offered || window.CrimsonNative) return;
+    if (tv || !offered || window.CrimsonNative) return;
     apiFetch('/app/release')
       .then((res) => (res.ok ? res.json() : null))
       .then(setRelease, () => {});
-  }, [offered]);
+  }, [offered, tv]);
 
-  if (!release?.files?.length) return null;
+  if (tv || !release?.files?.length) return null;
   const mine = platformOfThisDevice();
   const files = [...release.files].sort((a, b) => (b.platform === mine) - (a.platform === mine));
 
