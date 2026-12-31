@@ -3,7 +3,7 @@ import { API_BASE_URL } from '../api/config';
 
 export default function NativeBackendCard() {
   if (!window.CrimsonNative) return null;
-  const manage = window.CrimsonNative.backends?.manage;
+  const canManage = typeof window.CrimsonNative.backends?.manage === 'function';
   return (
     <div className="preference-panel space-y-6 relative overflow-hidden">
       <div className="space-y-3 relative z-10">
@@ -17,12 +17,12 @@ export default function NativeBackendCard() {
           one and back loses nothing.
         </p>
       </div>
-      {typeof manage === 'function' && (
+      {canManage && (
         <div className="relative z-10 flex flex-wrap gap-3" data-tv-row="native-backend-actions">
           <button
             type="button"
             data-tv-id="native-backend-switch"
-            onClick={() => manage()}
+            onClick={() => window.CrimsonNative.backends?.manage?.()}
             className="px-7 py-4 rounded-2xl bg-crimson-600 hover:bg-crimson-500 text-white font-black uppercase tracking-widest text-[11px] transition-all active:scale-95 flex items-center justify-center gap-2 shadow-lg"
           >
             <ArrowLeftRight className="w-4 h-4" /> Switch Haven

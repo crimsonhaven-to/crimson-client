@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { continueWatchingHref, toContinueCard } from './continueWatching';
+import { continueWatchingHref, toContinueCard, toTvContinueCards } from './continueWatching';
 
 describe('continueWatchingHref', () => {
   it('routes anime, show, movie, manga and local items to their resume paths', () => {
@@ -59,5 +59,16 @@ describe('toContinueCard', () => {
     expect(card.tvId).toBe('continue-anime:1001:1:4');
     expect(card.progress).toBe(50);
     expect(card.episodeLabel).toBe('S1 E4');
+  });
+});
+
+describe('toTvContinueCards', () => {
+  it('keeps video progress and drops manga, which the TV has no reader for', () => {
+    const cards = toTvContinueCards([
+      { item_key: 'manga:9001:1', media_type: 'manga', anilist_id: 9001, episode_number: 12, title: 'Manga 01' },
+      { item_key: 'anime:1001:1:4', media_type: 'anime', anilist_id: 1001, season_number: 1, episode_number: 4, title: 'Anime 01' },
+      { item_key: 'movie:8001', media_type: 'movie', tmdb_id: 8001, title: 'Movie 01' },
+    ]);
+    expect(cards.map((card) => card.tvId)).toEqual(['continue-anime:1001:1:4', 'continue-movie:8001']);
   });
 });

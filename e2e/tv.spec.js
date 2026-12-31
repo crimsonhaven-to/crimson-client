@@ -325,12 +325,23 @@ test('puts Continue Watching first on TV home and hides it in plain browser mode
       position_seconds: 1200,
       duration_seconds: 5400,
     },
+    {
+      item_key: 'manga:9001:1',
+      anilist_id: 9001,
+      media_type: 'manga',
+      episode_number: 12,
+      title: 'Manga 01',
+      poster: '',
+      position_seconds: 300,
+      duration_seconds: 600,
+    },
   ];
   await setContinueWatching(seeded, token);
   try {
     await boot(page, { session: token });
     await expect.poll(async () => (await active(page))?.label).toBe(SEARCH.label);
     await expect(page.locator('[data-tv-id="continue-anime:1004:1:2"]')).toBeVisible();
+    await expect(page.locator('[data-tv-id="continue-manga:9001:1"]')).toHaveCount(0);
     await waitForCards(page);
 
     const headings = await page.locator('section h2').allTextContents();

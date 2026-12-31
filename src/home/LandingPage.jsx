@@ -11,7 +11,7 @@ import { useTrendingShows } from '../shows/hooks';
 import { useTrendingMovies } from '../movies/hooks';
 import { useTrendingManga } from '../manga/hooks';
 import { useContinueWatching, useRecommendations } from './hooks';
-import { continueWatchingHref, toContinueCard } from './continueWatching';
+import { continueWatchingHref, toTvContinueCards } from './continueWatching';
 import { useProfile } from '../account/profile';
 import { useTitle } from '../useTitle';
 import { useTvEnabled } from '../tv';
@@ -48,7 +48,7 @@ export default function LandingPage() {
 
   const tv = useTvEnabled();
   const { items: rawContinueWatching } = useContinueWatching(tv);
-  const continueItems = useMemo(() => rawContinueWatching.map(toContinueCard), [rawContinueWatching]);
+  const continueItems = useMemo(() => toTvContinueCards(rawContinueWatching), [rawContinueWatching]);
   const { trendingAnimes, trendLoading } = useTrendingAnime();
   const { trendingShows, trendLoading: showsLoading } = useTrendingShows();
   const { trendingMovies, trendLoading: moviesLoading } = useTrendingMovies();

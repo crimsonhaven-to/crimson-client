@@ -85,3 +85,8 @@ export function toContinueCard(item) {
     episodeLabel,
   };
 }
+
+// The TV build has no manga reader, so the home row leaves reading progress out.
+export function toTvContinueCards(items) {
+  return items.filter((item) => continueKind(item) !== 'manga').map(toContinueCard);
+}

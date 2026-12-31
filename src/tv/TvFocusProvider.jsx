@@ -148,7 +148,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
       }
       clearPending();
     }
-  }, [clearPending, focusFromEngine]);
+  }, [clearPending, focusFromEngine, topLayer]);
 
   const requestPending = useCallback((spec) => {
     clearPending();
@@ -209,7 +209,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
       if (activeRef.current !== active || active.isConnected) return;
       recoverFocus();
     }, 0);
-  }, [focusFromEngine, recoverFocus, runPending]);
+  }, [focusFromEngine, recoverFocus, runPending, topLayer]);
 
   const moveFocus = useCallback((direction) => {
     clearPending();
