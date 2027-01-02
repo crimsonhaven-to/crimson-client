@@ -175,7 +175,6 @@ test('Up returns from the inline grid after controls fade', async ({ page }) => 
   await pressUntil(page, 'ArrowDown', item => item?.row === 'episodes', 5);
   await expect.poll(() => controlsInert(page)).toBe(true);
   await pressUntil(page, 'ArrowUp', item => item?.row?.startsWith('player-'), 5);
-  if ((await active(page))?.id === 'player-seek') await page.keyboard.press('ArrowDown');
   await expect.poll(async () => (await active(page))?.id).toBe('player-play');
   expect((await active(page)).onScreen).toBe(true);
 });

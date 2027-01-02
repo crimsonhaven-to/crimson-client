@@ -455,13 +455,16 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     if (active instanceof HTMLElement && wrapRef.current?.contains(active)) active.blur();
   }, [setControlsVisible]);
 
+  const playFocusPending = useRef(false);
   const focusPlay = useCallback(() => {
     const play = wrapRef.current?.querySelector('[data-tv-id="player-play"]');
-    if (play && !play.closest('[inert]')) focusElement(play);
-    else requestAnimationFrame(() => {
-      if (play?.isConnected) focusElement(play);
-    });
+    playFocusPending.current = Boolean(play?.closest('[inert]'));
+    if (!playFocusPending.current) focusElement(play);
   }, []);
+
+  useLayoutEffect(() => {
+    if (chromeVisible && playFocusPending.current) focusPlay();
+  }, [chromeVisible, focusPlay]);
 
   useLayoutEffect(() => {
     const player = wrapRef.current;
@@ -593,12 +596,11 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
       <video
         ref={videoRef}
         data-tv-id={tv ? 'player-video' : undefined}
-        tabIndex={tv && !tvFullscreen && !chromeVisible ? 0 : undefined}
+        tabIndex={tv ? (tvFullscreen || chromeVisible ? -1 : 0) : undefined}
         onFocus={() => {
-          if (tv && !tvFullscreen && !chromeVisible) {
-            revealControls();
-            focusPlay();
-          }
+          if (!tv || tvFullscreen || chromeVisible) return;
+          focusPlay();
+          revealControls();
         }}
         poster={poster || undefined}
         playsInline
