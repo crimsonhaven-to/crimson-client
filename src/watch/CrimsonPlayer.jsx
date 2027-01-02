@@ -67,7 +67,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   const [pipActive, setPipActive] = useState(false);
   const [levels, setLevels] = useState([]);
   const [currentLevel, setCurrentLevel] = useState(-1);
-  const [nativeHlsActive, setNativeHlsActive] = useState(false);
+  const [directVideo, setDirectVideo] = useState(false);
   const [airPlayAvailable, setAirPlayAvailable] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   // Sources, Quality and Subtitles live inside the player so none of them need leaving fullscreen.
@@ -96,7 +96,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     setError(null);
     setLevels([]);
     setCurrentLevel(-1);
-    setNativeHlsActive(false);
+    setDirectVideo(false);
     setAirPlayAvailable(typeof video.webkitShowPlaybackTargetPicker === 'function');
     seekedRef.current = false;
     netRetriesRef.current = 0;
@@ -106,7 +106,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     let nativeCleanup = null;
 
     const startHls = () => {
-      setNativeHlsActive(false);
+      setDirectVideo(false);
       // The site's CSP (`worker-src 'self'`) blocks hls.js's blob: worker, and with it
       // enabled every fragment fails silently, hence enableWorker: false.
       // hlsLoader routes fetches elsewhere: through the extension for Live TV
@@ -150,10 +150,12 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     // then falls back to hls.js through the proxy, or to proxied native playback
     // on iOS without MSE.
     const startNative = (direct) => {
-      setNativeHlsActive(direct);
+      setDirectVideo(direct);
       let settled = false;
-      const onError = () => {
+      const onError = (event) => {
         if (stopped || settled) return;
+        // The generic video error handler must not end playback while we retry.
+        if (direct) event.stopImmediatePropagation();
         settled = true;
         nativeCleanup?.();
         nativeCleanup = null;
@@ -169,10 +171,10 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
         }
       };
       const onLoaded = () => { if (autoPlay) video.play().catch(() => {}); };
-      video.addEventListener('error', onError);
+      video.addEventListener('error', onError, true);
       video.addEventListener('loadedmetadata', onLoaded, { once: true });
       nativeCleanup = () => {
-        video.removeEventListener('error', onError);
+        video.removeEventListener('error', onError, true);
         video.removeEventListener('loadedmetadata', onLoaded);
       };
       if (direct && typeof window.CrimsonNative?.media?.playDirect === 'function') {
@@ -183,7 +185,8 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     };
 
     const nativeHlsSupported = video.canPlayType('application/vnd.apple.mpegurl') !== '';
-    const canPlayDirect = typeof window.CrimsonNative?.media?.playDirect === 'function';
+    const canPlayDirect = typeof window.CrimsonNative?.media?.playDirect === 'function'
+      && /^https:\/\//i.test(src);
     if (preferNativeHls({
       isHls,
       iosApp: window.CrimsonNative?.platform === 'ios',
@@ -198,6 +201,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
       startNative(false);
     } else {
       video.src = src;
+      setDirectVideo(window.CrimsonNative?.platform === 'ios' && !hlsLoader && video.src.startsWith('https://'));
       if (autoPlay) video.addEventListener('loadeddata', () => video.play().catch(() => {}), { once: true });
     }
 
@@ -764,7 +768,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
                 </div>
               )}
 
-              {nativeHlsActive && airPlayAvailable && (
+              {directVideo && airPlayAvailable && (
                 <button onClick={showAirPlayPicker} className="p-2 rounded-xl hover:bg-crimson-500/20 hover:text-white transition-all active:scale-90" aria-label="AirPlay" title="AirPlay">
                   <Airplay className="w-5 h-5" />
                 </button>
