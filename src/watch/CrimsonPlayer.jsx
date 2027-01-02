@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useCallback } from 'react';
 import Hls from 'hls.js';
 import {
   Play, Pause, Maximize, Minimize, Settings, RotateCcw, RotateCw, PictureInPicture2,
@@ -79,6 +79,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   const [subtitleIdx, setSubtitleIdx] = useState(-1);
 
   const tv = useTvEnabled();
+  const [tvFullscreen, setTvFullscreen] = useState(tv);
 
   useMediaActivity('watch', playing && !error && presenceState ? title : null, presenceState);
 
@@ -305,11 +306,11 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   // Capture phase so Esc closes the overlay before the browser exits fullscreen.
   // Only bound while open so it never shadows Esc otherwise.
   useEffect(() => {
-    if (!showEpisodes) return undefined;
+    if (tv || !showEpisodes) return undefined;
     const onEsc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setShowEpisodes(false); } };
     window.addEventListener('keydown', onEsc, true);
     return () => window.removeEventListener('keydown', onEsc, true);
-  }, [showEpisodes]);
+  }, [showEpisodes, tv]);
 
   const op = skipTimes?.op;
   const ed = skipTimes?.ed;
@@ -455,14 +456,19 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   }, [setControlsVisible]);
 
   const focusPlay = useCallback(() => {
-    requestAnimationFrame(() => {
-      const scope = wrapRef.current;
-      if (!scope) return;
-      const target = [...scope.querySelectorAll('[data-tv-id="player-play"]')]
-        .find((el) => el.getBoundingClientRect().width > 0 && !el.disabled);
-      if (target) focusElement(target);
+    const play = wrapRef.current?.querySelector('[data-tv-id="player-play"]');
+    if (play && !play.closest('[inert]')) focusElement(play);
+    else requestAnimationFrame(() => {
+      if (play?.isConnected) focusElement(play);
     });
   }, []);
+
+  useLayoutEffect(() => {
+    const player = wrapRef.current;
+    if (tv && showEpisodes && player && !player.contains(document.activeElement)) {
+      focusElement(player.querySelector('[data-tv-id="player-episodes"]'));
+    }
+  }, [tv, showEpisodes]);
 
   useTvLayer(settingsRef, {
     active: hasSettings && showSettings && !error,
@@ -495,6 +501,31 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
 
   useTvKeyHandler((event) => {
     const key = event.key;
+    const active = document.activeElement;
+    const inside = wrapRef.current?.contains(active);
+    if (!tvFullscreen && !inside && active !== document.body) return false;
+
+    if (key === 'Escape' && tvFullscreen && (!chromeVisible || !inside)) {
+      setTvFullscreen(false);
+      revealControls();
+      focusPlay();
+      return true;
+    }
+    if (key === 'ArrowDown' && active?.dataset?.tvId !== 'player-seek' &&
+        (tvFullscreen || !chromeVisible)) {
+      if (event.repeat) return true;
+      revealControls();
+      if (episodePicker && tvFullscreen) {
+        setShowEpisodes(true);
+      } else {
+        focusPlay();
+      }
+      return true;
+    }
+    if (tvFullscreen && chromeVisible && !inside && (key.startsWith('Arrow') || key === 'Enter')) {
+      focusPlay();
+      return true;
+    }
     if (!chromeVisible) {
       if (key === 'ArrowLeft' || key === 'ArrowRight') {
         const dir = key === 'ArrowLeft' ? -1 : 1;
@@ -532,7 +563,7 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
       return false;
     }
 
-    if (!wrapRef.current?.contains(document.activeElement)) return false;
+    if (!inside) return false;
     if (key === 'Escape') {
       hideTvControls();
       return true;
@@ -548,8 +579,10 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
   return (
     <div
       ref={wrapRef}
-      onMouseMove={revealControls}
-      onMouseLeave={() => playing && setControlsVisible(false)}
+      data-tv-row={tv && !tvFullscreen && !chromeVisible ? 'player-surface' : undefined}
+      data-tv-fullscreen={tv && tvFullscreen ? '' : undefined}
+      onMouseMove={tv ? undefined : revealControls}
+      onMouseLeave={tv ? undefined : () => playing && setControlsVisible(false)}
       onFocusCapture={() => { if (tv) setControlsFocused(true); }}
       onBlurCapture={(e) => { if (tv && !e.currentTarget.contains(e.relatedTarget)) setControlsFocused(false); }}
       // A size container, so the controls fit the player's own width (a phone's
@@ -559,6 +592,14 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
     >
       <video
         ref={videoRef}
+        data-tv-id={tv ? 'player-video' : undefined}
+        tabIndex={tv && !tvFullscreen && !chromeVisible ? 0 : undefined}
+        onFocus={() => {
+          if (tv && !tvFullscreen && !chromeVisible) {
+            revealControls();
+            focusPlay();
+          }
+        }}
         poster={poster || undefined}
         playsInline
         x-webkit-airplay="allow"
@@ -702,7 +743,16 @@ export default function CrimsonPlayer({ src, mediaKey = null, type = '', subtitl
               </button>
             )}
 
-            {!tv && (
+            {tv ? (
+              <button
+                data-tv-id="player-fullscreen"
+                aria-label={tvFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
+                onClick={() => setTvFullscreen(!tvFullscreen)}
+                className="shrink-0 p-2 rounded-xl"
+              >
+                {tvFullscreen ? <Minimize className="w-5 h-5" /> : <Maximize className="w-5 h-5" />}
+              </button>
+            ) : (
             <div className="flex items-center gap-0.5 rounded-2xl bg-crimson-950/40 border border-white/5 p-1 backdrop-blur-sm">
               {/* An endless live stream never finishes saving. */}
               {/* A small player leaves saving to the page's own button, unless a save is under way. */}

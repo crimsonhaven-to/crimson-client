@@ -22,7 +22,7 @@ const PENDING_POLL_MS = 40;
 
 
 function pageScope() {
-  return document.querySelector('[data-tv-page]') ?? document.body;
+  return document.querySelector('[data-tv-fullscreen]') ?? document.querySelector('[data-tv-page]') ?? document.body;
 }
 
 // Multi-line fields, selects and rich text editors keep the vertical arrows for themselves.
@@ -215,7 +215,7 @@ export function TvFocusProvider({ children, focusTimeout = DEFAULT_FOCUS_TIMEOUT
     clearPending();
     stopgapRef.current = null;
     const layer = topLayer();
-    const scope = layer?.element ?? document;
+    const scope = layer?.element ?? document.querySelector('[data-tv-fullscreen]') ?? document;
     let current = document.activeElement;
     const detached = detachedRef.current;
     detachedRef.current = null;

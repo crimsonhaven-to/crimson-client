@@ -329,7 +329,7 @@ const WatchView = ({
           )}
         </PlayerFrame>
 
-        <div className="p-6 sm:p-10 bg-crimson-950/40 border border-crimson-900/40 rounded-3xl backdrop-blur-xl relative overflow-hidden shadow-2xl">
+        <div data-tv-row="watch-actions" className="p-6 sm:p-10 bg-crimson-950/40 border border-crimson-900/40 rounded-3xl backdrop-blur-xl relative overflow-hidden shadow-2xl">
           <div className="flex flex-col sm:flex-row items-start justify-between gap-8 relative z-10">
             <div className="space-y-6 w-full">
               <div className="flex flex-wrap gap-3 items-center">
@@ -383,7 +383,7 @@ const WatchView = ({
         {!isMovie && episodePicker && <EpisodePicker {...episodePicker} />}
       </div>
 
-      <div className="lg:col-span-1 space-y-6">
+      <div data-tv-row="watch-sources" className="lg:col-span-1 space-y-6">
         <div className="bg-crimson-950/40 border border-crimson-900/40 p-6 sm:p-8 rounded-3xl sticky top-28 backdrop-blur-xl shadow-2xl overflow-hidden">
           <div className="absolute -top-24 -right-24 w-48 h-48 bg-crimson-500/5 blur-[80px] rounded-full"></div>
 

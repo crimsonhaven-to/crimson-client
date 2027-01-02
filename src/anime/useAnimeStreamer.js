@@ -6,7 +6,7 @@ import { streamWatchNdjson } from '../api/ndjson';
 import { getPlaybackPrefs } from '../account/playbackPrefs';
 import { mergeStreamLine, pickBestIdx } from '../watch/streamMerge';
 
-export function useAnimeStreamer(externalProps = {}) {
+export function useAnimeStreamer() {
   const [queryName, setQueryName] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -115,7 +115,6 @@ const fetchAvailableSeasons = useCallback(async (anilistId) => {
     setAnimeMetadata(null);
     setAvailableSeasons([]);
     setAvailableExtras([]);
-    setStreamData(null);
 
     try {
       const seasons = await fetchAvailableSeasons(anilistId);
@@ -151,17 +150,6 @@ const fetchAvailableSeasons = useCallback(async (anilistId) => {
       setMetaLoading(false);
     }
   }, [fetchAvailableSeasons]);
-
-  useEffect(() => {
-    if (externalProps.initialAnilistId) {
-      initializeFromIds(
-        externalProps.initialAnilistId,
-        externalProps.initialSeason || 1,
-        externalProps.initialEpisode || 1
-      );
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // later externalProps changes are ignored on purpose
 
   const handleSelectSuggestion = async (suggestion, navigateCallback) => {
     const displayTitle = suggestion.title || suggestion.name || "Selected Anime";

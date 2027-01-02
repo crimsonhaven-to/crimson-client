@@ -32,7 +32,7 @@ export default function AnimeWatch() {
     currentEpisode, setCurrentEpisode,
     activeStreamIdx, setActiveStreamIdx,
     initializeFromIds, reloadStreams, offlineTarget,
-  } = useAnimeStreamer({ initialAnilistId: anilistId, initialSeason: parseInt(season), initialEpisode: parseInt(episode) });
+  } = useAnimeStreamer();
 
   const { updateProgress, fetchResumePosition } = useAccount();
   const { isAuthenticated } = useAuth();
@@ -93,11 +93,17 @@ export default function AnimeWatch() {
     }];
   });
 
+  const seasonRoute = useRef(null);
   useEffect(() => {
-    if (anilistId) {
-      initializeFromIds(anilistId, parseInt(season), parseInt(episode));
+    if (!anilistId) return;
+    const route = `${anilistId}:${season}`;
+    if (seasonRoute.current === route) {
+      setCurrentEpisode(parseInt(episode));
+      return;
     }
-  }, [anilistId, season, episode, initializeFromIds]);
+    seasonRoute.current = route;
+    initializeFromIds(anilistId, parseInt(season), parseInt(episode));
+  }, [anilistId, season, episode, initializeFromIds, setCurrentEpisode]);
 
   useEffect(() => {
     if (!isAuthenticated || !animeMetadata) return;

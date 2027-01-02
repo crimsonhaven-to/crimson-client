@@ -403,3 +403,37 @@ html[data-tv] .group:focus-within [class*="group-hover:scale-110"] {
 html[data-tv] .tv-reorder {
   display: inline-flex;
 }
+
+html[data-tv] [data-player-frame] {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  aspect-ratio: 16 / 9;
+}
+
+html[data-tv] [data-player-frame]:has([data-tv-fullscreen]) {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+html[data-tv]:has([data-tv-fullscreen]) {
+  overflow: hidden;
+}
+
+html[data-tv] [data-tv-row="player-controls"] {
+  overflow-x: auto;
+  padding: 8px;
+  scrollbar-width: none;
+}
+
+html[data-tv] [data-tv-row="player-controls"] > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
